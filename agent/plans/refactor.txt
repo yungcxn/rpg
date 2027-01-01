@@ -1,0 +1,463 @@
+plan refactor: the one big refactor of game, tools and agent/ (job refactor), ordered by the user
+2026-12-28 as two jobs, made one and moved forward 2027-01-01: "i want to make the perf-refactor and
+tool-refactor in one big refactor job, as perf-refactor also has generic refactorings and that
+should not be really distinct from the tooling refactor. and i want it done earlier". With it the
+preview tooling (his answer: all into the refactor) and the clean up of agent/.
+
+his words of 2026-12-28 and 12-30, still the aim: "we introduced a lot of code with the new world
+and the new morphs, whereas much code can be x. obviously non-performant y. shares algorithms or
+logic that is already done by other weapons/morphs/world-logic/whatnot so the code can be shared and
+used rather than used in dupes and z. may introduce complexity that is negotiable and which would
+need discussion with me since changing them could change certain mechanics that i may or may not
+need." "enhance performance and stutter and be truly data-oriented", "fully cleaned up and made
+fully performant". "this is extremely important since the games code base is way too complex for
+such an easy to understand game - especially since not much content is in." On the tools: "try to
+find unneeded complexities and inconsistencies", "make the access of human developers to those tools
+easier as its now quite unclear how to work on the code base - its rather really complex to add
+content". Not a list of single fixes. Agents are his wish for the scan, the fix and the second look
+(it stands above the rule that agents are never the standard); what each gets:
+playbooks/agent-brief.txt.
+
+when it starts (2027-01-01)
+- before it: what is built or picked and replaces old code. The weapon overhaul whole: nine weapons
+  are picked, their old code would be scanned and mended only to be thrown away. The whole alien
+  (his answer): ring, voice, change, Mantis and Lure lie in scratch copies of 12-27, which cannot be
+  merged any more once main is rebuilt. The zombie's last sound.
+- after it: all that is not written yet, so that it is written once, on the new base: dragon,
+  fighter, king and the later forms, blood, class rules, impacts, swim, card perks, gates, the hud
+  and ui redo, death screen, generic features. Eight facings too (his answer: "facings after"),
+  whole.
+- so the scan leaves alone what those will replace: no polish in the ui code, the switches over a
+  facing (face-rework.txt B), moving bodies off the sheet into the store (face-rework.txt D). Tag
+  there only what is shared with other code.
+
+the rules of the whole job
+- main is green and playable after every step: the job can rest between two parts.
+- the picture, the sound and the feel stay as they are, goldens byte for byte, unless he answered
+  otherwise in the talk.
+- no other job takes the code seat while C to F run: a rebuild beneath a feature loses fixes.
+- size on 2026-12-28 (kb of zig, tests apart): engine 780, game 10900 with view 2000, system 2500,
+  art 2700, audio 1400, fight 570, overworld 310; test files 1860; tool 560, agent/tool 2500. An
+  agent reads about 400 kb and still has room to think: about 27 for the game once, before engine
+  and tools. Tables and sound recipes are read by their pattern, not line by line. Say the number of
+  agents to the user before a round starts, and run them in waves, so that a wrong brief costs one
+  wave.
+
+A. AGENT/ FIRST (no code seat; the docs every agent of this job reads become short and true)
+
+the user 2027-01-01: "agent/ grew extremely large. stale, unused, stuff must be removed in these
+subjobs, and too large stuff must be redid - you ask me via q&a what to do with those. and
+agent/agent/ does not make sense, agent/agent/* must be worked into some other place in agent/".
+
+A1 strays (refactor-agent-strays)
+- agent/agent holds only scratch/lock (two empty tracked files), scratch/session and
+  scratch/handoff, made 12-23 to 12-27. Cause: store.zig, hold.zig and handoff.zig name
+  agent/scratch/.. relative to the folder they are run in, so a tool started inside agent/ makes a
+  second tree. agent/scratch/ scratch is likely the same. Read what lies in both, move what counts
+  to its place, then out; the tools find the root of the repo by themselves, a test starts one from
+  agent/.
+- seven core dumps of ./rpg in the root, 4 gb (12-25 to 01-01): crashes nobody looked at. Backtrace
+  first (the binary of that day is gone for most), then out; panic text goes into the live log and a
+  file (was rpg-abort-unread).
+- 37 old branches (style-*, worktree-agent-*) are all merged into main (looked 01-01): the user
+  deletes them, and perf-refactor: its comments are part B. It is on origin too.
+
+A2 scratch (refactor-scratch), 227 gb on 2027-01-01, git ignored
+the user 2027-01-01: "agent/scratch must be preserved for all work that is still needed. deleting
+there anything needs proper analysis and verification! whats gone from there is gone forever. whats
+needed should be commited once if its not too huge and permanently or semipermanently worked into
+agent/."
+- measured: pirate 85 gb, cyborg4 51, weapons 47, mobs 16, bodies 12, alien 5.7, zombie 2.8, player
+  2.3, wolf 2.2, the rest under 1 each. About 103 gb are zig build caches (pirate/self/tree 43,
+  weapons/cache 27, weapons/dreck_game 15, bodies/cache 9, cyborg4/worn/tree 7); the others are
+  copies of the whole repo, films and frames.
+- open work and docs name paths in zombie, bodies, alien, dragon, fighter, mobs, world, pirate,
+  wolf, weapons, king, player, cyborg4 and more: git grep scratch/ over agent, and the handoffs
+  (ignored by git, read them too).
+- a list first, a folder a line: what it is, who names it, what of it exists nowhere else (compared
+  by content with main and the git history, never by name), its size, what is proposed.
+- needed and small: into its place in agent/ (workfiles, a tool, kb), the names in the docs
+  follow, committed, and proven to run from there. Needed and big: the recipe that makes it again is
+  kept and run once, or the user decides.
+- a repo copy goes only when each of its differences to main is known: merged, refused, or kept as a
+  patch in agent/. A build cache goes only when its tree builds again.
+- nothing leaves before the user has seen the list and said yes, and the kept part is committed.
+  Then gio trash, never rm; the trash is emptied by the user.
+
+A3 the rest of agent/ (refactor-agent-list, refactor-agent-talk, refactor-agent-clean)
+- tracked on 2027-01-01: workfiles 137 mb in 4568 files (picks 120 in 1162, mobs 53 on disk of it
+  fights 28 and roster 16, wolf 14, dragon 9, fighter 9; 1445 python scripts, 19 mb), tool 2.5
+  (px/form alone 2.0 on disk: preview sets of vampire and cyborg, both long in game), history 1.4,
+  kb 0.36, plans 0.3, taste 0.2, open.json 0.15. Not tracked: reference 717 mb, pages 15.
+- each thing is asked: who uses it (the build, a tool, an open job, a doc), does the game hold it by
+  now, can it be made again, is it in the git history. Stale or unused: out, git keeps it. Seen
+  already: plans/build-test.txt (its job is closed; its rules to kb/design/dev.txt first),
+  plans/form-wolf and others whose form is in game, 70 names of picks to compare with the 1162
+  files.
+- too large but needed: one question each to the user, by Q and A, with the size and two or three
+  ways (shrink, another format, only the winner kept, made again at need, out of git).
+- also asked there: did the agent setup of 12-22 help (was agent-setup-check)? Before: 46 % of red
+  gates were lints alone, context peak 451k median, $9.5 list a session, 220k context at the first
+  src edit, 13 mockup rounds; 6 sessions of opus 5.6 only. Count rounds a feature and verdicts of
+  "not what i said"; undo what did not help.
+- then the layout of agent/ in README as it is, one line a folder, and a lint that names a new top
+  folder nobody listed.
+
+A4 the docs (form-docs-lean, round-logs-closed, mechanics-map; was the job kb-clean)
+- only forms and weapons that are in game: what dragon, fighter, king, spider and nightmare still
+  need stays whole.
+- mechanics-map comes before the talk of C: it is the page he reads to say what he does not need.
+
+B. HIS COMMENTS IN THE CODE (refactor-his-comments)
+
+commit e0701ad5 on the scratch branch perf-refactor (only read, never worked on), 2026-12-30; line
+numbers move, the names hold. "maybe 0.1%" of what there is: each stands for the whole code.
+what he asks to have explained, answered by Q and A, in play words, before anything is changed:
+- Player.zig Input: wade, tired and the field after them, and circle_lit: he fears they do rather
+  specific things.
+- Player.zig ledge_hop_ticks, hop_height, back_hop_height, Hop: looks like a jump; what are the
+  fields, types for the floats, a better name, is Hop dear?
+- Player.zig Arms: not clear by name nor by layout, too many responsibilities?
+- Player.zig knock: is it only a knock, or any outside force? Then it is named so.
+- overworld.zig: what does it solve that the other world files do not? Too short to mean something.
+- sim.zig: is it used in src/game, must it lie there? Session.zig: looks off in the same way.
+  Cleaner alternatives for both.
+ownership and shape (part D, refactor-shape):
+- Game.zig, the biggest one: "extremely huge problem": entities and states are run apart instead of
+  in one place; much belongs to its items, handlers, morphs, weapons. "horrible both code- and
+  performance-wise". One way he names: lists or registries of functions at comptime, where a part
+  says itself how it is handled; "only one of many patterns", not to be squeezed in everywhere.
+- Game.zig hop_height: the hop stands in the player's code already, why again?
+- Player.zig Pressed beside Input: why here, is nobody responsible for control? The player is to be
+  a plain entity. Input, Pressed and Events overlap: each a distinct meaning, or one of them goes.
+- Player.zig Niche: clustered, wrong owner. Either sub structs, packed and aligned, or Niche is made
+  of fields that weapons and morphs name themselves, so that a new weapon does not touch the player;
+  the tests must then be exact and catch a changed alignment. Or the single weapon fields go: fewer,
+  general mechanics shared by weapons. He is open to changed mechanics here: ideas to the talk.
+- Player.zig Pool: pirate only, why here? hats: only pictures, no purpose as a field. blood: a stack
+  like others, why logic of its own? edge (by niche): too special for a field. camera_lag: the
+  camera's. scariness and the fields after it up to morph_to: each solves one special problem.
+- Player.zig beast, alien and the other forms: only one is held at a time: a tagged union?
+- Player.zig fields: scattered and long: what solves one problem is one struct, anonymous where its
+  type is not needed. The three after buffer_waits look redundant.
+- Player.zig Held: a definition, belongs to the top; is it distinct from Events and Input?
+- Player.zig Input: is it data oriented? Lay out its size, try packed in a test.
+- build.zig: huge, repeats itself: split into tool/, the file itself simple.
+rules for the whole code (refactor-rules):
+- the This declaration first in a file that has one; imports sorted by path.
+- /// forbidden everywhere, // instead (ask once: the //! first line that textlint wants stays?).
+- a comment that explains a field stands above that field, not in a block over the struct.
+- an optional whose child has a plain "none" value is that value (Hop.none), but only where the size
+  of the struct counts.
+- u3 and its like only inside a well laid out packed struct, else plain ints.
+these go to kb/design/code.txt, with a lint line each where a lint can see it.
+
+C. THE SCAN: every finding is a FIXME in the code, nothing is fixed yet
+
+C1 before the first agent (refactor-prep, the session alone, quiet machine)
+- the numbers to beat: perf.zig on every scene in test/perf, fast and debug: p50, p99, worst frame,
+  page faults, gpu a pass, worst audio block. A scene for each morph, weapon and part of the land
+  that has none. The commit id of this moment is written here: part H compares against it.
+- known on the way in, look at these first (from the old job perf-frames):
+  combat_full failed its last check from before 817f18a2 (5 particles, wants over 10), passed at
+  d0551015: find what stopped its splashes before the number is touched; time it with the pirate's
+  gun and anchor as well.
+  since 12-23: queue max 0.02 to 1.1 ms (the wide land), page faults 0 to 16 a run, debug field_noon
+  0.08 to 0.25 ms (a guess: the grown state is copied by value), fast 0.018 to 0.021. Old numbers:
+  git show ed3b0814.
+  record p50 6.4 to 8.5 us in every fast scene: one run a side, so an ab first.
+  window frames that miss vsync (wait 27 ms, submit 25 ms at load 4 to 9): a window alone, no build
+  beside it, tells the game's share from the machine's.
+  the vampire's sets: worst scene frame 0.27 ms, what is left is px maths (f64, dither); his levels
+  2 and 3 are wider: coat 3 is the case to time.
+  cyborg-raises-cost, a light that raises on the real gpu, if cyborg-form has not answered it.
+- the tools' own reports as lists for the agents: dupes, dead --report, hot --list, pointers, decl.
+- the map: src, tool, test and agent/tool cut into areas an agent can hold, each file in one area.
+- pre-knowledge in every brief: kb/perf.txt (method, levers, and the three lists of FIXMEs that were
+  dropped and why: none of them comes back without a profile), kb/design/code.txt, rules.txt
+  performance, design and tests, and the list of helpers that exist (Layer, Ground, the packs).
+
+C2 what the agents look for. One agent reads an area once with all lenses; one more agent without an
+area only compares areas with each other (lens y), from the dupes report and the names of functions.
+x, plainly slow (refactor-scan-slow): work redone that did not change, work nobody sees (off screen,
+  by day, asleep), per screen px what is constant per art px, a walk over all where the live ones
+  are known, a walk inside a walk, f64, sqrt, sin, divides and memcpy in a loop, wide structs by
+  value, something computed each tick that is known at comptime, anything that allocates, faults or
+  logs after load, a sort where the order hardly changes.
+y, the same thing twice (refactor-scan-shared): code that a weapon, morph, mob or part of the world
+  has already: smears, trails, ropes and chains, ground marks and water, shade, throws and carried
+  foes, shots and arcs, swarms and companions, body change scores, levels, packing, sound layers.
+  The tag names every copy, the best of them, what differs, and whether that difference is wanted.
+  Also: one Target type for what can be struck (fight/hit.zig has one) and for what can be used,
+  never built.
+z, complexity that can be talked about (refactor-scan-complex): rules, states and special cases that
+  cost much code or time for something a player hardly notices. Never changed by an agent: a
+  mechanic may hang on it that the user wants or does not need. The tag says what the player sees of
+  it, what it costs in lines and time, what falls away if it goes, and the simpler rule in its
+  place.
+
+more, the session's own (refactor-scan-data):
+- data by its loops: hot and cold fields apart, struct of arrays where many live, smallest ints,
+  indices not pointers, a dense live prefix. Sizes of Game, Player, Mobs, Shots before and after.
+- stutter: the worst frame and p99 count more than the median: first use of a sound, a body or a
+  menu, uploads, a ring's change, a crowd entering, the land's edge while running fast.
+- leftovers of the last sessions: about 300 lines say stand in; old ways left beside new ones (not
+  the three packers beside the body store nor the sheet's bodies: grad-face-rework has them), code
+  of looks that were not picked, dead decls.
+- small known ones, from the old job code-health: the hint cold_ring no item can reach any more
+  (Game.zig, ui/hint.zig, ui/text, view/ui/hud.zig); sheet cells 16,42 and 17,42, the old spark bolt
+  (look first whether they are still free); floats left undefined and compared by value
+  (entity/Shots.zig pos, dir and the rest: NaN garbage failed expectEqual(twin, g) once): fill them
+  or compare bytes; dead.zig does not see a container field that is set and never read.
+- the pad's poll: Platform.zig has its FIXME (glfw 3.4 reads one event a read, a guess of 10 to 30
+  us a tick). Timing it needs a pad plugged in: ask the user for one evening with it. If it shows,
+  an evdev reader is his call.
+- tests: too slow, proving little, saying the same as another; logic without any (D, tests).
+- readability: files past 1000 lines, tangled functions, names that lie, comments that restate code.
+
+C3 the tools (refactor-scan-tools), in the same round and as the same list
+- every build step (tool/), agent tool (agent/tool, 2500 kb of zig), page, playbook, python script
+  (over 1100 in agent/workfiles) and file format on one list: what it is for, who uses it (a human,
+  a session, the build), when it was last used, what it duplicates, what a newcomer trips over.
+- what is asked of each: does it have to exist, is there a second one like it, is it named and
+  called the way its neighbours are, does it say what it wants when it is called wrong?
+- build.zig has 1229 lines. The list goes into the talk with a recommendation a line (keep, merge,
+  cut, rename); tool code gets the same FIXMEs as the game.
+
+C4 how a FIXME is written, so that an agent who never saw the scan can fix it. As many lines as it
+takes, the first is found by grep:
+  // FIXME slow: what is wrong here, in one plain sentence
+  // cost: how often it runs and what it costs (measured, or "a guess")
+  // fix: what to do instead, step by step where it is not plain
+  // also: every other file and line that belongs to it
+  // holds: the test or golden that guards the behaviour, or "none, write one first"
+  // size: small, medium, large; and what must not change
+The word after FIXME is slow, shared, complex, data, stutter, stale or test. Only comments are
+written in the scan, so tests and goldens stay as they are: a full gate proves that.
+The session reads every tag cold, throws out what kb/perf.txt has dropped before, joins the double
+ones and counts them by word and area.
+
+C5 the talk (refactor-talk): every complex tag goes to the user in rounds of Q and A, a mechanic at
+a time, as he sees it in play: keep, simplify or drop, the recommendation first, with what each
+saves. His answer is written at the tag and in kb/design. Nothing marked complex is touched before
+that.
+
+D. THE FIX: agents fix the FIXMEs and leave better code behind
+
+D1 the shape first (refactor-shape, the session alone, his pick)
+- Game.zig and Player.zig as in B. Two or three whole designs, each with what a new weapon and a new
+  form must touch, the sizes of Game and Player, and a measured tick; he picks, then it is built.
+  All later steps stand on it, so nothing shared is written before.
+D2 the rules (refactor-rules): B's list, mechanical, over the whole code in one go, before agents
+  hold files.
+D3 one weapon interface (refactor-weapon-face, from the preview tooling)
+- tick, hit, draw, carried, sounds, and shared pieces: moves (from BladeBeat.zig: swing, throw, held
+  charge) and effects (turned shapes, noise, smears, ground marks, particles; Cutout.zig and the
+  engine's dither and particles are a start).
+- a set may be one folder holding rules and drawing behind that interface: an exception to the
+  layer rule, approved by him.
+- ground-attack-table beside it: every attack that shows the ground takes it from one table.
+D4 the rest
+
+- order: shared first (refactor-fix-shared), because the slow parts then have one place to be fixed;
+  then slow, data and stutter by area (refactor-fix-slow); the complex ones as answered; tests along
+  the way.
+- each file has one owner at a time; the shared helpers are written by the session or by one agent
+  before the others start; the session reads every diff cold, runs the gate, edits shared files.
+- the brief carries what the scan learned: kb/perf.txt levers, the glossary, the picked helper of
+  each shared family, what is decided, and the sentence "the picture and the feel stay as they are":
+  goldens stay byte for byte unless a tag says otherwise; no golden is blessed by an agent.
+- cleaner, not only faster: full names, straight control flow, one concern a file, big files split,
+  no comment that restates code. The FIXME goes with its fix. One that cannot be done or brings
+  nothing is not left standing: its reason goes to kb/perf.txt, dropped.
+- a claim of speed is measured (perf ab, kb/perf.txt method); a gain inside the noise is kept only
+  when the code got simpler by it.
+
+tests (refactor-fix-tests), adjusted with the code they hold:
+- missing ones added: zig tests beside the part; lean where the input has no bound (playbooks/
+  verify.txt): the adpcm decoder staying in i16 at every step is argued in a comment only so far.
+- those that prove little or overlap are cut; each cut names what still covers the behaviour.
+- a debug test over about 5 s fails the full gate, so a slow one cannot hide for a day again (a bag
+  walk of 665 s did). agent/drafts/time_tests.py times a binary's tests one by one; as a zig tool.
+- looked for since 12-06, never checked: whether getting hurt (Game.hurt; health.zig has its proof),
+  talking and the weather need a walk or a proof of their own.
+- the bag walk's key leaves out Inventory.shelf and rack, so placements may go unwalked: a smaller
+  key that still covers one place per kept item.
+- the mob walk (test/walk/mob.zig covers) has eleven columns marked not proven (quiet, herd, aim,
+  face, bend, flood, walked, bump, held, target_drift, target_was): key each, or show that the logic
+  never tells it apart.
+- two reports of the gate and the play build, his call in the talk: F2's dump as one walk over
+  tables instead of code a type, 8 s less a build (he said 12-28: nothing from comptime to runtime,
+  but the dump runs on F2 and reload only; 518 kb of the library's 6.6 mb of code).
+
+E. THE TOOLS
+
+E1 the long text files beside the pictures (tooling-text-files), measured 2026-12-28
+- assets hold about 19 mb of txt beside 25 mb of png: wolf 9.4 mb in 93 files, zombie 4.0 in 80,
+  alien 4.0 in 9, pirate 0.7, dragon 0.5; the biggest, alien/arms_3.num.txt, is 1.6 mb in 26004
+  lines.
+- three kinds: where each body lies in its png (body <n> <x> <y> <w> <h>), marks a frame (hand,
+  neck, ticks), and drawn geometry as numbers (.num.txt: arms, faces, fires). Python writes them,
+  zig reads them; no human edits the first and the last.
+- the rule in README is that sources stay what a human edits and no lower form is committed: these
+  files are in between, so the format is the user's pick. Ideas to weigh and measure: a, marks stay
+  text but say only what changes from the frame before, one line a move; b, the places are not
+  stored at all, the build finds the bodies in the png again; c, the numbers as a small binary
+  beside a tool that prints and edits them; d, geometry made at build from the short recipe behind
+  it.
+- held against: size, build time, a readable diff, can a human fix one hand by hand, one reader and
+  one writer for all forms.
+
+E2 one way in for all content (tooling-one-way)
+- each form came with its own packer or reader: in tool/derive arm_bodies, crew, cyborg,
+  form_packer, mob, pirate, player, vampire; in tool/ door_places, spade_places, sword_places,
+  tube_places, limbs, flights. One packer, one marks format, one set of names for moves and facings;
+  a new form or weapon is files in a folder, no new tool and no new lines in build.zig.
+- D may have joined some of them already: start from what it left.
+- the three old packers that put bodies on the sheet stay for the facings job, which moves those
+  bodies into the store and makes the three one.
+- build.zig (refactor-build-zig): split by part into tool/, what repeats becomes a helper.
+
+E3 faults of the tools (tooling-bugs)
+with a known place and fix (was the job dev-tool-nits; three that can lose work stay there and are
+done before):
+- art kit show.py: for e in s.each: an effect that removes itself while drawing skips its neighbour
+  for a frame; mended for the dragon in arena.py (class Each), the other kits' clips still have it.
+- work.zig finish(): done on a step already done logs it twice: refuse.
+- gate.zig counts(): pngs in workfiles and history/ void a green stamp (.py is out since); no build
+  step reads either: leave both out after a look at every step. Cost: 21 min green and no stamp.
+- layer.zig fix_names(): --fix renames in files another session holds (12-24, three of the
+  cyborg's): only files the session holds or nobody does, print the rest.
+- engine/dump.zig: restore or hot reload into a library with a changed enum panics (index 170, len
+  37; 12-13 and 12-20, len 62): a field keeps undefined memory (0xaa)? Drop or default what is gone.
+- Control/frame.zig cmd_shot(): a shot into a missing folder writes nothing and answers no err.
+- Control.zig commands: node, wear and hit lack .sim = true, a recording with them replays wrong; a
+  test over the three.
+- hook.zig unlisted_pages(): the stop hook sends back over a page made minutes ago: skip pages under
+  10 minutes.
+- page.zig: --check hangs when InvalidateCaches=1 stands in scratch/ff-profile/compatibility.ini
+  (firefox restarts itself): drop that line first.
+- hook.zig tree_command_in(): git words in a heredoc or string count as a git command.
+- page/Picture.zig: a strip over 32767 px wide shows an empty pane: lay it in rows by itself or
+  refuse (seen 12-31, 280 px cells, 277 frames).
+what older jobs left, each still open in the code of 2026-12-28 unless said:
+- px free offers tiles that are taken: one reserved list for blocks, derive's regions, tiles clear
+  by rule and blank frames (82,34 17x8; rows 29 to 31, cols 0 to 35; wolf's claw blocks 20,46 and
+  74,46); it lists 20 rects only. Then pixel-art.txt's free list and kb/art.txt's rows 29 to 31 are
+  corrected.
+- the critic's films are too small for an edit of a few px: a tab with the changed rect at 8x.
+- px grade fails a rust outline on the lit side that pixel-art.txt asks for, wine there scores 100.
+- blender's tri export differs between runs, the picture does not; gone if the tree gets another
+  pipeline (skill-tree-redo).
+- listen: before | after pairs at matched loudness as a tool, from agent/drafts/sound-match.zig.
+- gate: a new import between two engine files is missed, the old configuration is used again; heals
+  with --cache-poison=poisoned once, or its manifest out of .zig-cache/h. Cause unknown.
+- gate: captures went stale with no asset edited after a green run: what does their stamp hash?
+- a bless rewrites goldens nobody touched, sound lines and grades of up to 13 scenarios.
+- flakes: offscreen runs that never connect (load 9, 15); a failed test and exit 0; test-quick red
+  once (seed 0xbf1b66a6, green after). Read agent/scratch/gate-fail/ first the next time.
+- ctl pad: a d-pad press just after plugging did not move the cursor; a later cross worked. Not
+  checked whether pad.Reader's plug edge or ctl.
+- ctl cannot hide the hud for a shot; a shot script cannot hold a creature still.
+- ctl mob windup under its lock aims at 0.
+- a bless rewrites the sound lines of 8 goldens that pass.
+- review pages: review.js has no scenes mode; px grade knows no house stamps, night or motion; no
+  label field for panes a to d; page has no spec word for text grid sources and names a frame.
+
+F. PREVIEWS OUT OF THE GAME, WORKTREES (preview-*; was the job preview-tooling, the user 2026-12-28)
+
+why
+- a picked clip is python and is written again in zig: the weapons' picked set took 125 to 128 kb
+  of zig (no sound) after 84 to 113 kb of python for all three sets (measured 2026-12-28).
+- clips script their hits and foes, often one view only: rules and facings are guessed later.
+- the code seat: one session on code, the others wait; copy trees merged by script lost a fix.
+- the user often cannot play: pages stay the way to judge.
+- the user 2026-12-28: no hybrid where two worlds overlap or are split unclearly.
+
+the rule
+- python only makes picture files the game loads (body, mob, world pngs and their marks).
+  whatever moves, hits or sounds is zig, in the game, from the first idea.
+
+in the game (dev builds only, generic features, nothing about one scene)
+- a studio stage (flat ground), dummy foes with set behaviour, any set at any level in hand,
+  scripted presses (control.zig has much of it), cropped frame capture, a report of what the
+  python stage checks now (hits with nothing touching, jumps without a smear, view left).
+- the weapon interface and its shared pieces: D3.
+
+outside the game
+- a scene is a plain command script in agent/scratch/<round>/: changed without a rebuild. the
+  scripts behind picked clips are kept in agent/workfiles/.
+- a renderer in tool/ turns a script into clips with key strip and caption, and into stills for
+  the shapes and the naming test.
+
+a weapon, step by step
+1. a worktree and branch for the job.
+2. plan, shapes as stills from the game, the naming test.
+3. three sets as real code, rough rules (hit areas and damage), level 2.
+4. clips from scene scripts, critic, fixes, the user's pick.
+5. the two other sets deleted (they never reach main); the winner finished: levels 1 and 3,
+   facings, sounds, tests.
+6. caught up with main, full gate green, the user's commit line brings it to main.
+7. the worktree removed.
+
+worktrees, instead of the code seat
+- sessions never commit (the user 2026-12-28: "i commit"). a branch gets no commits of its own:
+  catching up with main is stash, fast forward, pop, after each finished subjob, a day at most.
+- on the main tree the save point line stays xgit. on a worktree the session sends another line,
+  run by the user: it brings only that worktree's changes onto main, commits them once with the
+  pending steps as the body, pushes (as xgit does), and sets the branch to the new main. it
+  refuses when main has moved past the branch or holds changes it would sweep along.
+- each worktree grows a build cache of its own (scratch held 103 gb of them on 2027-01-01): a cap,
+  and it goes with the worktree.
+- pending.jsonl is git ignored, so one per worktree: the line must carry its steps over.
+- png sheets cannot be merged: a claim on just the shared sheets, or a file per asset.
+- goldens are never merged: regenerated after catching up, and looked at.
+- dead worktrees: the board shows each one's job, last change and distance from main. done and
+  brought in: removed. stale: flagged. with changes not in main: never removed by itself.
+- rules.txt parallel sessions and kb/design/dev.txt (worktrees ruled out there) are rewritten,
+  session.zig's claims and the hooks follow.
+
+after the trial
+- one existing python set is rebuilt this way: zig size against python (break even about 1.5
+  times), steps it took, look as good, artist agents no worse. it fails: the user is told and
+  asked before any switch.
+- it holds: no new python clips; a python clip file goes once its pick is in the game. mob fight
+  clips (7700 lines) and ported weapons first; each deletion checked by rebuilding the assets
+  identical (some generators load modules by name).
+- dragon and fighter have their clips in python already: they stay as specs, both go into the game
+  the new way. King, spider and nightmare are made the new way from the first idea.
+- python-cut and A3 look at the same files: A3 cuts what is dead today, this what dies by the
+  switch.
+
+G. FOR PEOPLE (tooling-add-content, tooling-human-docs), last before the second look: all else
+stands
+
+- the test: somebody who knows zig and not this repo adds a weapon, a mob, a sound, an item, a thing
+  on the map, each in an hour, from the guide alone. Every place where they must ask is a fault.
+- today a kind lives in many folders (art, fight, system, view, audio, ui text, tree) and the
+  compiler names the missing ones one after the other. Wanted: one command that makes the files of a
+  new weapon or mob from a template that already runs, and says what is left to draw and decide.
+- README.md says how to build and nothing else; agent/ is written for sessions. A guide for people:
+  the map of the code on one page, how to run, see a change, test and pass the gate, a page a kind
+  of content with a real example, which tool does what in one table. It lives apart from agent/ and
+  is checked by a script where it can be, so that it does not go stale.
+- the user follows it once himself and says where it is unclear.
+
+H. THE SECOND LOOK
+
+- refactor-rescan: agents again, on what changed since the commit of C1. Never whole diffs: git diff
+  --stat for the map, then grep over the added lines (git diff -U0) for what matters: FIXME, TODO,
+  stand in, f64, sqrt, @divFloor, @memcpy, else => over an enum, undefined, wide structs by value,
+  names that exist twice; then only those hunks with their function. The tool reports run again, set
+  beside those of C1. They ask: what did a fix break or leave half done, which caller still goes the
+  old way, which helper has one caller only, what did the scan not see at all?
+- refactor-rescan-done: what they find is fixed by the session. Then all scenes on a quiet machine
+  beside C1, fast and debug, worst frame and p99 first; a window run beside the offscreen one; the
+  full gate; the numbers into kb/perf.txt; no FIXME left but those the user wants kept; this plan
+  goes.
+
+merged into this plan, their jobs are gone. 2026-12-28: perf-frames, code-health, test-speed,
+mob-walk-columns, pad-poll-cost, px-tools, gate-flakes, half of sound-tools (the other half are two
+faults one hears: job sound-faults). 2027-01-01: perf-refactor, tooling-refactor, preview-tooling,
+kb-clean, agent-setup-check, most of dev-tool-nits; dropped as done: tests-six-processes
+(tool/test_pool.zig), stray-root-png (gone).

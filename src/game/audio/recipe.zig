@@ -637,6 +637,7 @@ const worded = .{
     @import("recipe/form/pirate/himself.zig"),
     @import("recipe/form/pirate/sea_hole.zig"),
     @import("recipe/form/zombie/arm.zig"),
+    @import("recipe/form/zombie/bearers.zig"),
     @import("recipe/form/zombie/candelabra.zig"),
     @import("recipe/form/zombie/casket.zig"),
     @import("recipe/form/zombie/crow_field.zig"),
@@ -770,6 +771,7 @@ test {
     _ = @import("recipe/form/pirate/sea_hole.zig");
     _ = @import("recipe/form/pirate/ship.zig");
     _ = @import("recipe/form/zombie/arm.zig");
+    _ = @import("recipe/form/zombie/bearers.zig");
     _ = @import("recipe/form/zombie/candelabra.zig");
     _ = @import("recipe/form/zombie/casket.zig");
     _ = @import("recipe/form/zombie/crow_field.zig");

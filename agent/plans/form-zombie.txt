@@ -202,7 +202,7 @@ ideas; sources and what was cut: scratch/research/zombie-morph.txt).
   out of the films. sounds: scratch/zombie/morph/sound (go.sh <arm> a, voice/, lib/morph.zig: sigh,
   gasp, years, flock, sprout). The strips on the page are padded to one length, all else is raw.
 - in ticks of 33 ms: in 50 to 64, back 26 to 32. Drawn from the side only, by day; the pick needs
-  front, behind and the night. Still open in game: fire burns twice.
+  front, behind and the night.
 
 IN GAME (planned 2026-12-25; the reach of a form: scratch/alien/reach.txt; the count:
 scratch/zombie/count/table.txt, run.py films every settled scene again)
@@ -722,4 +722,6 @@ his crows bring each big weapon and fetch it (built 2027-01-01):
   bearers_drawn.zig (raise: all a weapon put on the list goes up as one), HeldSeen.zig (any weapon
   drawn in his hand or off it: off it its picture is the one at rest).
 - player.zombie.borne: it is in the air, a weapon that sheds, drips or smokes asks first.
+- its sounds: recipe/form/zombie/bearers.zig, said by Bearers.zig; proven by scratch/zombie/morph/
+  wired/secs.sh, then cmp_bring.py.
 - films: scratch/zombie/arrive/ all.py (every swap from a side), film.py (one), change.py.

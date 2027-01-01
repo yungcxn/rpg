@@ -24,47 +24,17 @@
   "jobs": [
     {
       "id": "dev-tool-nits",
-      "title": "dev tools: the bugs whose place and fix are known",
+      "title": "sessions side by side: three faults that can lose work",
       "topic": "tools",
       "state": "ready",
       "at": "2026-12-05 00:00",
       "after": [],
-      "notes": [],
-      "est": 140,
+      "notes": [
+        "the other small tool faults went into the refactor 01-01; these three before it"
+      ],
+      "est": 30,
       "begun": "2026-12-05 00:00",
       "subs": [
-        {
-          "id": "show-each-skip",
-          "title": "art kit show.py: an effect that ends takes a frame off the next one (c.each)",
-          "state": "ready",
-          "notes": [
-            "for e in s.each: one that removes itself while drawing skips its neighbour",
-            "mended for the dragon in arena.py (class Each); other kits' clips still have it"
-          ]
-        },
-        {
-          "id": "work-done-twice",
-          "title": "work.zig: done on a step already done logs it a second time, should refuse",
-          "state": "ready",
-          "notes": [
-            "agent/tool/work.zig finish(): refuse a sub or job whose state is done"
-          ]
-        },
-        {
-          "id": "stray-root-png",
-          "title": "repo: _b.png lies in the root since 0e041d54 (the mob voices): out",
-          "state": "ready"
-        },
-        {
-          "id": "gate-stamp-art",
-          "title": "gate: art files and history images of other sessions void a green stamp",
-          "state": "ready",
-          "notes": [
-            "agent/tool/gate.zig counts(): .py is out since; pngs in workfiles and history/ still count",
-            "no build step reads either: leave both out, after a look at every step",
-            "cost: 21 min green and no stamp, 12-23 to 12-26"
-          ]
-        },
         {
           "id": "session-code-word",
           "title": "session: take <job> code/ claims a folder, not the seat: two merged at once",
@@ -93,658 +63,6 @@
             "agent/tool/session/handoff.zig give(): the rename lands on the older text of that name",
             "rules.txt: merged in, never overwritten; keep the old one under its date"
           ]
-        },
-        {
-          "id": "layer-fix-claims",
-          "title": "layer --fix renames in files another session holds, past the hook",
-          "state": "ready",
-          "notes": [
-            "agent/tool/layer.zig fix_names(): it writes every file that changed",
-            "12-24: pirate's run renamed an import in three of cyborg's files",
-            "only files the session holds or nobody does, print the rest"
-          ]
-        },
-        {
-          "id": "restore-enum-change",
-          "title": "ctl restore of a dump into a library with a changed enum panics (index 170, len 37)",
-          "state": "ready",
-          "notes": [
-            "src/engine/dump.zig: a field of a changed enum keeps undefined memory (170 is 0xaa)?",
-            "seen 12-13 and 12-20: particle Id grew, restore and hot reload panic: index 170, len 62",
-            "drop or default what the new enum lacks, never index with it"
-          ]
-        },
-        {
-          "id": "ctl-shot-dir",
-          "title": "ctl shot into a missing folder writes nothing and answers no err",
-          "state": "ready",
-          "notes": [
-            "src/game/dev/Control/frame.zig cmd_shot(): make the folder or answer err; a test",
-            "seen 12-17 (glove page): a whole run of shots lost"
-          ]
-        },
-        {
-          "id": "recorder-sim-commands",
-          "title": "recorder: node, wear and hit change the sim but are not recorded",
-          "state": "ready",
-          "notes": [
-            "src/game/dev/Control.zig commands: the three rows lack .sim = true",
-            "a recording with them replays wrong; a test over the three"
-          ]
-        },
-        {
-          "id": "stop-hook-young-page",
-          "title": "the stop hook sends back over a page made minutes ago: skip pages under 10 minutes",
-          "state": "ready",
-          "notes": [
-            "agent/tool/hook.zig stop(), unlisted_pages(): skip pages under 10 minutes",
-            "with other sessions at work it is silent already; alone it still sends back"
-          ]
-        },
-        {
-          "id": "page-check-hang",
-          "title": "zig build page --check hangs when its firefox profile asks for a cache rebuild",
-          "state": "ready",
-          "notes": [
-            "InvalidateCaches=1 in scratch/ff-profile/compatibility.ini: firefox restarts itself",
-            "agent/tool/page.zig, where the profile is opened: drop that line first",
-            "it cost 5 min and 5 failed checks 12-23"
-          ]
-        },
-        {
-          "id": "hook-git-in-text",
-          "title": "hook: git words inside a heredoc or string are no git command",
-          "state": "ready",
-          "notes": [
-            "agent/tool/hook.zig tree_command_in(): looks anywhere in the text, heredocs too",
-            "12-23: a handoff naming the forbidden git commands was refused"
-          ]
-        },
-        {
-          "id": "rpg-abort-unread",
-          "title": "a panic of ./rpg leaves its words nowhere: core.467727 in the root, 12-25 02:49",
-          "state": "idea",
-          "notes": [
-            "the binary is newer by now, no backtrace; panic text into the live log and a file",
-            "the dump (600 MB, git ignored) can go once somebody has looked"
-          ]
-        },
-        {
-          "id": "tests-six-processes",
-          "title": "tests: the test binary split over six processes: 57 to 10 s, measured",
-          "state": "ready",
-          "notes": [
-            "the script that did it: agent/scratch/world/prun.py; into the build step or the gate"
-          ]
-        },
-        {
-          "id": "page-wide-strip",
-          "title": "page tool: a strip over 32767 px wide shows an empty pane, no word of it",
-          "state": "ready",
-          "notes": [
-            "agent/tool/page/Picture.zig: lay such a strip in rows by itself, or refuse it",
-            "seen 12-31, 280 px cells, 277 frames; by hand: rows and cols n on its tab"
-          ]
-        },
-        {
-          "id": "dump-one-walk",
-          "title": "play build: F2's dump as one walk over tables, not code a type: 8 s less a build",
-          "state": "idea",
-          "notes": [
-            "the user 12-28: nothing from comptime to runtime; the dump runs on F2 and reload only: ask",
-            "engine/dump.zig: 518 KB of the release fast library's 6.6 MB of code"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "weapon-remaster",
-      "title": "weapon overhaul: all twelve: light, looks, levels, particles, sounds",
-      "topic": "weapons",
-      "state": "running",
-      "at": "2026-12-24 14:48",
-      "after": [],
-      "notes": [
-        "the user 12-24: keep names, themes, if possible mechanics; often the light is boring",
-        "several sets of level ideas a weapon to pick from; sounds on point; more particles",
-        "resumed by the user 12-25: mind all that is planned and picked too; creative; agents"
-      ],
-      "begun": "2026-12-24 14:48",
-      "subs": [
-        {
-          "id": "weapon-critics",
-          "title": "weapons: critics walk all twelve in play: what is worth a change, what stays",
-          "state": "done",
-          "notes": [
-            "light attacks first, particles, sounds",
-            "scratch/weapons/shoot.py shoots every move at 3 levels; no verdict made yet"
-          ]
-        },
-        {
-          "id": "weapon-ideas",
-          "title": "weapons: rival ideas from three fresh heads, cut to three sets a weapon in the plan",
-          "state": "done",
-          "notes": [
-            "plans/weapons.txt: the ground, the rules, the critics, the session's first thoughts",
-            "playbooks/ideas.txt; first Dreck, Bridgebreaker, Moon Sword, Hedgecutter (weakest)"
-          ]
-        },
-        {
-          "id": "weapon-remaster-page",
-          "title": "weapons: page: three sets each for the four weakest weapons, moving, with sound",
-          "state": "done",
-          "notes": [
-            "answered 12-25: Hedgecutter a, Moon Sword c, Bridgebreaker a and b fused, Dreck b changed",
-            "the picks: kb/design/weapons.txt, his words: taste/weapons.txt"
-          ]
-        },
-        {
-          "id": "weapon-page-two",
-          "title": "weapons: page: the three changed weapons and three sets each for the other eight",
-          "state": "done",
-          "notes": [
-            "answered 12-26, all 11; four points asked back; picks and changes: kb/design/weapons.txt",
-            "faults left a set: sound/sketch/<weapon>/notes.txt, mended for the picked set only",
-            "Dreck: the heavy rips guts or cables out, three ways to move, no new mob frames"
-          ]
-        },
-        {
-          "id": "weapon-page-three",
-          "title": "weapons: page: what the picks still leave open: Shears, Boulderhead, Fallow and two more",
-          "state": "done",
-          "notes": [
-            "answered 12-26: Shears look b, held c, steel; Boulderhead look b, held as shown;",
-            "Reach, Fallow, Well Chain as shown; no rule for the ogre's club or arm (the user);",
-            "read back point by point, 5C was a typo for yes; kb/design/weapons.txt"
-          ]
-        },
-        {
-          "id": "weapon-faults",
-          "title": "weapons: Glowy's throw has the Hedgecutter's smear, Reach's rake hits before it is there",
-          "state": "ready",
-          "notes": [
-            "traced 12-25. Glowy: smear lines of glowy_throw_*.txt name no style: add style glowy, 6",
-            "Reach.zig blade(): a thin slice, hits a quarter early: strike the drawn quarter instead",
-            "Kittygun: prey sought 64 px from his feet, leap 64 from the hand: rake what it lands on"
-          ]
-        },
-        {
-          "id": "weapon-two-sizes-game",
-          "title": "weapons: skeleton, cobra and banger are light, the crab for every weapon: one rule read",
-          "state": "done",
-          "notes": [
-            "in main since 12-27 03:49, no full gate yet; the list: kb/design/combat.txt two sizes",
-            "that merge lost the walk fix: put scratch/weapons/two/test/walk/player.zig into main",
-            "then gate, shot (one held, one thrown), save point; keep main's test_saber.zig:221 (lint)"
-          ]
-        },
-        {
-          "id": "weapon-two-sizes",
-          "title": "weapons: a foe is big and heavy or it is not: one rule for every weapon, each mob sorted",
-          "state": "done",
-          "notes": [
-            "the user 12-27, kb/design/combat.txt: two sizes, no middle; 22 mobs are heft big now",
-            "page: 1 not big (new: skeleton cobra cursed headless banger), 2 big (16); names or letters",
-            "the crab: small by foe.light, big where heft is read (Reach, wolf's arms): make it one"
-          ]
-        },
-        {
-          "id": "weapon-game-base",
-          "title": "weapons: carried in the hand between blows, in every facing; a third light that ends it",
-          "state": "running",
-          "notes": [
-            "in main 12-27 for Hedgecutter, Bridgebreaker and Moon Sword, every facing",
-            "the other nine: each carry comes with its weapon; plans/weapons.txt IN GAME"
-          ]
-        },
-        {
-          "id": "weapon-hedgecutter-game",
-          "title": "weapons: Hedgecutter in game: The Whet, a dull edge sticks, a bright one goes through",
-          "state": "done",
-          "notes": [
-            "in the copy 12-26: rules, blade, marks, stone, sounds, four sides filmed; not in main",
-            "12-27: green in scratch/weapons/ship on zombie's main; left: merge, gate; sounds unheard",
-            "picks/weapon-hedgecutter-*; plans/weapons.txt IN GAME says what is where"
-          ]
-        },
-        {
-          "id": "weapon-bridgebreaker-game",
-          "title": "weapons: Bridgebreaker in game: Swing, Swing, Fall, then the heavy End Over End",
-          "state": "done",
-          "notes": [
-            "in the copy 12-26: beam, moves, hits, ground, every facing, filmed; not in main",
-            "12-27: green in the ship copy, goldens looked at; left: merge and gate",
-            "picks/weapon-bridgebreaker-*; no blocking; the beam bends by its own weight"
-          ]
-        },
-        {
-          "id": "weapon-moon-game",
-          "title": "weapons: Moon Sword in game: Ebb and Flood, the flood slows, The Frost under the heavy",
-          "state": "done",
-          "notes": [
-            "begun 12-26 in scratch/weapons/tree_moon: the stone by rule, px for px the pick",
-            "12-27: whole and green in the ship copy, every move filmed; left: merge and gate",
-            "picks/weapon-moon-*; slow 0, 1, 2 stacks by level; no thin singing sound"
-          ]
-        },
-        {
-          "id": "weapon-dreck-game",
-          "title": "weapons: Dreck in game: Wiped On You, the heavy hauls guts or cables Over The Shoulder",
-          "state": "running",
-          "notes": [
-            "picks/weapon-dreck-*; the haul only with a foe in short range, no new mob frames",
-            "copy pair scratch/weapons/dreck_game, dreck_game_base (of 8de0526f)",
-            "in the copy: knife, lights, streak, filth in the air and on the ground; next the haul"
-          ]
-        },
-        {
-          "id": "weapon-glowy-game",
-          "title": "weapons: Glowy in game: Out of the Hand, each catch hotter; its throw's own smear",
-          "state": "ready",
-          "notes": [
-            "picks/weapon-glowy-*; out it stops at the first foe, home it strikes each"
-          ]
-        },
-        {
-          "id": "weapon-ebur-game",
-          "title": "weapons: Ebur in game: High and Low, the second light falls into the fan",
-          "state": "ready",
-          "notes": [
-            "picks/weapon-ebur-*; 1, 2, 3 arrows; bow, draw, fan, heavy, charge stay"
-          ]
-        },
-        {
-          "id": "weapon-kittygun-game",
-          "title": "weapons: Kittygun in game: Too Close, and the flash throws the plain cat's shadow",
-          "state": "ready",
-          "notes": [
-            "picks/weapon-kittygun-*; the shadow hurts nobody, the same cat at every level"
-          ]
-        },
-        {
-          "id": "weapon-shears-game",
-          "title": "weapons: Shears in game: Open, Shut, the new look, It Falls When I Shut Them",
-          "state": "ready",
-          "notes": [
-            "picks/weapon-shears-*; steel sliding as it opens; no rule for the ogre"
-          ]
-        },
-        {
-          "id": "weapon-boulderhead-game",
-          "title": "weapons: Boulderhead in game: The Field Gives Stones, the new look, The Field Flies",
-          "state": "ready",
-          "notes": [
-            "picks/weapon-boulderhead-*; boulders in place of rock spikes, cracks stay"
-          ]
-        },
-        {
-          "id": "weapon-reach-game",
-          "title": "weapons: Shepherd's Reach in game: The Flock, the held heavy bare till its last hit",
-          "state": "ready",
-          "notes": [
-            "picks/weapon-reach-*; nobody hit, nobody comes"
-          ]
-        },
-        {
-          "id": "weapon-fallow-game",
-          "title": "weapons: Fallow in game: Walks Backward, The Swathe on one tap, the round that falls",
-          "state": "ready",
-          "notes": [
-            "picks/weapon-fallow-*; no thorns at 3: teasel heads; the dash leaves the heavy"
-          ]
-        },
-        {
-          "id": "weapon-wellchain-game",
-          "title": "weapons: Well Chain in game: What Lies in the Well, eighteen big things, twelve small",
-          "state": "ready",
-          "notes": [
-            "picks/weapon-wellchain-*; never the same twice in a row"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "alien-form",
-      "title": "alien form: seven bodies, a weapon each, all shown on one page",
-      "topic": "forms",
-      "state": "running",
-      "at": "2026-12-24 03:30",
-      "after": [],
-      "notes": [
-        "the user 2026-12-19: a grey alien morph; the tentacle leap is its roll (the dodge)",
-        "answered 12-24: seven weapons, a body each, four new; words: taste/alien.txt",
-        "the user 12-24: his weapon round now, with artists and critics"
-      ],
-      "est": 600,
-      "begun": "2026-12-22 20:15",
-      "subs": [
-        {
-          "id": "alien-body-sides",
-          "title": "alien: the picked bodies from behind, three levels; the body chapter",
-          "state": "done",
-          "notes": [
-            "an artist with the weapons: parts/<kind><level>_up.txt, left mirrors right",
-            "12 backs, body.py 33 strips: critic and fix round done, walked, accepted (12-24)",
-            "moves.py lays body.py under every chapter; build.py imports it once colony is done"
-          ]
-        },
-        {
-          "id": "alien-bodies-page",
-          "title": "alien: review page 3: body sets, three levels each, idle, down and right",
-          "state": "done",
-          "notes": [
-            "answered 12-23: skirt, shell, pale grey taken; only the Deep is open",
-            "steps: 1 facing down, 2 facing right; a pane a set, its levels 1 2 3 side by side",
-            "strips: scratch/bodies/r6_alien*/; my pick: e"
-          ]
-        },
-        {
-          "id": "alien-kit",
-          "title": "alien: his four picked bodies as puppets, the stage, four gaits and leaps",
-          "state": "done",
-          "notes": [
-            "workfiles/art/alien: alien.py 0 px off the picks, scene.py, try_.py; brief scratch/alien"
-          ]
-        },
-        {
-          "id": "alien-weapons-art",
-          "title": "alien: eight weapons, three full mechanics each: artists, critics, a fix round",
-          "state": "done",
-          "notes": [
-            "plumb shard arms cord mantis husk lure colony; one artist a file, brief scratch/alien",
-            "12-24: seven fixed, walked, accepted; the new leaps in all; colony at its fix artist",
-            "page spec scratch/alien/2026-12-24-alien-weapons.txt, pad.py first; trial was clean"
-          ]
-        },
-        {
-          "id": "alien-weapons-page",
-          "title": "alien: review page: his four bodies, eight weapons, 24 sets, all levels, moving",
-          "state": "done",
-          "notes": [
-            "9 chapters: 1 the bodies, 2 to 9 weapons, two rivals a body; one stays, with a set",
-            "picks: 1.4 c, plumb a, shard c, arms c, nerve c, mantis a, husk a, lure a, colony a",
-            "after the answer: read back, freeze the picks; then alien-weapons-game"
-          ]
-        },
-        {
-          "id": "alien-bodies-new",
-          "title": "alien: three new bodies, the lamp fish, new levels for the three that stay",
-          "state": "done",
-          "notes": [
-            "Shard, Nerve, Colony (pale grey, very light) new; the deep one is made the lamp fish",
-            "grey, skirt, shell: levels near today's, clearer steps, growing a little is fine",
-            "falls, leaps fixed and drawn 12-24; left: a cold look at them, the page (handoff)"
-          ]
-        },
-        {
-          "id": "alien-weapons-two",
-          "title": "alien: the seven weapons drawn again after the answer, all levels, all presses",
-          "state": "done",
-          "notes": [
-            "three hybrids for Plumb, three for Red Arms; the rest one set each, as answered",
-            "six done by their artists; left: mantis a_hidden_3, a cold look at the fixes",
-            "Shard and Nerve in new colours; no mob needs new sprites"
-          ]
-        },
-        {
-          "id": "alien-page-two",
-          "title": "alien: review page 2: all seven aliens and weapons, complete, moving",
-          "state": "done",
-          "notes": [
-            "the user: next preview complete like this, with all weapons and aliens",
-            "1 bodies, 2 plumb a b c, 3 shard, 4 arms a b c, 5 nerve, 6 mantis, 7 lure a b c, 8 colony",
-            "picks: 1.2a 1.3a 1.4 right 1.5b 1.6c 1.7b 1.8a, plumb a, arms b, mantis line c, lure a"
-          ]
-        },
-        {
-          "id": "alien-plumb-body",
-          "title": "alien: Plumb: body levels 2 and 3 anew; the splinters live, with rings, particles",
-          "state": "done",
-          "notes": [
-            "answered 12-25: splinters stay leveled, richer; the alien itself changes; level 1 stays",
-            "three bodies play: plumb3 apart, aloft, moon; arms, fight looked at, light, heavy not yet",
-            "left: apart level 2 a bigger step, the brown patch as he turns down (also in the old one)"
-          ]
-        },
-        {
-          "id": "alien-shard-new",
-          "title": "alien: Shard: three new concepts, body and metal together, still It Learns",
-          "state": "done",
-          "notes": [
-            "answered 12-25: serpent, visuals, weapon graphics fully off; the weapon's rule is fine",
-            "all 66 clips built: shard3.py (scenes), metal.py (effects), body_metal.py (poses)",
-            "left: walk the clips frame by frame as critic, only samples were looked at"
-          ]
-        },
-        {
-          "id": "alien-colony-face",
-          "title": "alien: Colony: three ideas with a face seen at once and more change by level",
-          "state": "done",
-          "notes": [
-            "cowl, masks, drift drawn (parts/, draw/), right and down; up and gaits after his pick",
-            "drift drawn anew: the face looks out of the float; left: its front, poses, scenes"
-          ]
-        },
-        {
-          "id": "alien-arms-legs",
-          "title": "alien: Red Arms: long legs, only a bit up, new attacks for the light held",
-          "state": "done",
-          "notes": [
-            "answered 12-25: The Coal; never over a foe: hitboxes can not be judged from up there",
-            "three ideas for light held; every strip of the set walked for the old high walk"
-          ]
-        },
-        {
-          "id": "alien-lure-out",
-          "title": "alien: Lure: eyes go out with the light run and its hit; new release of the coat",
-          "state": "done",
-          "notes": [
-            "answered 12-25: He Calls Them Home; the burst off the shining coat is boring: 3 ideas",
-            "light runs out, burns: lure3.py done; releases tide.py lastone.py walks.py by artists"
-          ]
-        },
-        {
-          "id": "alien-page-three",
-          "title": "alien: review page 3: only what did not fit on page 2",
-          "state": "done",
-          "notes": [
-            "all else on page 2 is accepted; Nerve and Mantis go to the game as shown",
-            "my picks: 1 a Comes Apart, 2 a Caster, 3 b Masks, 4 a Rake, 5 b The Last One",
-            "rebuild: scratch/alien/page3.py, pad.py <5 chapters>, zig build page on its spec"
-          ]
-        },
-        {
-          "id": "alien-shard-faces",
-          "title": "alien: Shard: three new slender aliens with a clear face, a new metal each",
-          "state": "done",
-          "notes": [
-            "answered 12-25: \"i want a face\", not \"such a fat ugly alien\"; q and a: a new metal each",
-            "fold, lace, scale: bodies and 22 clips each stand in scratch/alien/<name>/",
-            "critics done, none ready (<name>/critic.txt); fix round 5: one open shape at a time"
-          ]
-        },
-        {
-          "id": "alien-lure-eyes",
-          "title": "alien: Lure: the small eyes read as shots: smear, trail, a hit that shows",
-          "state": "done",
-          "notes": [
-            "answered 12-25: The Last One stays as is; only the small eyes get smear and effects",
-            "comet, dart, breach: 21 clips, fix round done, The Last One 0 px changed (same.py)",
-            "critic: eye too big at birth, at rest; fix round 5. In game a real hit on the way home"
-          ]
-        },
-        {
-          "id": "alien-page-four",
-          "title": "alien: review page 4: Shard a b c, the Lure's eyes before | after",
-          "state": "done",
-          "notes": [
-            "1 Shard: a Draper (my pick), b Wirewright, c Shoal; 2 eyes: a Comet (my pick), b, c",
-            "all else on page 3 is picked: plumb a, colony drifter, arms hedge, lure b"
-          ]
-        },
-        {
-          "id": "alien-picks-four",
-          "title": "alien: the Shoal and the Comet kept, missing backs drawn, unpicked files gone",
-          "state": "done",
-          "notes": [
-            "answered 12-25: \"1) the shoal, 2) the comet\"; steps and traps: the alien handoff",
-            "strips are in art/picks (alien-shard-*, alien-lure-light, coat, fight); page trashed",
-            "no back yet: Shoal, Drifter (parts have down, right only); the Shoal's lunges jump"
-          ]
-        },
-        {
-          "id": "alien-form-pack",
-          "title": "alien: the wolf's way to keep bodies becomes one every form can use",
-          "state": "done",
-          "notes": [
-            "ready in scratch/alien/pure: packed files byte for byte as main's, quick tests green",
-            "into main once the user has committed the drill; then the gate, then tell cyborg"
-          ]
-        },
-        {
-          "id": "alien-weapons-game",
-          "title": "alien: the picked weapons in game, the body changes with the weapon in hand",
-          "state": "running",
-          "notes": [
-            "Red Arms is in main 12-26, stand-ins to follow (alien-morph); left: goldens, full gate",
-            "Shard, Colony: a switch names every mob, no else: a new mob must fail to compile",
-            "kb/design/forms.txt the alien: how; Colony also walks all kinds, light needs a trade"
-          ]
-        },
-        {
-          "id": "alien-shard-mobs",
-          "title": "alien: Shard: a shape for the 16 mobs that have none, a b c each, on a page",
-          "state": "done",
-          "notes": [
-            "a chapter a mob; picks a: butcher sackman lumberjack cowboy hag mecha",
-            "b: gunslinger beekeeper skeleton cursed berserker hellhound; c: headless wolf vulture imp",
-            "17: the Lure's beast seen through (c), the angler's case new; after it: handoff alien"
-          ]
-        },
-        {
-          "id": "alien-shard-six",
-          "title": "alien: page six: hag and imp anew a b c, vulture, hellhound, mecha with his changes",
-          "state": "done",
-          "notes": [
-            "page six is up: 1 to 3 his changes, 4 hag, 5 imp a b c (picks a, a); art/alien/shape_f.py",
-            "what each must be: plans/form-alien.txt PICKED on page 5; words: taste/alien.txt",
-            "lists the angler's case and the small rules once more as taken"
-          ]
-        },
-        {
-          "id": "alien-shard-shapes-game",
-          "title": "alien: Shard: the sixteen new shapes, all picked, as sheets and numbers",
-          "state": "ready",
-          "notes": [
-            "strips: art/picks/alien-shard-learn-<mob>-2.png; code: art/alien/shape_a.py to shape_f.py",
-            "page six 12-26: 1a 2b 3c 4a 5c; what each does: plans/form-alien.txt PICKED",
-            "levels 1, 3, front and back still to be drawn; into the game with Shard, the last weapon"
-          ]
-        },
-        {
-          "id": "alien-mantis-game",
-          "title": "alien: Mantis in game: holes that strike twice, a leap unseen, the blow out of it",
-          "state": "running",
-          "notes": [
-            "whole in scratch/alien/copy 12-27: cost halved, groups played, three goldens",
-            "waits for the code seat with the ring and the change; then its history shot",
-            "sounds are stand-ins until a page a b c; the swap between bodies is a cut, nothing drawn"
-          ]
-        },
-        {
-          "id": "alien-lure-game",
-          "title": "alien: the Lure in game: lamps out and home, the beast, the coat, the last one",
-          "state": "running",
-          "notes": [
-            "plays whole in scratch/alien/lure_copy 12-27, quick tests and its own six green",
-            "left: night light, dark of the land, critic round, cost, bot, goldens; then lure-through",
-            "after the merge of ring, change and Mantis; sounds are stand-ins"
-          ]
-        },
-        {
-          "id": "alien-lure-through",
-          "title": "alien: the Lure alone shows as outline and eyes through whatever is before him",
-          "state": "ready",
-          "notes": [
-            "the user 12-26: only him, his gimmick, exactly as the picked preview; no other form",
-            "look: art/picks/alien-lure-beast-through-2.png; with the Lure's weapon in game",
-            "how: plans/form-alien.txt SEEN THROUGH; the try is scratch/alien/seen/through.patch"
-          ]
-        },
-        {
-          "id": "alien-morph",
-          "title": "alien: page: the Star-ring's picture, his change in and back, Red Arms' sounds",
-          "state": "done",
-          "notes": [
-            "answered 12-26: \"1A, 2B, 3C\": 1 Night in a stone, 2 Reached For, 3 the singing flame",
-            "my picks were a, b, a; code: art/alien/morph.py, scratch/alien/sound",
-            "after the pick: build it for all bodies, sides, night; then hud sign, tree nodes"
-          ]
-        },
-        {
-          "id": "alien-voice-game",
-          "title": "alien: the Star-ring's picture and Red Arms' singing flame in game",
-          "state": "running",
-          "notes": [
-            "done in scratch/alien/copy, quick tests green, sounds as on the page bit for bit",
-            "merge: merge_live.py, tests, to_main.py go; waits for the code seat (last in line)",
-            "goes in with alien-change-game: a history shot of the bag, full gate, work done"
-          ]
-        },
-        {
-          "id": "alien-change-game",
-          "title": "alien: his change Reached For in game: in and back, four sides, night, its sounds",
-          "state": "running",
-          "notes": [
-            "design: plans/form-alien.txt CHANGE IN GAME; source: art/alien/morph.py reach",
-            "whole in scratch/alien/copy 12-26 on the zombie merge, px for px the picked strip",
-            "after the merge: shot; hud sign, tree nodes"
-          ]
-        },
-        {
-          "id": "alien-own-steps",
-          "title": "alien: steps, a blow taken, tired: he still sounds as the man does",
-          "state": "idea",
-          "notes": [
-            "noticed 12-26: his kit is empty but for the leap; a page a b c with the next weapon"
-          ]
-        },
-        {
-          "id": "alien-levels-fit",
-          "title": "alien: the picked levels in every strip, attack, passive and tree branch",
-          "state": "idea",
-          "notes": [
-            "late, as cyborg-levels-*: new passives for the levels as a page, a b c",
-            "after the body is picked and the form's weapons are in game",
-            "no body level: his weapons level freely, two nodes each (kb/design/forms.txt)"
-          ]
-        },
-        {
-          "id": "alien-wet-ground",
-          "title": "alien: burnt turf, bent grass and his shadow lie on water as on grass",
-          "state": "ready",
-          "notes": [
-            "read in the code 12-26, not seen: view/form/alien/on_ground.zig never asks for water",
-            "the way: cell.of_earth on each piece that lies there, as view/form/zombie/dug.zig"
-          ]
-        },
-        {
-          "id": "marks-wet-ground",
-          "title": "holes, ruts and pools of the wolf, the pirate and the mobs end at the drawn water",
-          "state": "idea",
-          "notes": [
-            "the way: cell.of_earth or Layer.is_earth; wolf and mob marks not looked at yet (12-30)",
-            "pirate Ground.zig asks a lake by its tile: his earth ends half a tile before the line"
-          ]
-        },
-        {
-          "id": "forms-shade-any-ground",
-          "title": "forms: cyborg, alien and zombie shade the ground in a fixed green, wrong off light grass",
-          "state": "ready",
-          "notes": [
-            "the way is there: Layer.zig shade, cyborg_ink.in_shade, as the pirate's weapons do it",
-            "from pirate-form (the user 12-27): once alien and cyborg are merged, same views"
-          ]
         }
       ]
     },
@@ -752,7 +70,7 @@
       "id": "zombie-form",
       "title": "zombie form: the lurch, ten weapons that belong to the dead, his crows",
       "topic": "forms",
-      "state": "ready",
+      "state": "waits",
       "at": "2026-12-23 01:40",
       "after": [],
       "notes": [
@@ -1445,10 +763,31 @@
         {
           "id": "zombie-crows-bring-sounds",
           "title": "zombie: what is heard as his crows bring a weapon and let go of it: ideas first",
-          "state": "ready",
+          "state": "done",
           "notes": [
-            "four ideas, moments, films: agent/scratch/research/zombie-bearers-sounds.txt",
-            "silent in game till he picks; only the plain switch click is heard at the swap"
+            "a Under the Load, b They Call the Stroke, c Each Says Its Name (my pick), d Thieves",
+            "kit: scratch/zombie/morph/sound voice/bring_*.txt, cues/bring.txt; films arrive/swaps.py",
+            "built after the pick: Bearers.zig has the moments; the switch click goes for him"
+          ]
+        },
+        {
+          "id": "zombie-crows-bring-sounds-game",
+          "title": "zombie: his crows bringing a weapon are heard in the game: They Call the Stroke",
+          "state": "done",
+          "notes": [
+            "the user: B | every step: the old one calls, two answer, a laugh, two knocks to fetch",
+            "voice scratch/zombie/morph/sound/voice/bring_b.txt; Bearers.zig has the moments",
+            "his swap has no click any more; struck early only the thud"
+          ]
+        },
+        {
+          "id": "zombie-butcher-back",
+          "title": "zombie: the butcher lives deeper in his clearing, not in the crow field's gap",
+          "state": "waits",
+          "notes": [
+            "q and a 01-01: 'Move him back'; both answers were my picks: confirm, then build",
+            "map.zig builder.mob(.butcher, 270, 219), gate at y 225; golden zombie_gate_opens",
+            "he is to be through, the crow gone and the gate shut before the butcher sees him"
           ]
         },
         {
@@ -1538,12 +877,1018 @@
       ]
     },
     {
+      "id": "weapon-remaster",
+      "title": "weapon overhaul: all twelve: light, looks, levels, particles, sounds",
+      "topic": "weapons",
+      "state": "running",
+      "at": "2026-12-24 14:48",
+      "after": [],
+      "notes": [
+        "the user 12-24: keep names, themes, if possible mechanics; often the light is boring",
+        "several sets of level ideas a weapon to pick from; sounds on point; more particles",
+        "resumed by the user 12-25: mind all that is planned and picked too; creative; agents"
+      ],
+      "begun": "2026-12-24 14:48",
+      "subs": [
+        {
+          "id": "weapon-critics",
+          "title": "weapons: critics walk all twelve in play: what is worth a change, what stays",
+          "state": "done",
+          "notes": [
+            "light attacks first, particles, sounds",
+            "scratch/weapons/shoot.py shoots every move at 3 levels; no verdict made yet"
+          ]
+        },
+        {
+          "id": "weapon-ideas",
+          "title": "weapons: rival ideas from three fresh heads, cut to three sets a weapon in the plan",
+          "state": "done",
+          "notes": [
+            "plans/weapons.txt: the ground, the rules, the critics, the session's first thoughts",
+            "playbooks/ideas.txt; first Dreck, Bridgebreaker, Moon Sword, Hedgecutter (weakest)"
+          ]
+        },
+        {
+          "id": "weapon-remaster-page",
+          "title": "weapons: page: three sets each for the four weakest weapons, moving, with sound",
+          "state": "done",
+          "notes": [
+            "answered 12-25: Hedgecutter a, Moon Sword c, Bridgebreaker a and b fused, Dreck b changed",
+            "the picks: kb/design/weapons.txt, his words: taste/weapons.txt"
+          ]
+        },
+        {
+          "id": "weapon-page-two",
+          "title": "weapons: page: the three changed weapons and three sets each for the other eight",
+          "state": "done",
+          "notes": [
+            "answered 12-26, all 11; four points asked back; picks and changes: kb/design/weapons.txt",
+            "faults left a set: sound/sketch/<weapon>/notes.txt, mended for the picked set only",
+            "Dreck: the heavy rips guts or cables out, three ways to move, no new mob frames"
+          ]
+        },
+        {
+          "id": "weapon-page-three",
+          "title": "weapons: page: what the picks still leave open: Shears, Boulderhead, Fallow and two more",
+          "state": "done",
+          "notes": [
+            "answered 12-26: Shears look b, held c, steel; Boulderhead look b, held as shown;",
+            "Reach, Fallow, Well Chain as shown; no rule for the ogre's club or arm (the user);",
+            "read back point by point, 5C was a typo for yes; kb/design/weapons.txt"
+          ]
+        },
+        {
+          "id": "weapon-faults",
+          "title": "weapons: Glowy's throw has the Hedgecutter's smear, Reach's rake hits before it is there",
+          "state": "ready",
+          "notes": [
+            "traced 12-25. Glowy: smear lines of glowy_throw_*.txt name no style: add style glowy, 6",
+            "Reach.zig blade(): a thin slice, hits a quarter early: strike the drawn quarter instead",
+            "Kittygun: prey sought 64 px from his feet, leap 64 from the hand: rake what it lands on"
+          ]
+        },
+        {
+          "id": "weapon-two-sizes-game",
+          "title": "weapons: skeleton, cobra and banger are light, the crab for every weapon: one rule read",
+          "state": "done",
+          "notes": [
+            "in main since 12-27 03:49, no full gate yet; the list: kb/design/combat.txt two sizes",
+            "that merge lost the walk fix: put scratch/weapons/two/test/walk/player.zig into main",
+            "then gate, shot (one held, one thrown), save point; keep main's test_saber.zig:221 (lint)"
+          ]
+        },
+        {
+          "id": "weapon-two-sizes",
+          "title": "weapons: a foe is big and heavy or it is not: one rule for every weapon, each mob sorted",
+          "state": "done",
+          "notes": [
+            "the user 12-27, kb/design/combat.txt: two sizes, no middle; 22 mobs are heft big now",
+            "page: 1 not big (new: skeleton cobra cursed headless banger), 2 big (16); names or letters",
+            "the crab: small by foe.light, big where heft is read (Reach, wolf's arms): make it one"
+          ]
+        },
+        {
+          "id": "weapon-game-base",
+          "title": "weapons: carried in the hand between blows, in every facing; a third light that ends it",
+          "state": "running",
+          "notes": [
+            "in main 12-27 for Hedgecutter, Bridgebreaker and Moon Sword, every facing",
+            "the other nine: each carry comes with its weapon; plans/weapons.txt IN GAME"
+          ]
+        },
+        {
+          "id": "weapon-hedgecutter-game",
+          "title": "weapons: Hedgecutter in game: The Whet, a dull edge sticks, a bright one goes through",
+          "state": "done",
+          "notes": [
+            "in the copy 12-26: rules, blade, marks, stone, sounds, four sides filmed; not in main",
+            "12-27: green in scratch/weapons/ship on zombie's main; left: merge, gate; sounds unheard",
+            "picks/weapon-hedgecutter-*; plans/weapons.txt IN GAME says what is where"
+          ]
+        },
+        {
+          "id": "weapon-bridgebreaker-game",
+          "title": "weapons: Bridgebreaker in game: Swing, Swing, Fall, then the heavy End Over End",
+          "state": "done",
+          "notes": [
+            "in the copy 12-26: beam, moves, hits, ground, every facing, filmed; not in main",
+            "12-27: green in the ship copy, goldens looked at; left: merge and gate",
+            "picks/weapon-bridgebreaker-*; no blocking; the beam bends by its own weight"
+          ]
+        },
+        {
+          "id": "weapon-moon-game",
+          "title": "weapons: Moon Sword in game: Ebb and Flood, the flood slows, The Frost under the heavy",
+          "state": "done",
+          "notes": [
+            "begun 12-26 in scratch/weapons/tree_moon: the stone by rule, px for px the pick",
+            "12-27: whole and green in the ship copy, every move filmed; left: merge and gate",
+            "picks/weapon-moon-*; slow 0, 1, 2 stacks by level; no thin singing sound"
+          ]
+        },
+        {
+          "id": "weapon-dreck-game",
+          "title": "weapons: Dreck in game: Wiped On You, the heavy hauls guts or cables Over The Shoulder",
+          "state": "running",
+          "notes": [
+            "picks/weapon-dreck-*; the haul only with a foe in short range, no new mob frames",
+            "copy pair scratch/weapons/dreck_game, dreck_game_base (of 8de0526f)",
+            "in the copy: knife, lights, streak, filth in the air and on the ground; next the haul"
+          ]
+        },
+        {
+          "id": "weapon-glowy-game",
+          "title": "weapons: Glowy in game: Out of the Hand, each catch hotter; its throw's own smear",
+          "state": "ready",
+          "notes": [
+            "picks/weapon-glowy-*; out it stops at the first foe, home it strikes each"
+          ]
+        },
+        {
+          "id": "weapon-ebur-game",
+          "title": "weapons: Ebur in game: High and Low, the second light falls into the fan",
+          "state": "ready",
+          "notes": [
+            "picks/weapon-ebur-*; 1, 2, 3 arrows; bow, draw, fan, heavy, charge stay"
+          ]
+        },
+        {
+          "id": "weapon-kittygun-game",
+          "title": "weapons: Kittygun in game: Too Close, and the flash throws the plain cat's shadow",
+          "state": "ready",
+          "notes": [
+            "picks/weapon-kittygun-*; the shadow hurts nobody, the same cat at every level"
+          ]
+        },
+        {
+          "id": "weapon-shears-game",
+          "title": "weapons: Shears in game: Open, Shut, the new look, It Falls When I Shut Them",
+          "state": "ready",
+          "notes": [
+            "picks/weapon-shears-*; steel sliding as it opens; no rule for the ogre"
+          ]
+        },
+        {
+          "id": "weapon-boulderhead-game",
+          "title": "weapons: Boulderhead in game: The Field Gives Stones, the new look, The Field Flies",
+          "state": "ready",
+          "notes": [
+            "picks/weapon-boulderhead-*; boulders in place of rock spikes, cracks stay"
+          ]
+        },
+        {
+          "id": "weapon-reach-game",
+          "title": "weapons: Shepherd's Reach in game: The Flock, the held heavy bare till its last hit",
+          "state": "ready",
+          "notes": [
+            "picks/weapon-reach-*; nobody hit, nobody comes"
+          ]
+        },
+        {
+          "id": "weapon-fallow-game",
+          "title": "weapons: Fallow in game: Walks Backward, The Swathe on one tap, the round that falls",
+          "state": "ready",
+          "notes": [
+            "picks/weapon-fallow-*; no thorns at 3: teasel heads; the dash leaves the heavy"
+          ]
+        },
+        {
+          "id": "weapon-wellchain-game",
+          "title": "weapons: Well Chain in game: What Lies in the Well, eighteen big things, twelve small",
+          "state": "ready",
+          "notes": [
+            "picks/weapon-wellchain-*; never the same twice in a row"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alien-form",
+      "title": "alien form: seven bodies, a weapon each, all shown on one page",
+      "topic": "forms",
+      "state": "running",
+      "at": "2026-12-24 03:30",
+      "after": [],
+      "notes": [
+        "the user 2026-12-19: a grey alien morph; the tentacle leap is its roll (the dodge)",
+        "answered 12-24: seven weapons, a body each, four new; words: taste/alien.txt",
+        "the user 12-24: his weapon round now, with artists and critics"
+      ],
+      "est": 600,
+      "begun": "2026-12-22 20:15",
+      "subs": [
+        {
+          "id": "alien-body-sides",
+          "title": "alien: the picked bodies from behind, three levels; the body chapter",
+          "state": "done",
+          "notes": [
+            "an artist with the weapons: parts/<kind><level>_up.txt, left mirrors right",
+            "12 backs, body.py 33 strips: critic and fix round done, walked, accepted (12-24)",
+            "moves.py lays body.py under every chapter; build.py imports it once colony is done"
+          ]
+        },
+        {
+          "id": "alien-bodies-page",
+          "title": "alien: review page 3: body sets, three levels each, idle, down and right",
+          "state": "done",
+          "notes": [
+            "answered 12-23: skirt, shell, pale grey taken; only the Deep is open",
+            "steps: 1 facing down, 2 facing right; a pane a set, its levels 1 2 3 side by side",
+            "strips: scratch/bodies/r6_alien*/; my pick: e"
+          ]
+        },
+        {
+          "id": "alien-kit",
+          "title": "alien: his four picked bodies as puppets, the stage, four gaits and leaps",
+          "state": "done",
+          "notes": [
+            "workfiles/art/alien: alien.py 0 px off the picks, scene.py, try_.py; brief scratch/alien"
+          ]
+        },
+        {
+          "id": "alien-weapons-art",
+          "title": "alien: eight weapons, three full mechanics each: artists, critics, a fix round",
+          "state": "done",
+          "notes": [
+            "plumb shard arms cord mantis husk lure colony; one artist a file, brief scratch/alien",
+            "12-24: seven fixed, walked, accepted; the new leaps in all; colony at its fix artist",
+            "page spec scratch/alien/2026-12-24-alien-weapons.txt, pad.py first; trial was clean"
+          ]
+        },
+        {
+          "id": "alien-weapons-page",
+          "title": "alien: review page: his four bodies, eight weapons, 24 sets, all levels, moving",
+          "state": "done",
+          "notes": [
+            "9 chapters: 1 the bodies, 2 to 9 weapons, two rivals a body; one stays, with a set",
+            "picks: 1.4 c, plumb a, shard c, arms c, nerve c, mantis a, husk a, lure a, colony a",
+            "after the answer: read back, freeze the picks; then alien-weapons-game"
+          ]
+        },
+        {
+          "id": "alien-bodies-new",
+          "title": "alien: three new bodies, the lamp fish, new levels for the three that stay",
+          "state": "done",
+          "notes": [
+            "Shard, Nerve, Colony (pale grey, very light) new; the deep one is made the lamp fish",
+            "grey, skirt, shell: levels near today's, clearer steps, growing a little is fine",
+            "falls, leaps fixed and drawn 12-24; left: a cold look at them, the page (handoff)"
+          ]
+        },
+        {
+          "id": "alien-weapons-two",
+          "title": "alien: the seven weapons drawn again after the answer, all levels, all presses",
+          "state": "done",
+          "notes": [
+            "three hybrids for Plumb, three for Red Arms; the rest one set each, as answered",
+            "six done by their artists; left: mantis a_hidden_3, a cold look at the fixes",
+            "Shard and Nerve in new colours; no mob needs new sprites"
+          ]
+        },
+        {
+          "id": "alien-page-two",
+          "title": "alien: review page 2: all seven aliens and weapons, complete, moving",
+          "state": "done",
+          "notes": [
+            "the user: next preview complete like this, with all weapons and aliens",
+            "1 bodies, 2 plumb a b c, 3 shard, 4 arms a b c, 5 nerve, 6 mantis, 7 lure a b c, 8 colony",
+            "picks: 1.2a 1.3a 1.4 right 1.5b 1.6c 1.7b 1.8a, plumb a, arms b, mantis line c, lure a"
+          ]
+        },
+        {
+          "id": "alien-plumb-body",
+          "title": "alien: Plumb: body levels 2 and 3 anew; the splinters live, with rings, particles",
+          "state": "done",
+          "notes": [
+            "answered 12-25: splinters stay leveled, richer; the alien itself changes; level 1 stays",
+            "three bodies play: plumb3 apart, aloft, moon; arms, fight looked at, light, heavy not yet",
+            "left: apart level 2 a bigger step, the brown patch as he turns down (also in the old one)"
+          ]
+        },
+        {
+          "id": "alien-shard-new",
+          "title": "alien: Shard: three new concepts, body and metal together, still It Learns",
+          "state": "done",
+          "notes": [
+            "answered 12-25: serpent, visuals, weapon graphics fully off; the weapon's rule is fine",
+            "all 66 clips built: shard3.py (scenes), metal.py (effects), body_metal.py (poses)",
+            "left: walk the clips frame by frame as critic, only samples were looked at"
+          ]
+        },
+        {
+          "id": "alien-colony-face",
+          "title": "alien: Colony: three ideas with a face seen at once and more change by level",
+          "state": "done",
+          "notes": [
+            "cowl, masks, drift drawn (parts/, draw/), right and down; up and gaits after his pick",
+            "drift drawn anew: the face looks out of the float; left: its front, poses, scenes"
+          ]
+        },
+        {
+          "id": "alien-arms-legs",
+          "title": "alien: Red Arms: long legs, only a bit up, new attacks for the light held",
+          "state": "done",
+          "notes": [
+            "answered 12-25: The Coal; never over a foe: hitboxes can not be judged from up there",
+            "three ideas for light held; every strip of the set walked for the old high walk"
+          ]
+        },
+        {
+          "id": "alien-lure-out",
+          "title": "alien: Lure: eyes go out with the light run and its hit; new release of the coat",
+          "state": "done",
+          "notes": [
+            "answered 12-25: He Calls Them Home; the burst off the shining coat is boring: 3 ideas",
+            "light runs out, burns: lure3.py done; releases tide.py lastone.py walks.py by artists"
+          ]
+        },
+        {
+          "id": "alien-page-three",
+          "title": "alien: review page 3: only what did not fit on page 2",
+          "state": "done",
+          "notes": [
+            "all else on page 2 is accepted; Nerve and Mantis go to the game as shown",
+            "my picks: 1 a Comes Apart, 2 a Caster, 3 b Masks, 4 a Rake, 5 b The Last One",
+            "rebuild: scratch/alien/page3.py, pad.py <5 chapters>, zig build page on its spec"
+          ]
+        },
+        {
+          "id": "alien-shard-faces",
+          "title": "alien: Shard: three new slender aliens with a clear face, a new metal each",
+          "state": "done",
+          "notes": [
+            "answered 12-25: \"i want a face\", not \"such a fat ugly alien\"; q and a: a new metal each",
+            "fold, lace, scale: bodies and 22 clips each stand in scratch/alien/<name>/",
+            "critics done, none ready (<name>/critic.txt); fix round 5: one open shape at a time"
+          ]
+        },
+        {
+          "id": "alien-lure-eyes",
+          "title": "alien: Lure: the small eyes read as shots: smear, trail, a hit that shows",
+          "state": "done",
+          "notes": [
+            "answered 12-25: The Last One stays as is; only the small eyes get smear and effects",
+            "comet, dart, breach: 21 clips, fix round done, The Last One 0 px changed (same.py)",
+            "critic: eye too big at birth, at rest; fix round 5. In game a real hit on the way home"
+          ]
+        },
+        {
+          "id": "alien-page-four",
+          "title": "alien: review page 4: Shard a b c, the Lure's eyes before | after",
+          "state": "done",
+          "notes": [
+            "1 Shard: a Draper (my pick), b Wirewright, c Shoal; 2 eyes: a Comet (my pick), b, c",
+            "all else on page 3 is picked: plumb a, colony drifter, arms hedge, lure b"
+          ]
+        },
+        {
+          "id": "alien-picks-four",
+          "title": "alien: the Shoal and the Comet kept, missing backs drawn, unpicked files gone",
+          "state": "done",
+          "notes": [
+            "answered 12-25: \"1) the shoal, 2) the comet\"; steps and traps: the alien handoff",
+            "strips are in art/picks (alien-shard-*, alien-lure-light, coat, fight); page trashed",
+            "no back yet: Shoal, Drifter (parts have down, right only); the Shoal's lunges jump"
+          ]
+        },
+        {
+          "id": "alien-form-pack",
+          "title": "alien: the wolf's way to keep bodies becomes one every form can use",
+          "state": "done",
+          "notes": [
+            "ready in scratch/alien/pure: packed files byte for byte as main's, quick tests green",
+            "into main once the user has committed the drill; then the gate, then tell cyborg"
+          ]
+        },
+        {
+          "id": "alien-weapons-game",
+          "title": "alien: the picked weapons in game, the body changes with the weapon in hand",
+          "state": "running",
+          "notes": [
+            "Red Arms is in main 12-26, stand-ins to follow (alien-morph); left: goldens, full gate",
+            "Shard, Colony: a switch names every mob, no else: a new mob must fail to compile",
+            "kb/design/forms.txt the alien: how; Colony also walks all kinds, light needs a trade"
+          ]
+        },
+        {
+          "id": "alien-shard-mobs",
+          "title": "alien: Shard: a shape for the 16 mobs that have none, a b c each, on a page",
+          "state": "done",
+          "notes": [
+            "a chapter a mob; picks a: butcher sackman lumberjack cowboy hag mecha",
+            "b: gunslinger beekeeper skeleton cursed berserker hellhound; c: headless wolf vulture imp",
+            "17: the Lure's beast seen through (c), the angler's case new; after it: handoff alien"
+          ]
+        },
+        {
+          "id": "alien-shard-six",
+          "title": "alien: page six: hag and imp anew a b c, vulture, hellhound, mecha with his changes",
+          "state": "done",
+          "notes": [
+            "page six is up: 1 to 3 his changes, 4 hag, 5 imp a b c (picks a, a); art/alien/shape_f.py",
+            "what each must be: plans/form-alien.txt PICKED on page 5; words: taste/alien.txt",
+            "lists the angler's case and the small rules once more as taken"
+          ]
+        },
+        {
+          "id": "alien-shard-shapes-game",
+          "title": "alien: Shard: the sixteen new shapes, all picked, as sheets and numbers",
+          "state": "ready",
+          "notes": [
+            "strips: art/picks/alien-shard-learn-<mob>-2.png; code: art/alien/shape_a.py to shape_f.py",
+            "page six 12-26: 1a 2b 3c 4a 5c; what each does: plans/form-alien.txt PICKED",
+            "levels 1, 3, front and back still to be drawn; into the game with Shard, the last weapon"
+          ]
+        },
+        {
+          "id": "alien-mantis-game",
+          "title": "alien: Mantis in game: holes that strike twice, a leap unseen, the blow out of it",
+          "state": "running",
+          "notes": [
+            "whole in scratch/alien/copy 12-27: cost halved, groups played, three goldens",
+            "waits for the code seat with the ring and the change; then its history shot",
+            "sounds are stand-ins until a page a b c; the swap between bodies is a cut, nothing drawn"
+          ]
+        },
+        {
+          "id": "alien-lure-game",
+          "title": "alien: the Lure in game: lamps out and home, the beast, the coat, the last one",
+          "state": "running",
+          "notes": [
+            "plays whole in scratch/alien/lure_copy 12-27, quick tests and its own six green",
+            "left: night light, dark of the land, critic round, cost, bot, goldens; then lure-through",
+            "after the merge of ring, change and Mantis; sounds are stand-ins"
+          ]
+        },
+        {
+          "id": "alien-lure-through",
+          "title": "alien: the Lure alone shows as outline and eyes through whatever is before him",
+          "state": "ready",
+          "notes": [
+            "the user 12-26: only him, his gimmick, exactly as the picked preview; no other form",
+            "look: art/picks/alien-lure-beast-through-2.png; with the Lure's weapon in game",
+            "how: plans/form-alien.txt SEEN THROUGH; the try is scratch/alien/seen/through.patch"
+          ]
+        },
+        {
+          "id": "alien-morph",
+          "title": "alien: page: the Star-ring's picture, his change in and back, Red Arms' sounds",
+          "state": "done",
+          "notes": [
+            "answered 12-26: \"1A, 2B, 3C\": 1 Night in a stone, 2 Reached For, 3 the singing flame",
+            "my picks were a, b, a; code: art/alien/morph.py, scratch/alien/sound",
+            "after the pick: build it for all bodies, sides, night; then hud sign, tree nodes"
+          ]
+        },
+        {
+          "id": "alien-voice-game",
+          "title": "alien: the Star-ring's picture and Red Arms' singing flame in game",
+          "state": "running",
+          "notes": [
+            "done in scratch/alien/copy, quick tests green, sounds as on the page bit for bit",
+            "merge: merge_live.py, tests, to_main.py go; waits for the code seat (last in line)",
+            "goes in with alien-change-game: a history shot of the bag, full gate, work done"
+          ]
+        },
+        {
+          "id": "alien-change-game",
+          "title": "alien: his change Reached For in game: in and back, four sides, night, its sounds",
+          "state": "running",
+          "notes": [
+            "design: plans/form-alien.txt CHANGE IN GAME; source: art/alien/morph.py reach",
+            "whole in scratch/alien/copy 12-26 on the zombie merge, px for px the picked strip",
+            "after the merge: shot; hud sign, tree nodes"
+          ]
+        },
+        {
+          "id": "alien-own-steps",
+          "title": "alien: steps, a blow taken, tired: he still sounds as the man does",
+          "state": "idea",
+          "notes": [
+            "noticed 12-26: his kit is empty but for the leap; a page a b c with the next weapon"
+          ]
+        },
+        {
+          "id": "alien-levels-fit",
+          "title": "alien: the picked levels in every strip, attack, passive and tree branch",
+          "state": "idea",
+          "notes": [
+            "late, as cyborg-levels-*: new passives for the levels as a page, a b c",
+            "after the body is picked and the form's weapons are in game",
+            "no body level: his weapons level freely, two nodes each (kb/design/forms.txt)"
+          ]
+        },
+        {
+          "id": "alien-wet-ground",
+          "title": "alien: burnt turf, bent grass and his shadow lie on water as on grass",
+          "state": "ready",
+          "notes": [
+            "read in the code 12-26, not seen: view/form/alien/on_ground.zig never asks for water",
+            "the way: cell.of_earth on each piece that lies there, as view/form/zombie/dug.zig"
+          ]
+        },
+        {
+          "id": "marks-wet-ground",
+          "title": "holes, ruts and pools of the wolf, the pirate and the mobs end at the drawn water",
+          "state": "idea",
+          "notes": [
+            "the way: cell.of_earth or Layer.is_earth; wolf and mob marks not looked at yet (12-30)",
+            "pirate Ground.zig asks a lake by its tile: his earth ends half a tile before the line"
+          ]
+        },
+        {
+          "id": "forms-shade-any-ground",
+          "title": "forms: cyborg, alien and zombie shade the ground in a fixed green, wrong off light grass",
+          "state": "ready",
+          "notes": [
+            "the way is there: Layer.zig shade, cyborg_ink.in_shade, as the pirate's weapons do it",
+            "from pirate-form (the user 12-27): once alien and cyborg are merged, same views"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "king-form",
+      "title": "king form, Prodigee: a king of light and his shadow, two bodies",
+      "topic": "forms",
+      "state": "review",
+      "at": "2026-12-28 00:20",
+      "after": [],
+      "notes": [
+        "the user 12-28, his text whole: plans/form-king.txt; built on the player as the pirate is",
+        "crown a little too big, a level more beautiful, then it glows; a long cape",
+        "ring in the palace: later; the horse form's assets are kept for his ride"
+      ],
+      "begun": "2026-12-28 00:20",
+      "subs": [
+        {
+          "id": "king-chosen-page",
+          "title": "king: the page again: 17 light, four dark kings with two richer versions each",
+          "state": "review",
+          "notes": [
+            "his answer 12-31: 1 r s out; 2 keeps a b c g; a in the colours of b c, g with their man",
+            "two richer versions each, drawn, judged cold, mended: plans/form-king.txt round 6",
+            "a mend is measured: art/king/same6.py; the page: page6.py"
+          ],
+          "page": "2026-12-30-king-chosen"
+        },
+        {
+          "id": "king-plan",
+          "title": "king: the open places of his list filled, the taken list, both kings in one page of text",
+          "state": "idea",
+          "notes": [
+            "not before the refactor (the user 01-01): as the page is answered, after: refactor",
+            "plans/form-king.txt the ? at 3, 4, 9 and 13: several ideas each, light and dark apart",
+            "keep apart: pirate gun, dragon fire, glove, vampire, Mantis, wolf pack"
+          ]
+        },
+        {
+          "id": "king-research",
+          "title": "king: the large research: 80 rough ideas a king, 17 light and 25 dark written out",
+          "state": "done",
+          "notes": [
+            "before any drawing: plans/form-king.txt research",
+            "to scratch/research/king-round-3.txt as it is found"
+          ]
+        },
+        {
+          "id": "king-body-page",
+          "title": "king: he chooses both bodies from the third page: 31 light, 36 dark",
+          "state": "done",
+          "notes": [
+            "the user 12-30: the adjusted faces were bad, the new kings stay; faces as before",
+            "chapters 1 to 3 light, 4 to 7 dark; letters in sets: workfiles/art/king/page3.py",
+            "nothing drawn before he chose; then one set first, shown: plans/form-king.txt round 4"
+          ]
+        },
+        {
+          "id": "king-moves",
+          "title": "king: both picked bodies in every move, four sides, three levels",
+          "state": "idea"
+        },
+        {
+          "id": "king-weapons-page",
+          "title": "king: page: the weapons of both, three full mechanics each at three levels",
+          "state": "idea",
+          "notes": [
+            "light: Glitter, one hand, fire and ice, sceptre twice, glove, gems, two pistols",
+            "dark: the pendant to Glitter, the ride, what king-plan finds",
+            "playbooks/form-round.txt; in waves, the light ones first"
+          ]
+        },
+        {
+          "id": "king-ride",
+          "title": "king: page: the skeleton horse as the dark king's ride: the pair, gaits, a b c",
+          "state": "idea",
+          "notes": [
+            "plans/form-horse.txt: its rounds hold for the pair; the horse form itself is out 12-28",
+            "kept, never trashed: picks/horse-body-*, workfiles/art/horse",
+            "missing: from behind, a gait, somebody on its back"
+          ]
+        },
+        {
+          "id": "king-guards",
+          "title": "king: passive: one guard at level 2, two at level 3; the dark king's own passives",
+          "state": "idea",
+          "notes": [
+            "apart from the wolf's pack and the pirate's crew"
+          ]
+        },
+        {
+          "id": "king-morph",
+          "title": "king: his change in and back, from light to dark, dash, gate, sounds, as a page a b c",
+          "state": "idea"
+        },
+        {
+          "id": "king-body-game",
+          "title": "king in game: both bodies, moves, change, ring in the inventory, hud sign, words",
+          "state": "idea"
+        },
+        {
+          "id": "king-weapons-game",
+          "title": "king in game: weapon by weapon, with smears, particles, light and sounds",
+          "state": "idea"
+        },
+        {
+          "id": "king-levels-tree",
+          "title": "king in game: levels in every strip, passives, tree nodes, tests, goldens",
+          "state": "idea",
+          "notes": [
+            "he has a body level: six pairs, no weapon above it (kb/design/forms.txt)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "refactor",
+      "title": "the big refactor: agent/, game code, tools and previews in one job",
+      "topic": "perf",
+      "state": "ready",
+      "at": "2027-01-01 18:07",
+      "after": [
+        "weapon-remaster",
+        "alien-form",
+        "zombie-form",
+        "dev-tool-nits"
+      ],
+      "notes": [
+        "the user 01-01: perf and tooling in one job, earlier; agent/ cleaned up with it",
+        "the whole text: plans/refactor.txt; agents are his wish for scan, fix and second look",
+        "main green and playable after every step; no other job on code while it fixes"
+      ],
+      "subs": [
+        {
+          "id": "refactor-agent-strays",
+          "title": "agent/: agent/agent, crash dumps, old branches: the cause fixed, then out",
+          "state": "ready",
+          "notes": [
+            "plans/refactor.txt A1: a tool run inside agent/ makes a second tree: find the root",
+            "seven core dumps of ./rpg, 4 gb: backtrace first; the panic text goes into a file"
+          ]
+        },
+        {
+          "id": "refactor-scratch",
+          "title": "agent/scratch, 227 gb: a list, what is needed into agent/ and committed, then his yes",
+          "state": "ready",
+          "notes": [
+            "plans/refactor.txt A2. the user 01-01: gone from there is gone forever: proper analysis",
+            "a copy goes only when each difference to main is known; 103 gb are build caches",
+            "nothing leaves before he saw the list and the kept part is committed"
+          ]
+        },
+        {
+          "id": "refactor-agent-list",
+          "title": "agent/: each tracked file and tool asked: who uses it, is it in game, can it be remade",
+          "state": "idea",
+          "notes": [
+            "plans/refactor.txt A3: picks 120 mb, mobs 53, px/form 2; stale and unused: out"
+          ]
+        },
+        {
+          "id": "refactor-agent-talk",
+          "title": "agent/: what is too large but needed goes to the user as Q and A, a question each",
+          "state": "idea",
+          "notes": [
+            "plans/refactor.txt A3: the size and two or three ways each",
+            "also there: did the agent setup of 12-22 help"
+          ]
+        },
+        {
+          "id": "refactor-agent-clean",
+          "title": "agent/: as answered: out, shrunk or moved; the layout in README and a lint for it",
+          "state": "idea",
+          "notes": [
+            "plans/refactor.txt A3"
+          ]
+        },
+        {
+          "id": "form-docs-lean",
+          "title": "docs: the form files hold only what still counts: decisions, verdicts, open ideas",
+          "state": "ready",
+          "notes": [
+            "kb/design/forms.txt 79 kb, taste/forms.txt 67 kb (12 is the limit): a file a form",
+            "what a later answer replaced goes, so does what the code says by now",
+            "built morphs lose their plan; what an open form still needs stays whole"
+          ]
+        },
+        {
+          "id": "round-logs-closed",
+          "title": "docs: twelve drawing diaries of finished weapons and forms: lessons kept, logs out",
+          "state": "ready",
+          "notes": [
+            "workfiles/art/rounds: what was tried each round, 12-05 to 12-22, all jobs closed",
+            "kept: their \"never again\" lines, to kb/art.txt, if they are not there yet",
+            "kb/design/combat.txt and taste/magic.txt point at glove.txt: move that first"
+          ]
+        },
+        {
+          "id": "mechanics-map",
+          "title": "docs: one page with all rules of the game: kb/mechanics.txt",
+          "state": "ready",
+          "notes": [
+            "levels, stacks, shields, forms, magic, cards, tree, defeat: how they hang together",
+            "today spread over seven files; a new mechanic is checked against it (rules.txt)",
+            "the user 12-07: clear, intuitive, never exaggerated; the human guide uses it too"
+          ]
+        },
+        {
+          "id": "refactor-his-comments",
+          "title": "his 30 comments in the code: what he asks explained in Q and A, the rest into the steps",
+          "state": "idea",
+          "notes": [
+            "plans/refactor.txt B has each with its place; commit e0701ad5, only read",
+            "then he deletes the branch perf-refactor, here and on origin"
+          ]
+        },
+        {
+          "id": "refactor-prep",
+          "title": "before the scan: quiet numbers of every scene, tool reports, areas, the brief",
+          "state": "idea",
+          "notes": [
+            "plans/refactor.txt C1: p50, p99, worst frame, faults, fast and debug; the commit id",
+            "known suspects first: red combat_full, debug 3 times slower, 16 faults, queue 1.1 ms",
+            "every agent knows kb/perf.txt: levers, and the FIXMEs dropped before stay dropped"
+          ]
+        },
+        {
+          "id": "refactor-scan-slow",
+          "title": "scan x: agents tag all that is plainly slow, a detailed FIXME each, whole code base",
+          "state": "idea",
+          "notes": [
+            "plans/refactor.txt C2 x, C4 the tag; comments only, goldens unchanged",
+            "left alone: ui, facing switches, bodies on the sheet: later jobs replace them"
+          ]
+        },
+        {
+          "id": "refactor-scan-shared",
+          "title": "scan y: agents tag what another weapon, morph or world part does already: share it",
+          "state": "idea",
+          "notes": [
+            "plans/refactor.txt C2 y: smears, chains, ground, water, throws, shots, swarms, packs",
+            "the tag names every copy, the best one, and whether the difference is wanted",
+            "one agent has no area, it only compares the areas with each other"
+          ]
+        },
+        {
+          "id": "refactor-scan-complex",
+          "title": "scan z: agents tag complexity the user may not need: never changed, only asked",
+          "state": "idea",
+          "notes": [
+            "extremely important (the user 12-30): the code is way too complex for so simple a game",
+            "plans/refactor.txt C2 z: what the player sees, what it costs, what falls away"
+          ]
+        },
+        {
+          "id": "refactor-scan-data",
+          "title": "scan: data by its loops, stutter, leftovers of the last sessions, weak tests",
+          "state": "idea",
+          "notes": [
+            "plans/refactor.txt C2 more: hot and cold apart, live prefix; worst frame first",
+            "leftovers: 300 stand-in lines, unpicked looks, dead hint cold_ring, undefined floats"
+          ]
+        },
+        {
+          "id": "refactor-scan-tools",
+          "title": "scan: every tool, build step, format, playbook: who needs it, what is odd",
+          "state": "idea",
+          "notes": [
+            "plans/refactor.txt C3: must it exist, is there a second one, is it called like the rest"
+          ]
+        },
+        {
+          "id": "refactor-talk",
+          "title": "every complex tag and every odd tool goes to the user as Q and A: keep, simplify or drop",
+          "state": "idea",
+          "notes": [
+            "plans/refactor.txt C5: a mechanic at a time, as he sees it in play, with what it saves",
+            "nothing complex and no tool is touched before his answer"
+          ]
+        },
+        {
+          "id": "refactor-shape",
+          "title": "Game.zig and Player.zig: who owns what: whole designs to pick from, then built",
+          "state": "idea",
+          "notes": [
+            "plans/refactor.txt B, D1: his biggest complaint: a new weapon touches 100 places",
+            "each design with its sizes, a measured tick and what a new weapon must touch"
+          ]
+        },
+        {
+          "id": "refactor-rules",
+          "title": "his code rules over the whole code, a lint each: This first, imports sorted, no ///",
+          "state": "idea",
+          "notes": [
+            "plans/refactor.txt B, D2: to kb/design/code.txt"
+          ]
+        },
+        {
+          "id": "refactor-weapon-face",
+          "title": "one weapon interface, shared moves and effects, a set in one folder",
+          "state": "idea",
+          "notes": [
+            "plans/refactor.txt D3; the first to use it after the job: dragon and fighter"
+          ]
+        },
+        {
+          "id": "ground-attack-table",
+          "title": "attacks that show the ground: one table over all grounds, a new one does not compile",
+          "state": "idea",
+          "notes": [
+            "the user 12-29, hard rule (kb/hard-rules.txt): every attack, weapon, form and mob",
+            "code seat; also walk the attacks already in game for a ground they do not know"
+          ]
+        },
+        {
+          "id": "refactor-fix-shared",
+          "title": "agents fix the shared ones first: one version, every caller moved, copies gone",
+          "state": "idea",
+          "notes": [
+            "plans/refactor.txt D4: shared before slow, so each slow part has one place to be fixed",
+            "one owner a file; the brief: levers, glossary, picked helpers, look and feel stay"
+          ]
+        },
+        {
+          "id": "refactor-fix-slow",
+          "title": "agents fix the rest area by area: faster, cleaner, readable without the FIXME",
+          "state": "idea",
+          "notes": [
+            "plans/refactor.txt D4: goldens byte for byte, no agent blesses; speed by perf ab",
+            "names, straight flow, big files split; a tag that brings nothing: why, to kb/perf.txt",
+            "the session reads every diff cold and runs the gate, wave by wave"
+          ]
+        },
+        {
+          "id": "refactor-fix-tests",
+          "title": "tests follow the code: missing zig and lean ones added, weak and double ones cut",
+          "state": "idea",
+          "notes": [
+            "plans/refactor.txt D tests: a cut names what still covers it; over 5 s in debug fails",
+            "adpcm bounds in lean, the bag walk key (shelf, rack), 11 mob columns not proven",
+            "agent/drafts/time_tests.py times each test: becomes a zig tool"
+          ]
+        },
+        {
+          "id": "refactor-build-zig",
+          "title": "build.zig, 1229 lines: split into tool/, repetition out, the file itself simple",
+          "state": "idea",
+          "notes": [
+            "his comment of 12-30; plans/refactor.txt B, E2"
+          ]
+        },
+        {
+          "id": "tooling-text-files",
+          "title": "tooling: the long txt beside the pictures: 19 mb, a small format of our own",
+          "state": "idea",
+          "notes": [
+            "plans/refactor.txt E1: wolf 9.4 mb, zombie 4.0, alien 4.0; one file has 26004 lines",
+            "three kinds: places of bodies, marks a frame, drawn numbers; four ideas to measure",
+            "the format is his pick: README says sources stay what a human edits"
+          ]
+        },
+        {
+          "id": "tooling-one-way",
+          "title": "tooling: one packer and one marks format for all forms, no new tool a weapon",
+          "state": "idea",
+          "notes": [
+            "plans/refactor.txt E2: eight packers in tool/derive, six readers beside them",
+            "a new form or weapon is files in a folder, no new lines in build.zig"
+          ]
+        },
+        {
+          "id": "tooling-bugs",
+          "title": "tools: the known faults of px, page, hooks, gate, ctl, listen, all in one go",
+          "state": "idea",
+          "notes": [
+            "plans/refactor.txt E3 lists each with its place; was dev-tool-nits and old-nits",
+            "listen pairs: agent/drafts/sound-match.zig as a tool"
+          ]
+        },
+        {
+          "id": "preview-studio",
+          "title": "game dev builds: studio stage, dummy foes, any set in hand, capture, hit report",
+          "state": "idea",
+          "notes": [
+            "plans/refactor.txt F"
+          ]
+        },
+        {
+          "id": "preview-renderer",
+          "title": "tool/: scene scripts to clips with key strip and caption, and to stills",
+          "state": "idea",
+          "notes": [
+            "plans/refactor.txt F"
+          ]
+        },
+        {
+          "id": "preview-trial",
+          "title": "one python set rebuilt in game: size, steps, look; the user decides the switch",
+          "state": "idea",
+          "notes": [
+            "plans/refactor.txt F after the trial"
+          ]
+        },
+        {
+          "id": "preview-python-cut",
+          "title": "after the switch: clip python goes as picks are in game, assets rebuild alike",
+          "state": "idea",
+          "notes": [
+            "plans/refactor.txt F; only if he said yes to the switch"
+          ]
+        },
+        {
+          "id": "preview-worktrees",
+          "title": "worktrees for the code seat: claims, hooks, board, the user's own commit line",
+          "state": "idea",
+          "notes": [
+            "plans/refactor.txt F; rules.txt parallel sessions and the hooks follow"
+          ]
+        },
+        {
+          "id": "tooling-add-content",
+          "title": "tooling: one command makes a new weapon, mob, sound or item that already runs",
+          "state": "idea",
+          "notes": [
+            "plans/refactor.txt G: from a template; it says what is left to draw and decide",
+            "today a kind lives in seven folders, the compiler names them one by one"
+          ]
+        },
+        {
+          "id": "tooling-human-docs",
+          "title": "tooling: a guide for people: map of the code, run, test, add content by example",
+          "state": "idea",
+          "notes": [
+            "plans/refactor.txt G: apart from agent/, README.md says only how to build today",
+            "the test: who knows zig and not this repo adds a weapon in an hour; the user tries it"
+          ]
+        },
+        {
+          "id": "refactor-rescan",
+          "title": "agents look again at what changed: the diffs by grep, never read whole",
+          "state": "idea",
+          "notes": [
+            "plans/refactor.txt H: --stat as the map, grep on added lines, then only those hunks",
+            "dupes, dead, hot, pointers again, beside the reports of refactor-prep"
+          ]
+        },
+        {
+          "id": "refactor-rescan-done",
+          "title": "the last finds fixed, every scene beside its first number, no FIXME left",
+          "state": "idea",
+          "notes": [
+            "plans/refactor.txt H: worst frame and p99 first, a window run, full gate"
+          ]
+        }
+      ]
+    },
+    {
       "id": "dragon-form",
       "title": "dragon form: a fearsome four legged dragon that ages with its levels",
       "topic": "forms",
       "state": "ready",
       "at": "2026-12-24 23:09",
-      "after": [],
+      "after": [
+        "refactor"
+      ],
       "notes": [
         "the user: far scarier, levels grow it old; since 12-27 a wyvern who goes on his wings",
         "original design: Spyro only as the genre idea, no look, colors or shape of it",
@@ -1772,15 +2117,6 @@
           ]
         },
         {
-          "id": "ground-attack-table",
-          "title": "attacks that show the ground: one table over all grounds, a new one does not compile",
-          "state": "idea",
-          "notes": [
-            "the user 12-29, hard rule (kb/hard-rules.txt): every attack, weapon, form and mob",
-            "code seat; also walk the attacks already in game for a ground they do not know"
-          ]
-        },
-        {
           "id": "black-fire-stack",
           "title": "black fire: a new shared stack beside burn, its rule from the page, in game",
           "state": "idea",
@@ -1864,7 +2200,9 @@
       "topic": "forms",
       "state": "ready",
       "at": "2026-12-26 19:40",
-      "after": [],
+      "after": [
+        "refactor"
+      ],
       "notes": [
         "original look, no street fighter character; levels by the tree, 2 to 5 as fits",
         "round 3 (the user 12-27): the body and his walk alone first, then all weapons on one page"
@@ -2041,129 +2379,79 @@
       ]
     },
     {
-      "id": "king-form",
-      "title": "king form, Prodigee: a king of light and his shadow, two bodies",
+      "id": "nightmare-form",
+      "title": "nightmare form: a horror a weapon, dark hybrids of beasts",
       "topic": "forms",
-      "state": "review",
+      "state": "ready",
       "at": "2026-12-28 00:20",
-      "after": [],
-      "notes": [
-        "the user 12-28, his text whole: plans/form-king.txt; built on the player as the pirate is",
-        "crown a little too big, a level more beautiful, then it glows; a long cape",
-        "ring in the palace: later; the horse form's assets are kept for his ride"
+      "after": [
+        "refactor",
+        "king-form"
       ],
-      "begun": "2026-12-28 00:20",
+      "notes": [
+        "the user 12-28, his text whole: plans/form-nightmare.txt; a body a weapon as the alien",
+        "scary, cruel, horrifying above all; dark fantasy, never playful, childlike, clownlike",
+        "after the king: one new form at a time; it uses the alien's change of body"
+      ],
       "subs": [
         {
-          "id": "king-chosen-page",
-          "title": "king: the page again: 17 light, four dark kings with two richer versions each",
-          "state": "review",
-          "notes": [
-            "his answer 12-31: 1 r s out; 2 keeps a b c g; a in the colours of b c, g with their man",
-            "two richer versions each, drawn, judged cold, mended: plans/form-king.txt round 6",
-            "a mend is measured: art/king/same6.py; the page: page6.py"
-          ],
-          "page": "2026-12-30-king-chosen"
-        },
-        {
-          "id": "king-plan",
-          "title": "king: the open places of his list filled, the taken list, both kings in one page of text",
+          "id": "nightmare-ideas",
+          "title": "nightmare: many pairs of body and weapon as text and black shapes, the common ones out",
           "state": "ready",
           "notes": [
-            "plans/form-king.txt the ? at 3, 4, 9 and 13: several ideas each, light and dark apart",
-            "keep apart: pirate gun, dragon fire, glove, vampire, Mantis, wolf pack"
+            "Krampus, birds, goats, sleep itself; each known again at a glance as ours",
+            "gate: could the wolf, the vampire or the zombie hold this weapon? then it goes"
           ]
         },
         {
-          "id": "king-research",
-          "title": "king: the large research: 80 rough ideas a king, 17 light and 25 dark written out",
-          "state": "done",
+          "id": "nightmare-bodies-page",
+          "title": "nightmare: page: the bodies, far apart, idle, down and right, beside the player",
+          "state": "idea",
           "notes": [
-            "before any drawing: plans/form-king.txt research",
-            "to scratch/research/king-round-3.txt as it is found"
+            "a stranger names each shape first: what is it, is it funny, would you know it again"
           ]
         },
         {
-          "id": "king-body-page",
-          "title": "king: he chooses both bodies from the third page: 31 light, 36 dark",
-          "state": "done",
-          "notes": [
-            "the user 12-30: the adjusted faces were bad, the new kings stay; faces as before",
-            "chapters 1 to 3 light, 4 to 7 dark; letters in sets: workfiles/art/king/page3.py",
-            "nothing drawn before he chose; then one set first, shown: plans/form-king.txt round 4"
-          ]
-        },
-        {
-          "id": "king-moves",
-          "title": "king: both picked bodies in every move, four sides, three levels",
+          "id": "nightmare-moves",
+          "title": "nightmare: the picked bodies in every move, four sides, levels",
           "state": "idea"
         },
         {
-          "id": "king-weapons-page",
-          "title": "king: page: the weapons of both, three full mechanics each at three levels",
+          "id": "nightmare-weapons-page",
+          "title": "nightmare: page: the weapons, as esoteric as can be, three full mechanics each",
           "state": "idea",
           "notes": [
-            "light: Glitter, one hand, fire and ice, sceptre twice, glove, gems, two pistols",
-            "dark: the pendant to Glitter, the ride, what king-plan finds",
-            "playbooks/form-round.txt; in waves, the light ones first"
+            "playbooks/form-round.txt; cruel by deed, timing, stillness and sound, not by gore"
           ]
         },
         {
-          "id": "king-ride",
-          "title": "king: page: the skeleton horse as the dark king's ride: the pair, gaits, a b c",
+          "id": "nightmare-morph",
+          "title": "nightmare: the change: he sleeps, a bubble grows, it comes out and eats him alive",
           "state": "idea",
           "notes": [
-            "plans/form-horse.txt: its rounds hold for the pair; the horse form itself is out 12-28",
-            "kept, never trashed: picks/horse-body-*, workfiles/art/horse",
-            "missing: from behind, a gait, somebody on its back"
+            "back: it puffs away as the player wakes up; a page a b c with sounds",
+            "with it: dash, gate, steps; the swap from body to body"
           ]
         },
         {
-          "id": "king-guards",
-          "title": "king: passive: one guard at level 2, two at level 3; the dark king's own passives",
+          "id": "nightmare-bodies-game",
+          "title": "nightmare in game: bodies, moves, change, ring item, hud sign, words",
+          "state": "idea"
+        },
+        {
+          "id": "nightmare-weapons-game",
+          "title": "nightmare in game: weapon by weapon, with particles, light and sounds",
+          "state": "idea"
+        },
+        {
+          "id": "nightmare-levels-tree",
+          "title": "nightmare in game: levels in every strip, tree nodes, passives, tests, goldens",
           "state": "idea",
           "notes": [
-            "apart from the wolf's pack and the pirate's crew"
-          ]
-        },
-        {
-          "id": "king-morph",
-          "title": "king: his change in and back, from light to dark, dash, gate, sounds, as a page a b c",
-          "state": "idea"
-        },
-        {
-          "id": "king-body-game",
-          "title": "king in game: both bodies, moves, change, ring in the inventory, hud sign, words",
-          "state": "idea"
-        },
-        {
-          "id": "king-weapons-game",
-          "title": "king in game: weapon by weapon, with smears, particles, light and sounds",
-          "state": "idea"
-        },
-        {
-          "id": "king-levels-tree",
-          "title": "king in game: levels in every strip, passives, tree nodes, tests, goldens",
-          "state": "idea",
-          "notes": [
-            "he has a body level: six pairs, no weapon above it (kb/design/forms.txt)"
+            "no body level: weapons level freely, two nodes each: to be confirmed on page 1"
           ]
         }
       ]
-    },
-    {
-      "id": "agent-setup-check",
-      "title": "agent setup: did it help, measured on the first job after it",
-      "topic": "setup",
-      "state": "ready",
-      "at": "2026-12-22 14:05",
-      "after": [],
-      "notes": [
-        "before: 46 % of red gates lints alone, context peak 451k median, $9.5 list a session",
-        "before: 220k context at the first src edit; 13 mockup rounds; 6 sessions of opus 5.6 only",
-        "count rounds a feature and verdicts of \"not what i said\"; undo what did not help"
-      ],
-      "est": 60
     },
     {
       "id": "class-rules",
@@ -2171,7 +2459,9 @@
       "topic": "weapons",
       "state": "idea",
       "at": "2026-12-09 02:05",
-      "after": [],
+      "after": [
+        "refactor"
+      ],
       "notes": [
         "the tree promises a rule at blade level 2 that the game does not play: build or reword"
       ],
@@ -2205,7 +2495,9 @@
       "topic": "weapons",
       "state": "idea",
       "at": "2026-12-13 04:27",
-      "after": [],
+      "after": [
+        "refactor"
+      ],
       "notes": [
         "the user 2026-12-13: dev start owns all; a player start only once found (Inventory.own)",
         "where each lies in the world and its icon: a decision and a page",
@@ -2218,7 +2510,9 @@
       "topic": "weapons",
       "state": "idea",
       "at": "2026-12-13 15:30",
-      "after": [],
+      "after": [
+        "refactor"
+      ],
       "notes": [
         "the user 2026-12-13: scrolls done as keyed; their levels planned after the forms"
       ]
@@ -2229,7 +2523,9 @@
       "topic": "blood",
       "state": "idea",
       "at": "2026-12-18 15:40",
-      "after": [],
+      "after": [
+        "refactor"
+      ],
       "notes": [
         "the user 2026-12-18: realistic physics blood (drops, sprays, pools) on hits and deaths",
         "oil for machines: blood in another colour, same physics (the user 2026-12-21)",
@@ -2242,7 +2538,9 @@
       "topic": "forms",
       "state": "ready",
       "at": "2026-12-07 01:10",
-      "after": [],
+      "after": [
+        "refactor"
+      ],
       "notes": [
         "design/forms.txt form gates 2026-12-04; the cyborg has his (wall of light, 12-28)",
         "a gate a form, ideas in plans/form-*.txt: crank socket, crowns, pond floor, iron door, gap"
@@ -2254,7 +2552,9 @@
       "topic": "forms",
       "state": "idea",
       "at": "2026-12-05 00:00",
-      "after": [],
+      "after": [
+        "refactor"
+      ],
       "notes": [],
       "est": 240,
       "subs": [
@@ -2290,7 +2590,9 @@
       "topic": "items-ui",
       "state": "idea",
       "at": "2026-12-05 00:00",
-      "after": [],
+      "after": [
+        "refactor"
+      ],
       "notes": [
         "plans/ui.txt, plans/ui.txt"
       ],
@@ -2302,7 +2604,9 @@
       "topic": "items-ui",
       "state": "idea",
       "at": "2026-12-05 00:00",
-      "after": [],
+      "after": [
+        "refactor"
+      ],
       "notes": [
         "a string table for every visible text; title and main menu",
         "settings (volume per bus, shake, flash, text speed), fullscreen",
@@ -2315,9 +2619,11 @@
       "topic": "items-ui",
       "state": "idea",
       "at": "2026-12-29 02:51",
-      "after": [],
+      "after": [
+        "refactor"
+      ],
       "notes": [
-        "the user 12-28: hud and ui, with a chat box redo; bag-ui is eaten by it; before perf",
+        "the user 12-28: hud and ui, with a chat box redo; bag-ui is eaten by it; after refactor",
         "verdicts so far: taste/ui.txt, kb/design/ui.txt; 16 colors, font b"
       ],
       "subs": [
@@ -2384,7 +2690,9 @@
       "topic": "tree",
       "state": "ready",
       "at": "2026-12-07 01:10",
-      "after": [],
+      "after": [
+        "refactor"
+      ],
       "notes": [
         "only scariness and the pieces read the tree today",
         "Sure foot: no flinch from a half heart hit (dropped sub sure-foot)"
@@ -2396,7 +2704,9 @@
       "topic": "mobs",
       "state": "ready",
       "at": "2026-12-07 23:00",
-      "after": [],
+      "after": [
+        "refactor"
+      ],
       "notes": [],
       "subs": [
         {
@@ -2443,7 +2753,9 @@
       "topic": "card-perks",
       "state": "ready",
       "at": "2026-12-07 02:40",
-      "after": [],
+      "after": [
+        "refactor"
+      ],
       "notes": [
         "the questions in one Q&A round first, then build per answer",
         "where cards are found (machines, mastery, people, secrets): plans/ui.txt, check if built"
@@ -2561,7 +2873,9 @@
       "topic": "world",
       "state": "ready",
       "at": "2026-12-07 01:10",
-      "after": [],
+      "after": [
+        "refactor"
+      ],
       "notes": [
         "decided 2026-12-04 plans/ui.txt",
         "strips for human, wolf, cyborg, vampire",
@@ -2575,7 +2889,9 @@
       "topic": "world",
       "state": "idea",
       "at": "2026-12-05 00:00",
-      "after": [],
+      "after": [
+        "refactor"
+      ],
       "notes": [
         "the light steps every color 2 down at night",
         "the sand road reads loud brick red; sunflowers' night glow weak"
@@ -2588,7 +2904,9 @@
       "topic": "world",
       "state": "idea",
       "at": "2026-12-23 15:30",
-      "after": [],
+      "after": [
+        "refactor"
+      ],
       "notes": [
         "art/ground.zig log at 100,16; seen while drawing the mammoth's broken tree"
       ]
@@ -2599,7 +2917,9 @@
       "topic": "audio",
       "state": "ready",
       "at": "2026-12-28 00:20",
-      "after": [],
+      "after": [
+        "refactor"
+      ],
       "notes": [],
       "subs": [
         {
@@ -2623,249 +2943,14 @@
       ]
     },
     {
-      "id": "preview-tooling",
-      "title": "previews out of the game, worktrees instead of the code seat",
-      "topic": "tools",
-      "state": "ready",
-      "at": "2026-12-28 00:44",
-      "after": [
-        "alien-form",
-        "dragon-form",
-        "fighter-form",
-        "zombie-form",
-        "weapon-remaster"
-      ],
-      "notes": [
-        "the user 12-28: after six morphs and the weapons, before spider, king, nightmare",
-        "the whole text: plans/preview-tooling.txt"
-      ],
-      "subs": [
-        {
-          "id": "preview-worktrees",
-          "title": "worktrees for the code seat: claims, hooks, board, the user's own commit line",
-          "state": "ready"
-        },
-        {
-          "id": "preview-studio",
-          "title": "game dev builds: studio stage, dummy foes, any set in hand, capture, hit report",
-          "state": "ready"
-        },
-        {
-          "id": "preview-renderer",
-          "title": "tool/: scene scripts to clips with key strip and caption, and to stills",
-          "state": "ready"
-        },
-        {
-          "id": "preview-weapon-face",
-          "title": "one weapon interface, shared moves and effects, a set in one folder",
-          "state": "ready"
-        },
-        {
-          "id": "preview-trial",
-          "title": "one python set rebuilt in game: size, steps, look; the user decides the switch",
-          "state": "ready"
-        },
-        {
-          "id": "preview-python-cut",
-          "title": "after the switch: clip python goes as picks are in game, assets rebuild alike",
-          "state": "ready"
-        }
-      ]
-    },
-    {
-      "id": "nightmare-form",
-      "title": "nightmare form: a horror a weapon, dark hybrids of beasts",
-      "topic": "forms",
-      "state": "ready",
-      "at": "2026-12-28 00:20",
-      "after": [
-        "king-form"
-      ],
-      "notes": [
-        "the user 12-28, his text whole: plans/form-nightmare.txt; a body a weapon as the alien",
-        "scary, cruel, horrifying above all; dark fantasy, never playful, childlike, clownlike",
-        "after the king: one new form at a time; it uses the alien's change of body"
-      ],
-      "subs": [
-        {
-          "id": "nightmare-ideas",
-          "title": "nightmare: many pairs of body and weapon as text and black shapes, the common ones out",
-          "state": "ready",
-          "notes": [
-            "Krampus, birds, goats, sleep itself; each known again at a glance as ours",
-            "gate: could the wolf, the vampire or the zombie hold this weapon? then it goes"
-          ]
-        },
-        {
-          "id": "nightmare-bodies-page",
-          "title": "nightmare: page: the bodies, far apart, idle, down and right, beside the player",
-          "state": "idea",
-          "notes": [
-            "a stranger names each shape first: what is it, is it funny, would you know it again"
-          ]
-        },
-        {
-          "id": "nightmare-moves",
-          "title": "nightmare: the picked bodies in every move, four sides, levels",
-          "state": "idea"
-        },
-        {
-          "id": "nightmare-weapons-page",
-          "title": "nightmare: page: the weapons, as esoteric as can be, three full mechanics each",
-          "state": "idea",
-          "notes": [
-            "playbooks/form-round.txt; cruel by deed, timing, stillness and sound, not by gore"
-          ]
-        },
-        {
-          "id": "nightmare-morph",
-          "title": "nightmare: the change: he sleeps, a bubble grows, it comes out and eats him alive",
-          "state": "idea",
-          "notes": [
-            "back: it puffs away as the player wakes up; a page a b c with sounds",
-            "with it: dash, gate, steps; the swap from body to body"
-          ]
-        },
-        {
-          "id": "nightmare-bodies-game",
-          "title": "nightmare in game: bodies, moves, change, ring item, hud sign, words",
-          "state": "idea"
-        },
-        {
-          "id": "nightmare-weapons-game",
-          "title": "nightmare in game: weapon by weapon, with particles, light and sounds",
-          "state": "idea"
-        },
-        {
-          "id": "nightmare-levels-tree",
-          "title": "nightmare in game: levels in every strip, tree nodes, passives, tests, goldens",
-          "state": "idea",
-          "notes": [
-            "no body level: weapons level freely, two nodes each: to be confirmed on page 1"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "form-enhancements",
-      "title": "form enhancements: blood in the morph, hybrid quick morphs",
-      "topic": "forms",
-      "state": "idea",
-      "at": "2026-12-18 17:30",
-      "after": [
-        "fighter-form"
-      ],
-      "notes": [
-        "the user 2026-12-18: after the forms; hybrid-morphs opens with a Q&A, nothing built first"
-      ],
-      "est": 400,
-      "subs": [
-        {
-          "id": "form-change-blood",
-          "title": "blood when changing form, in and back: the whole body tears and changes",
-          "state": "idea",
-          "notes": [
-            "the user 2026-12-18: blood on the change into a form and on the change back",
-            "ties to the blood topic (physics blood) and the morph in and back effects of every form",
-            "plan first: which forms bleed (cyborg oil?), where it sprays, sound per form; critic 1x 8x"
-          ]
-        },
-        {
-          "id": "hybrid-morphs",
-          "title": "hybrid morphs: quick partial morphs while attacking, not a half human half form look",
-          "state": "idea",
-          "notes": [
-            "the user 2026-12-18: no half human half form look; a quick morph, then back (a claw arm",
-            "for one swing); Q&A first: trigger, parts, duration, cost, per form, tree levels, against",
-            "the morph ring and timer rules; answers to kb/design/forms.txt, then build subjobs"
-          ]
-        },
-        {
-          "id": "hybrid-ideas-page",
-          "title": "hybrid morphs as a page: how one limb of a form joins a human blow, a b c",
-          "state": "idea",
-          "notes": [
-            "a: a claw arm or iron fist for one swing, paid in form time; b: the last form's echo in",
-            "the combo's last hit; c: only out of a parry, the limb that fits the foe",
-            "opens after hybrid-morphs' Q&A; each limb from the form's accepted body, no half look"
-          ]
-        },
-        {
-          "id": "form-swap-stacks",
-          "title": "form to form: what happens to a full stack on the change, a b c",
-          "state": "idea",
-          "notes": [
-            "a: it bursts as the old form's last blow; b: half carries over as the new form's first",
-            "steps; c: it is lost (today); blood, wheel, hackles, cheek: mechanics are the user's pick"
-          ]
-        },
-        {
-          "id": "form-change-remains",
-          "title": "what each change leaves on the ground: rags, plates, fur, mist, in rain and night",
-          "state": "idea",
-          "notes": [
-            "beside form-change-blood; one drawn remain a form, gone in seconds, wind moves it"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "kb-clean",
-      "title": "docs: what every session reads made short and true again",
-      "topic": "kb",
-      "state": "ready",
-      "at": "2026-12-06 02:40",
-      "after": [
-        "alien-form",
-        "dragon-form",
-        "fighter-form",
-        "zombie-form"
-      ],
-      "notes": [
-        "the user 12-28: reconciled; two audits of 12-06 are gone, what they missed has its job",
-        "after the open morphs: till then their sessions write in these files"
-      ],
-      "subs": [
-        {
-          "id": "form-docs-lean",
-          "title": "docs: the form files hold only what still counts: decisions, verdicts, open ideas",
-          "state": "ready",
-          "notes": [
-            "kb/design/forms.txt 68 kb, taste/forms.txt 51 kb (12 is the limit): a file a form",
-            "what a later answer replaced goes, so does what the code says by now",
-            "plans/form-*.txt, plans/forms.txt: only what is not built; built morphs lose their plan"
-          ]
-        },
-        {
-          "id": "round-logs-closed",
-          "title": "docs: twelve drawing diaries of finished weapons and forms: lessons kept, logs out",
-          "state": "ready",
-          "notes": [
-            "workfiles/art/rounds: what was tried each round, 12-05 to 12-22, all jobs closed",
-            "kept: their \"never again\" lines, to kb/art.txt, if they are not there yet",
-            "kb/design/combat.txt and taste/magic.txt point at glove.txt: move that first"
-          ]
-        },
-        {
-          "id": "mechanics-map",
-          "title": "docs: one page with all rules of the game: kb/mechanics.txt",
-          "state": "ready",
-          "notes": [
-            "levels, stacks, shields, forms, magic, cards, tree, defeat: how they hang together",
-            "today spread over seven files; a new mechanic is checked against it (rules.txt)",
-            "the user 12-07: clear, intuitive, never exaggerated; the human guide uses it too"
-          ]
-        }
-      ]
-    },
-    {
       "id": "spider-form",
       "title": "real spider form: many legs, brainstormed by previews",
       "topic": "forms",
       "state": "ready",
       "at": "2026-12-22 20:15",
       "after": [
-        "preview-tooling"
+        "dragon-form",
+        "fighter-form"
       ],
       "notes": [
         "the user 2026-12-19: a real spider morph; many previews, fully distinct idea trees",
@@ -2965,6 +3050,69 @@
       ]
     },
     {
+      "id": "form-enhancements",
+      "title": "form enhancements: blood in the morph, hybrid quick morphs",
+      "topic": "forms",
+      "state": "idea",
+      "at": "2026-12-18 17:30",
+      "after": [
+        "fighter-form"
+      ],
+      "notes": [
+        "the user 2026-12-18: after the forms; hybrid-morphs opens with a Q&A, nothing built first"
+      ],
+      "est": 400,
+      "subs": [
+        {
+          "id": "form-change-blood",
+          "title": "blood when changing form, in and back: the whole body tears and changes",
+          "state": "idea",
+          "notes": [
+            "the user 2026-12-18: blood on the change into a form and on the change back",
+            "ties to the blood topic (physics blood) and the morph in and back effects of every form",
+            "plan first: which forms bleed (cyborg oil?), where it sprays, sound per form; critic 1x 8x"
+          ]
+        },
+        {
+          "id": "hybrid-morphs",
+          "title": "hybrid morphs: quick partial morphs while attacking, not a half human half form look",
+          "state": "idea",
+          "notes": [
+            "the user 2026-12-18: no half human half form look; a quick morph, then back (a claw arm",
+            "for one swing); Q&A first: trigger, parts, duration, cost, per form, tree levels, against",
+            "the morph ring and timer rules; answers to kb/design/forms.txt, then build subjobs"
+          ]
+        },
+        {
+          "id": "hybrid-ideas-page",
+          "title": "hybrid morphs as a page: how one limb of a form joins a human blow, a b c",
+          "state": "idea",
+          "notes": [
+            "a: a claw arm or iron fist for one swing, paid in form time; b: the last form's echo in",
+            "the combo's last hit; c: only out of a parry, the limb that fits the foe",
+            "opens after hybrid-morphs' Q&A; each limb from the form's accepted body, no half look"
+          ]
+        },
+        {
+          "id": "form-swap-stacks",
+          "title": "form to form: what happens to a full stack on the change, a b c",
+          "state": "idea",
+          "notes": [
+            "a: it bursts as the old form's last blow; b: half carries over as the new form's first",
+            "steps; c: it is lost (today); blood, wheel, hackles, cheek: mechanics are the user's pick"
+          ]
+        },
+        {
+          "id": "form-change-remains",
+          "title": "what each change leaves on the ground: rags, plates, fur, mist, in rain and night",
+          "state": "idea",
+          "notes": [
+            "beside form-change-blood; one drawn remain a form, gone in seconds, wind moves it"
+          ]
+        }
+      ]
+    },
+    {
       "id": "parked-mob-bodies",
       "title": "parked mob bodies: pick which to use in game, and as what mob",
       "topic": "mobs",
@@ -2977,7 +3125,7 @@
       "notes": [
         "the user 12-23: scarecrow and empty armour are mobs, not morphs; pick once morphs are done",
         "plans/mobs.txt parked bodies; strips in workfiles/art/mob-ideas/, ten bodies each",
-        "the last open mob work: the picked mobs are in the game (12-28); before perf"
+        "the last open mob work: the picked mobs are in the game (12-28)"
       ],
       "est": 60,
       "begun": "2026-12-23 01:40"
@@ -2989,13 +3137,14 @@
       "state": "ready",
       "at": "2026-12-30 03:45",
       "after": [
+        "dragon-form",
         "spider-form",
         "nightmare-form",
         "forms-later",
         "form-enhancements"
       ],
       "notes": [
-        "the user 12-30: once all morphs are done, right before perf-refactor; the human first",
+        "the user 12-30: once all morphs are done; 01-01: after the refactor; the human first",
         "plans/face-rework.txt the whole text: rules, tables, sides, room, blows, art",
         "compatible at every step: a body with fewer sides shows its nearest old one"
       ],
@@ -3231,6 +3380,8 @@
       "state": "idea",
       "at": "2026-12-28 00:20",
       "after": [
+        "dragon-form",
+        "fighter-form",
         "spider-form",
         "nightmare-form",
         "ui-redo"
@@ -3262,219 +3413,6 @@
       ]
     },
     {
-      "id": "perf-refactor",
-      "title": "perf: full scan and refactor of the code: tag, fix, look again",
-      "topic": "perf",
-      "state": "ready",
-      "at": "2026-12-28 00:20",
-      "after": [
-        "form-gates",
-        "card-perks-open",
-        "ui-redo",
-        "blood",
-        "class-rules",
-        "impacts",
-        "swim",
-        "parked-mob-bodies",
-        "death-screen",
-        "generic-features",
-        "grad-face-rework"
-      ],
-      "notes": [
-        "FIRST: his <QUESTION:> comments on branch perf-refactor into plan and subjobs: plan A0",
-        "the user 12-28: no single fixes, the whole code; after morphs, card perks, full ui redo",
-        "every step whole: plans/perf.txt; agents are his wish for all three rounds"
-      ],
-      "subs": [
-        {
-          "id": "perf-scan-prep",
-          "title": "a, before the scan: quiet numbers of every scene, tool reports, areas, the brief",
-          "state": "ready",
-          "notes": [
-            "plans/perf.txt A1: p50, p99, worst frame, faults, fast and debug; the commit id noted",
-            "known suspects first: red combat_full, debug 3 times slower, 16 faults, queue 1.1 ms",
-            "every agent knows kb/perf.txt: levers, and the FIXMEs dropped before stay dropped"
-          ]
-        },
-        {
-          "id": "perf-scan-slow",
-          "title": "a, x: agents tag all that is plainly slow, a detailed FIXME each, whole code base",
-          "state": "idea",
-          "notes": [
-            "plans/perf.txt A2 x: redone, unseen, per px, f64, copies, walks over all, after load",
-            "A3 the tag: what, cost, fix step by step, also where, which test holds it, size",
-            "comments only in this round: no fix, goldens unchanged, gate green"
-          ]
-        },
-        {
-          "id": "perf-scan-shared",
-          "title": "a, y: agents tag what another weapon, morph or world part does already: share it",
-          "state": "idea",
-          "notes": [
-            "plans/perf.txt A2 y: smears, chains, ground, water, shade, throws, shots, swarms, packs",
-            "the tag names every copy, the best one, and whether the difference is wanted",
-            "one agent has no area, it only compares the areas with each other"
-          ]
-        },
-        {
-          "id": "perf-scan-complex",
-          "title": "a, z: agents tag complexity the user may not need: never changed, only asked",
-          "state": "idea",
-          "notes": [
-            "extremely important (the user 12-30): the code is way too complex for so simple a game",
-            "plans/perf.txt A2 z: rules and special cases dear in code or time, hardly noticed",
-            "the tag: what the player sees, what it costs, what falls away, the simpler rule"
-          ]
-        },
-        {
-          "id": "perf-scan-data",
-          "title": "a, more: data by its loops, stutter, leftovers of the last sessions, weak tests",
-          "state": "idea",
-          "notes": [
-            "plans/perf.txt A2 more: hot and cold apart, live prefix, small ints; worst frame first",
-            "leftovers: 300 stand-in lines, old packers beside the body store, unpicked looks",
-            "dead hint cold_ring, undefined floats compared by value, set but unread fields"
-          ]
-        },
-        {
-          "id": "perf-scan-talk",
-          "title": "a: every complex tag goes to the user as Q and A: keep, simplify or drop",
-          "state": "idea",
-          "notes": [
-            "plans/perf.txt A4: a mechanic at a time, as he sees it in play, with what each saves",
-            "the answer at the tag and in kb/design; nothing complex is touched before it"
-          ]
-        },
-        {
-          "id": "perf-fix-shared",
-          "title": "b: agents fix the shared ones first: one version, every caller moved, copies gone",
-          "state": "idea",
-          "notes": [
-            "plans/perf.txt B: shared before slow, so that each slow part has one place to be fixed",
-            "one owner a file; the brief: levers, glossary, picked helpers, look and feel stay"
-          ]
-        },
-        {
-          "id": "perf-fix-slow",
-          "title": "b: agents fix the rest area by area: faster, cleaner, readable without the FIXME",
-          "state": "idea",
-          "notes": [
-            "plans/perf.txt B: goldens byte for byte, no agent blesses; speed measured by perf ab",
-            "names, straight flow, big files split; a tag that brings nothing: why, to kb/perf.txt",
-            "the session reads every diff cold and runs the gate, wave by wave"
-          ]
-        },
-        {
-          "id": "perf-fix-tests",
-          "title": "b: tests follow the code: missing zig and lean ones added, weak and double ones cut",
-          "state": "idea",
-          "notes": [
-            "plans/perf.txt B tests: a cut names what still covers it; a debug test over 5 s fails",
-            "adpcm bounds in lean, the bag walk key (shelf, rack), 11 mob columns not proven",
-            "agent/drafts/time_tests.py times each test: becomes a zig tool"
-          ]
-        },
-        {
-          "id": "perf-rescan",
-          "title": "c: agents look again at what changed: the diffs by grep, never read whole",
-          "state": "idea",
-          "notes": [
-            "plans/perf.txt C: --stat as the map, grep on added lines, then only those hunks",
-            "asked: half done, a caller on the old way, a helper with one caller, not seen in a",
-            "dupes, dead, hot, pointers again, beside the reports of round a"
-          ]
-        },
-        {
-          "id": "perf-rescan-done",
-          "title": "c: the last finds fixed, every scene beside its first number, no FIXME left",
-          "state": "idea",
-          "notes": [
-            "plans/perf.txt C: worst frame and p99 first, a window run, full gate, kb/perf.txt"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "tooling-refactor",
-      "title": "tooling refactor: less complexity, one way in, easy for humans",
-      "topic": "tools",
-      "state": "ready",
-      "at": "2026-12-28 00:20",
-      "after": [
-        "perf-refactor"
-      ],
-      "notes": [
-        "the user 12-28: needless complexity and inconsistencies out, adding content made easy",
-        "the whole text: plans/tooling.txt; right after perf-refactor",
-        "px-tools, gate-flakes and half of sound-tools are lines in that plan"
-      ],
-      "subs": [
-        {
-          "id": "tooling-scan",
-          "title": "tooling: every tool, build step, format, playbook on a list: who needs it, what is odd",
-          "state": "ready",
-          "notes": [
-            "plans/tooling.txt 1: must it exist, is there a second one, is it called like the rest"
-          ]
-        },
-        {
-          "id": "tooling-talk",
-          "title": "tooling: the list goes to the user: keep, merge, cut or rename, a line each",
-          "state": "idea",
-          "notes": [
-            "nothing is changed before his answer"
-          ]
-        },
-        {
-          "id": "tooling-text-files",
-          "title": "tooling: the long txt beside the pictures: 19 mb, a small format of our own",
-          "state": "idea",
-          "notes": [
-            "plans/tooling.txt 2: wolf 9.4 mb, zombie 4.0, alien 4.0; one file has 26004 lines",
-            "three kinds: places of bodies, marks a frame, drawn numbers; four ideas to measure",
-            "the format is his pick: README says sources stay what a human edits"
-          ]
-        },
-        {
-          "id": "tooling-one-way",
-          "title": "tooling: one packer and one marks format for all forms, no new tool a weapon",
-          "state": "idea",
-          "notes": [
-            "plans/tooling.txt 3: eight packers in tool/derive, six readers beside them in tool/",
-            "a new form or weapon is files in a folder, no new lines in build.zig"
-          ]
-        },
-        {
-          "id": "tooling-add-content",
-          "title": "tooling: one command makes a new weapon, mob, sound or item that already runs",
-          "state": "idea",
-          "notes": [
-            "plans/tooling.txt 4: from a template; it says what is left to draw and decide",
-            "today a kind lives in seven folders, the compiler names them one by one"
-          ]
-        },
-        {
-          "id": "tooling-human-docs",
-          "title": "tooling: a guide for people: map of the code, run, test, add content by example",
-          "state": "idea",
-          "notes": [
-            "plans/tooling.txt 4: apart from agent/, README.md says only how to build today",
-            "the test: who knows zig and not this repo adds a weapon in an hour; the user tries it"
-          ]
-        },
-        {
-          "id": "tooling-old-nits",
-          "title": "tooling: what px, listen and the gate still do wrong: stale stamps, bless drift, flakes",
-          "state": "idea",
-          "notes": [
-            "plans/tooling.txt 5 lists each with where it was seen",
-            "listen pairs: agent/drafts/sound-match.zig as a tool",
-            "the dev tool nits with no known place are here too (the user 12-28)"
-          ]
-        }
-      ]
-    },
-    {
       "id": "human-tools",
       "title": "human tools: Ram Boots, Pop Caps, fire",
       "topic": "world",
@@ -3485,7 +3423,16 @@
         "weapon-finds",
         "tree-node-effects",
         "scroll-levels",
-        "tooling-refactor"
+        "form-gates",
+        "card-perks-open",
+        "blood",
+        "class-rules",
+        "impacts",
+        "swim",
+        "parked-mob-bodies",
+        "death-screen",
+        "generic-features",
+        "grad-face-rework"
       ],
       "notes": [
         "decided 2026-12-04 design/forms.txt human; detail in plans/world.txt",

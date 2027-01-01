@@ -14,6 +14,7 @@ const Samples = signal.Samples;
 
 pub const makers = [_]Maker{
     .{ .name = "dead.caw", .make = caw },
+    .{ .name = "dead.tok", .make = tok },
     .{ .name = "dead.wings", .make = wings },
     .{ .name = "dead.dive", .make = dive },
     .{ .name = "dead.peck", .make = peck },
@@ -96,6 +97,34 @@ pub fn one_call(gpa: std.mem.Allocator, rng: *Rng, saying: Saying, call: Call) E
     _ = signal.bent(out, 1.2 + 1.2 * harsh);
     signal.ends(out, 0.003, 0.014);
     return out;
+}
+
+/// it knocks in its throat: drops into a hollow. numbers: knocks, seconds between, hz, ring
+fn tok(ask: Ask) Error!Samples {
+    const count = stuff.whole(ask.number(0, 2));
+    const gap = ask.number(1, 0.13);
+    const hz = ask.number(2, 760);
+    const ring = ask.number(3, 0.05);
+    var rng = stuff.by_take(ask);
+    const knocks: f32 = @floatFromInt(count);
+    const out = try signal.silence(ask.gpa, gap * knocks * 1.15 + ring * 1.5);
+    var at: f32 = 0;
+    for (0..count) |_| {
+        const own = hz * dice.between(&rng, 0.95, 1.05);
+        const loud = dice.between(&rng, 0.75, 1);
+        var phase: f32 = 0;
+        for (out[@min(signal.samples_in(at), out.len)..], 0..) |*sample, i| {
+            const now = signal.seconds_at(i);
+            if (now > ring * 1.3) break;
+            const swept = own * (0.72 + 0.5 * @exp(-now * 85));
+            sample.* += signal.sine(signal.turn(&phase, swept)) * signal.decay(now, ring) * loud *
+                @min(1, now * 1500);
+        }
+        stuff.grain(out, &rng, at, own * 2.4, 1.2, 0.006, 1.3 * loud);
+        stuff.grain(out, &rng, at, own * 0.5, 1.5, 0.02, 0.9 * loud);
+        at += gap * dice.between(&rng, 0.82, 1.2);
+    }
+    return dice.finished(out, 0.0004, 0.02);
 }
 
 /// a crow's wings: a push of air each beat, the quills sing over it, torn ones clatter

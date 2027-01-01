@@ -691,7 +691,9 @@ fn step_player(self: *Game, given: Player.Input) Stride {
         scene.tires();
         self.teach(if (self.inventory.ring() != null) .cold_ring else .no_ring);
     }
-    if (self.player.events.swapped) self.sounds.insert(.switch_item);
+    // his crows are heard instead
+    const silent = self.player.form == .zombie;
+    if (self.player.events.swapped and !silent) self.sounds.insert(.switch_item);
     if (self.player.events.started) |move| {
         const spec = self.player.spec();
         const weapon = self.player.fighter();

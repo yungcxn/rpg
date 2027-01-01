@@ -9,6 +9,7 @@ had: Set = .sword,
 
 const std = @import("std");
 const fixed = @import("engine:fixed.zig");
+const Rng = @import("engine:Rng.zig");
 const form_pack = @import("form_pack");
 const stored = @import("../../../art/base/stored.zig");
 const Player = @import("../../../Player.zig");
@@ -17,16 +18,24 @@ const fight_form_zombie = @import("../../../fight/form/zombie.zig");
 const player_form_zombie = @import("../../../player/form/zombie.zig");
 const bearing = @import("../../../player/form/zombie/bearing.zig");
 const Scene = @import("../../Scene.zig");
+const arm_sound = @import("../../weapon/arm_sound.zig");
 const system_weapon = @import("../../weapon.zig");
 const system_fx_particle = @import("../../fx/particle.zig");
 
 const Set = fight_form_zombie.Set;
 const Runs = system_weapon.Runs;
 
+// ticks of its way to him till they call: first he is heard who fetches the other
+const calls_at = 6;
+const calls_alone_at = 2;
+const wander_most = 5;
+const take_salt = 0xBEA4;
+
 const Coming = struct {
     set: Set = .sword,
     /// ticks of its way to him
     age: u8 = bearing.comes_ticks,
+    calls_at: u8 = calls_at,
     /// it comes from his right
     left: bool = false,
     /// the tick of its way they let go of it on, ticks since, where he stood
@@ -56,11 +65,14 @@ const Coming = struct {
         if (!held) self.since += 1;
         // nobody waits for it: as he strikes it is simply there
         const at_once = scene.player.mode == .attack;
+        const feet = fixed.to_float(scene.player.feet_middle());
         if (held and (at_once or self.age + 1 == bearing.lets_go_at)) {
             self.freed = if (at_once) self.age else bearing.lets_go_at;
             self.since = 0;
-            self.at = fixed.to_float(scene.player.feet_middle());
-        }
+            self.at = feet;
+            // under his blow only the thud is heard
+            if (!at_once) says(scene, "free", self.set, feet);
+        } else if (self.age + 1 == self.calls_at) says(scene, "come", self.set, feet);
         self.age = if (at_once) bearing.comes_ticks else self.age + 1;
         if (!self.is_up()) lands(scene, runs, self.set);
     }
@@ -107,30 +119,33 @@ pub fn step(self: *Bearers, scene: Scene, runs: *const Runs) void {
         return;
     }
     if (player.events.morphing) {
-        self.fetches(player, has);
+        self.fetches(scene, has);
         self.comes.age = bearing.comes_ticks;
     } else if (player.events.morphed) {
-        self.brings(player, has);
+        self.brings(player, has, calls_alone_at);
     } else if (player.events.swapped and has != had) {
-        self.fetches(player, had);
-        self.brings(player, has);
+        self.fetches(scene, had);
+        self.brings(player, has, if (had == .sword) calls_alone_at else calls_at);
     }
     self.comes.step(scene, runs);
     player.zombie.borne = self.comes.is_up();
 }
 
-fn brings(self: *Bearers, player: *const Player, set: Set) void {
+fn brings(self: *Bearers, player: *const Player, set: Set, call: u8) void {
     // the one he was born with is in him
     if (set == .sword) {
         self.comes.age = bearing.comes_ticks;
         return;
     }
     if (self.fetched.set == set) self.fetched.age = bearing.fetched_ticks;
-    self.comes = .{ .set = set, .age = 0, .left = player.dir == .left };
+    self.comes = .{ .set = set, .age = 0, .calls_at = call, .left = player.dir == .left };
 }
 
-fn fetches(self: *Bearers, player: *const Player, set: Set) void {
+fn fetches(self: *Bearers, scene: Scene, set: Set) void {
     if (set == .sword) return;
+    const player = scene.player;
+    const stood = fixed.to_float(player.feet_middle());
+    says(scene, "grab", set, stood);
     const up = self.comes.off().up;
     // of two they carry off he sees the one that is lower
     if (self.carried_off()) |lower| if (lower.off().up <= up) return;
@@ -139,10 +154,21 @@ fn fetches(self: *Bearers, player: *const Player, set: Set) void {
         .age = bearing.leaves_from(up),
         .left = player.dir == .left,
         .facing = player_form_zombie.facing(player),
-        .stood = fixed.to_float(player.feet_middle()),
+        .stood = stood,
         .feet = stored.stand(player_look.sprite(player)),
         .apart = set == .arm and player.zombie.arm.where != .in_hand,
     };
+}
+
+fn level_of(player: *const Player, set: Set) u2 {
+    return @max(1, player.zombie.held.levels.get(set));
+}
+
+// by its label in recipe/form/zombie/bearers.zig, the heavier `set` is the lower
+fn says(scene: Scene, comptime label: []const u8, set: Set, at: [2]f32) void {
+    const take = Rng.hash(scene.tick, take_salt) & 1;
+    const sound = arm_sound.id("bearers_" ++ label, level_of(scene.player, set) - 1, take);
+    arm_sound.heard(scene, sound, at, scene.wander(wander_most));
 }
 
 // how hard it comes down: what falls into his hands shakes nothing
@@ -174,10 +200,11 @@ fn lands(scene: Scene, runs: *const Runs, set: Set) void {
     const at = stands_at(scene.player, runs, set);
     const jolt = jolt_of(set);
     scene.juice.shake = @max(scene.juice.shake, jolt);
+    says(scene, "land", set, fixed.to_float(at));
     // a feather or two each of them lost there comes down after it
     const player = scene.player;
-    const level = @max(1, player.zombie.held.levels.get(set));
-    const grip = bearing.grip_of(set, player_form_zombie.facing(player), level);
+    const facing = player_form_zombie.facing(player);
+    const grip = bearing.grip_of(set, facing, level_of(player, set));
     const side: f32 = if (player.dir == .left) -1 else 1;
     for (0..bearing.birds) |nth| {
         const spot = bearing.spot(grip, nth);

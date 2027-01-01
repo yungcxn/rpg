@@ -270,5 +270,5 @@ lean, pad (glfw gamepad facts and whys), particles, perf, testing, ui, zig-0.17,
 plans (unbuilt work, cut as it ships): mobs, forms, form-cyborg form-wolf form-fighter
 form-dragon form-alien form-spider form-zombie form-horse form-pirate form-king
 form-nightmare (the ideas per morph), weapons, player-levels, combat, world, ui, sound, ideas,
-perf (the full scan and refactor), face-rework (eight facings), tooling,
-preview-tooling, build-test (gate and build time, after the pirate).
+refactor (game, tools, previews and agent/ in one), face-rework (eight facings),
+build-test (gate and build time, after the pirate).

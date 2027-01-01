@@ -1,5 +1,6 @@
 plan face-rework: eight facings for every body, nothing uneven mirrored (job grad-face-rework),
-ordered by the user 2026-12-30. It starts once all morphs are done and ends before perf-refactor.
+ordered by the user 2026-12-30. It starts once all morphs are done; since 2027-01-01 the refactor
+(refactor.txt) comes before all of it (the user: "facings after").
 
 his words: "id like this to be introduced once all morphs are done. exactly there. before the perf
 job ... with high compatibility in mind with your said strategy and ofc performance! and the first
@@ -97,8 +98,8 @@ D. ROOM (face-store)
   brings new pictures more often. Bench 16 mobs turning at once.
 - the sheet page is full: 20 free spots of 3 by 2 tiles (px free, 2026-12-30). The vampire, the new
   mobs, the cyborg's arms (body-store-own) and the old mobs (body-store-sheet) lie there and must be
-  in the store before they get new sides. Both steps moved here from perf-refactor (the user
-  2026-12-30).
+  in the store before they get new sides. Both steps moved here from the refactor (the user
+  2026-12-30) and stay here.
 - the human is in the store, but a frame of his is named by its tile on the sheet (player/pack.zig
   frame_at) and its body is a u16: new sides need a name that is no tile, and the wider id.
 - the blade pack's rows end at 255 (blade_pack.zig PackPastTileRange): count before the new specs.

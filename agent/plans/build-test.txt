@@ -9,8 +9,8 @@ separate"
 starts when pirate-form is closed, before any other job. "unter anderem": the three he names are not
 the whole list.
 
-not in it: how fast the game runs (perf-refactor, plans/perf.txt), new tools or formats
-(plans/tooling.txt, plans/preview-tooling.txt). A finding for those is a line in their plan.
+not in it: how fast the game runs (job refactor, plans/refactor.txt), new tools or formats
+(the same plan). A finding for those is a line in it.
 
 known (12-28, 20 threads, 62 gb; measured by the gate and time, nothing looked into yet):
 - the full gate 892 s; its step zig build install test alone 766 s, budget 90 s; 3076 tests

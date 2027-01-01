@@ -4,6 +4,7 @@ const std = @import("std");
 const Game = @import("../../../Game.zig");
 const bearing = @import("../../../player/form/zombie/bearing.zig");
 const fight_form_zombie = @import("../../../fight/form/zombie.zig");
+const test_heard = @import("../../weapon/test_heard.zig");
 const test_util = @import("../../test_util.zig");
 
 const t = std.testing;
@@ -144,4 +145,69 @@ test "the hanged one out on its rope is carried off at its post" {
     game.step(swap);
     const now = gallows.corpse.at[gallows.corpse.parts().neck];
     try t.expect(@abs(now[0] - hung[0]) < 12);
+}
+
+const Log = test_heard.Log("bearers");
+
+// the tick after the press each word is said on, a swap has no click
+fn said_on(log: *Log, game: *Game, ticks: usize, on: []const usize) !void {
+    const before = log.n;
+    for (0..ticks) |tick| {
+        const n = log.n;
+        try log.run(game, if (tick == 0) swap else .empty, 1);
+        try t.expect(!game.sounds.contains(.switch_item));
+        if (log.n == n) continue;
+        try t.expectEqual(n + 1, log.n);
+        try t.expectEqual(on[n - before], tick);
+    }
+    try t.expectEqual(on.len, log.n - before);
+}
+
+test "heard: he knocks to fetch, one calls and two answer, they laugh as they let go, a thud" {
+    var game = armed(.gallows);
+    game.skilltree.set_blade_level(.gallows, 2);
+    game.skilltree.set_blade_level(.candelabra, 3);
+    var log: Log = .{};
+    const lets_go = bearing.lets_go_at - 1;
+    const lands = bearing.comes_ticks - 1;
+    try said_on(&log, &game, 60, &.{ 0, 5, lets_go, lands });
+    try log.is(&.{ "grab", "come", "free", "land" });
+    // each as heavy as the thing it is said of
+    var each = log.set.iterator();
+    while (each.next()) |sound| {
+        const name = @tagName(sound);
+        const level: u8 = if (std.mem.startsWith(u8, name, "bearers_grab")) '2' else '3';
+        try t.expect(std.mem.findScalar(u8, name, level) != null);
+    }
+}
+
+test "heard: with nothing to fetch they call at once, with nothing to bring he only knocks" {
+    var game = armed(.casket);
+    var log: Log = .{};
+    try said_on(&log, &game, 60, &.{0});
+    try said_on(&log, &game, 60, &.{ 1, bearing.lets_go_at - 1, bearing.comes_ticks - 1 });
+    try log.is(&.{ "grab", "come", "free", "land" });
+}
+
+test "heard: pressed on, what was not said yet is never said" {
+    var game = armed(.door);
+    var log: Log = .{};
+    try said_on(&log, &game, 4, &.{0});
+    try said_on(&log, &game, 10, &.{ 0, 5 });
+    try said_on(&log, &game, 60, &.{ 0, 5, bearing.lets_go_at - 1, bearing.comes_ticks - 1 });
+    try t.expectEqual(1, log.count("land"));
+}
+
+test "heard: struck as it still comes only the thud is heard, on that tick" {
+    for ([_]usize{ 3, 12, 26 }) |ticks| {
+        var game = armed(.plough);
+        var log: Log = .{};
+        try log.run(&game, swap, 1);
+        try log.run(&game, .empty, ticks);
+        const before = log.n;
+        try log.run(&game, test_util.press(.heavy), 1);
+        try log.run(&game, .empty, 40);
+        try t.expectEqual(before + 1, log.n);
+        try t.expectEqualStrings("land", log.said[before]);
+    }
 }
