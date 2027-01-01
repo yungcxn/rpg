@@ -58,7 +58,7 @@ const Hedge = @import("system/form/pirate/Hedge.zig");
 const Holo = @import("system/form/cyborg/Holo.zig");
 const isle = @import("overworld/things/isle.zig");
 const burnt = @import("overworld/things/burnt.zig");
-const PulseGate = @import("system/form/zombie/PulseGate.zig");
+const CrowField = @import("system/form/zombie/CrowField.zig");
 const shambles = @import("overworld/things/shambles.zig");
 const Exhaust = @import("system/form/cyborg/Exhaust.zig");
 const Word = @import("system/form/wolf/Word.zig");
@@ -179,7 +179,7 @@ cyborg_change: CyborgChange = .{},
 under: Under = .{},
 hedge: Hedge = .{},
 holo: Holo = .{},
-pulse_gate: PulseGate = .{},
+crow_field: CrowField = .{},
 silver: Silver = .{},
 exhaust: Exhaust = .{},
 word: Word = .{},
@@ -336,7 +336,7 @@ pub fn respawn(self: *Game) void {
     self.under.reset();
     self.hedge.reset(self.make_scene());
     self.holo.reset(self.make_scene());
-    self.pulse_gate.reset(self.make_scene());
+    self.crow_field.reset(self.make_scene());
     self.silver.reset();
     self.exhaust.reset();
     self.lurch.reset();
@@ -446,7 +446,7 @@ fn step_tick(self: *Game, actions: input_control.Actions) void {
     self.step_mobs();
     self.hedge.step(self.make_scene());
     self.holo.step(self.make_scene());
-    self.pulse_gate.step(self.make_scene());
+    self.crow_field.step(self.make_scene());
     const crowns = self.step_body(stride);
     self.player.camera_lag.follow(self.player.pos - self.player.prev_pos);
     self.step_ambience(crowns);

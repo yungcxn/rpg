@@ -1,76 +1,26 @@
-body 0 323 0 78 29
-body 1 401 0 77 29
-body 2 0 0 59 38
-body 3 610 0 57 25
-body 4 59 0 33 37
-body 5 92 0 33 36
-body 6 125 0 33 35
-body 7 158 0 33 34
-body 8 191 0 33 33
-body 9 224 0 33 32
-body 10 257 0 33 31
-body 11 290 0 33 30
-body 12 478 0 33 29
-body 13 511 0 33 28
-body 14 544 0 33 27
-body 15 577 0 33 26
-body 16 667 0 33 25
-body 17 700 0 33 24
-body 18 733 0 33 23
-body 19 766 0 33 22
-body 20 799 0 33 21
-body 21 832 0 33 20
-body 22 865 0 33 19
-body 23 898 0 33 18
-body 24 931 0 33 17
-body 25 964 0 33 16
-body 26 0 38 33 15
-body 27 33 38 33 14
-body 28 66 38 33 13
-body 29 99 38 33 12
-body 30 132 38 32 11
-body 31 164 38 32 10
-body 32 196 38 32 9
-body 33 228 38 32 8
-body 34 260 38 32 7
-body 35 292 38 32 6
-body 36 324 38 32 5
-body 37 356 38 32 4
-left right 0 ticks 2 at body:0,66,97
-right right 0 ticks 2 at body:1,65,97
-posts right 0 ticks 2 at body:2,75,87
-beam right 0 ticks 2 at body:3,76,70
-bars right 0 ticks 2 at body:4,88,88
-bars right 1 ticks 2 at body:5,88,88
-bars right 2 ticks 2 at body:6,88,88
-bars right 3 ticks 2 at body:7,88,88
-bars right 4 ticks 2 at body:8,88,88
-bars right 5 ticks 2 at body:9,88,88
-bars right 6 ticks 2 at body:10,88,88
-bars right 7 ticks 2 at body:11,88,88
-bars right 8 ticks 2 at body:12,88,88
-bars right 9 ticks 2 at body:13,88,88
-bars right 10 ticks 2 at body:14,88,88
-bars right 11 ticks 2 at body:15,88,88
-bars right 12 ticks 2 at body:16,88,88
-bars right 13 ticks 2 at body:17,88,88
-bars right 14 ticks 2 at body:18,88,88
-bars right 15 ticks 2 at body:19,88,88
-bars right 16 ticks 2 at body:20,88,88
-bars right 17 ticks 2 at body:21,88,88
-bars right 18 ticks 2 at body:22,88,88
-bars right 19 ticks 2 at body:23,88,88
-bars right 20 ticks 2 at body:24,88,88
-bars right 21 ticks 2 at body:25,88,88
-bars right 22 ticks 2 at body:26,88,88
-bars right 23 ticks 2 at body:27,88,88
-bars right 24 ticks 2 at body:28,88,88
-bars right 25 ticks 2 at body:29,88,88
-bars right 26 ticks 2 at body:30,89,88
-bars right 27 ticks 2 at body:31,89,88
-bars right 28 ticks 2 at body:32,89,88
-bars right 29 ticks 2 at body:33,89,88
-bars right 30 ticks 2 at body:34,89,88
-bars right 31 ticks 2 at body:35,89,88
-bars right 32 ticks 2 at body:36,89,88
-bars right 33 ticks 2 at body:37,89,88
+body 0 60 0 56 22
+body 1 116 0 54 22
+body 2 0 0 29 41
+body 3 29 0 31 40
+body 4 202 0 13 11
+body 5 228 0 10 11
+body 6 271 0 13 8
+body 7 215 0 13 11
+body 8 186 0 16 11
+body 9 284 0 16 7
+body 10 238 0 17 9
+body 11 255 0 16 8
+body 12 170 0 16 12
+left right 0 ticks 2 at body:0,76,104
+right right 0 ticks 2 at body:1,77,104
+trees right 0 ticks 2 at body:2,82,86
+trees right 1 ticks 2 at body:3,81,87
+birds right 0 ticks 2 at body:4,98,114
+birds right 1 ticks 2 at body:5,98,114
+birds right 2 ticks 2 at body:6,98,117
+birds right 3 ticks 2 at body:7,98,114
+birds right 4 ticks 2 at body:8,96,115
+birds right 5 ticks 2 at body:9,96,118
+birds right 6 ticks 2 at body:10,96,121
+birds right 7 ticks 2 at body:11,96,121
+birds right 8 ticks 2 at body:12,96,114

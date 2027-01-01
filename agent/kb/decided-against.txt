@@ -263,3 +263,7 @@ fighter weapons (page 2026-12-29-fighter-weapons, the user; in full: git show
   shadow mended (set_DK_l2), the mourner mended (set_DK_b2). Not named, so not on the third pages:
   the eclipse and the king of shadow as they were, night cape, boy below, the king who never sleeps,
   gold thread.
+- the zombie's gate (page 2026-12-31-zombie-morph; films workfiles/art/zombie/morph_gate.py): bad
+  air, under the wall, and no heartbeat (an old gate that listens for a heart; built by a slip,
+  out again 2027-01-01: commit b8ec6a6d, its four sound ideas in scratch/zombie/morph/sound
+  voice/gate_*.txt).

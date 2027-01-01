@@ -842,16 +842,18 @@ design forms: the user's decisions on the forms (morphs)
   by his; from behind it leaves him to the right, as his hilt leans left. His chains are on him from
   his knees on, back they fall off and rust. By night what was warm in him lights the grass and goes
   out as he dies, dark for a beat, then a cold glow; back the warmth comes with the sword.
-  Gate: No Heartbeat: a line on its glass jumps with every heart near it and it stays shut; for him
-  the line is flat, the bars rise and fall shut behind him. Ring: the Thorn-ring, a blackthorn twig
-  bent round, one blossom. Out of breath the hole whistles, once in 15 s at most (the session's
-  number), silent in between.
+  Gate: Nobody Alive (the user 2027-01-01, "i wanted the crows"; "2B", the gate that listens for a
+  heart, was a slip and is out again): a field of crows between two dead trees; all of them at
+  once drive off who lives; for him they make room and one rides along on his shoulder. Ring: the
+  Thorn-ring, a blackthorn twig bent round, one blossom. Out of breath the hole whistles, once in
+  15 s at most (the session's number), silent in between.
   Where (q and a, 2027-01-01): before the butcher's clearing in the north, he is behind it; the
   clearing moves above its road, so that who comes meets the gate's face.
-  As built (the session's): it hears him from 46 px on, the nearer the quicker; the second time he
-  shakes it his line turns red. The zombie stands before it a good second before it believes him. A
+  As built (the session's): every head turns first. They hold a man as the pirate's hedge does,
+  1.2 s, push him 28 px or right out of the field, and do no harm. Who walks by a crow as the
+  zombie makes it hop aside; the rider leaves as he strikes or lurches, and once he is 50 px on. A
   wall from both sides, as the others: changed back behind it he changes again to leave. It never
-  falls on a mob. The butcher comes to the bars and looks. Mute until its sounds are picked.
+  closes on a mob. Mute until its sounds are picked.
 - form gates (2026-12-04): the werewolf runs through fire; a mist barrier only the vampire
   passes; every ability's first level a found tool item, each form's first base attack from
   the start; weapons and special right hand items human only, the left hand every form;

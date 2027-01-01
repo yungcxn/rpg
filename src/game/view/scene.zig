@@ -82,7 +82,7 @@ const view_form_pirate_silver = @import("form/pirate/silver.zig");
 const view_form_pirate_under = @import("form/pirate/under.zig");
 const view_form_pirate_hedge = @import("form/pirate/hedge.zig");
 const view_form_cyborg_holo = @import("form/cyborg/holo.zig");
-const pulse_gate_drawn = @import("form/zombie/pulse_gate_drawn.zig");
+const crow_field_drawn = @import("form/zombie/crow_field_drawn.zig");
 const view_form_pirate_flag = @import("form/pirate/flag.zig");
 const view_form_pirate_gun = @import("form/pirate/gun.zig");
 const Ground = @import("form/pirate/Ground.zig");
@@ -120,7 +120,7 @@ const most_sorted = 256 + game_fx_particle.max + game_fx_particle.line_dots_most
     vampire_bite.max_sprites + drain.max_sprites + sets.max_sprites + cyborg_arms.max_sprites +
     view_form_pirate_under.max_sprites + view_form_pirate_hedge.max_sprites +
     view_form_cyborg_holo.max_sprites +
-    pulse_gate_drawn.max_sprites +
+    crow_field_drawn.max_sprites +
     view_form_pirate_silver.max_sprites + wisps.max_sprites +
     spun_coils.max_sprites + furnace.max_sprites + pirate_most +
     view_player_boot_fire.max_sprites +
@@ -254,7 +254,7 @@ pub fn sprites(
     view_form_pirate_under.add(&sorted, game, cam);
     view_form_pirate_hedge.add(&sorted, game, cam, view);
     view_form_cyborg_holo.add(&sorted, game, cam, view);
-    pulse_gate_drawn.add(&sorted, game, cam, view);
+    crow_field_drawn.add(&sorted, game, cam, view);
     view_form_pirate_silver.add(&sorted, game, cam);
     view_form_pirate_flag.add(&sorted, game, look, cam);
     view_form_pirate_gun.add(&sorted, game, look, cam);

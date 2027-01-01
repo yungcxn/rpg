@@ -82,7 +82,7 @@ pub const Sheet = enum {
     changesteel,
     /// what flies off and stays there, by the sword's level: it runs on past the change
     changefx,
-    /// the old gate that listens: wall, posts, beam, its bars a px higher each frame
+    /// the field of crows: the wall on both sides, two dead trees, a bird in all its poses
     gate,
     /// the crows from three sides, the one that leads, what they tear off
     crows,
