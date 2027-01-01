@@ -112,15 +112,15 @@
       "note": ""
     },
     {
-      "at": "2027-01-01 02:57",
-      "secs": 152.113768734,
+      "at": "2027-01-01 14:31",
+      "secs": 163.906794161,
       "budget": 150,
       "cmd": "zig run agent/tool/hot.zig",
       "note": ""
     },
     {
-      "at": "2026-12-31 20:14",
-      "secs": 60.04948167,
+      "at": "2027-01-01 14:30",
+      "secs": 63.494089802,
       "budget": 60,
       "cmd": "zig run agent/tool/release.zig",
       "note": ""

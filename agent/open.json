@@ -847,12 +847,11 @@
         {
           "id": "zombie-change-look",
           "title": "zombie: his change seen from the front, from behind and by night: the user's look",
-          "state": "review",
+          "state": "done",
           "notes": [
             "built in main as drawn; the side is his pick of 12-31, px for px",
             "new to him: front, behind, the warm light that goes out, the cold one after it"
-          ],
-          "page": "2027-01-01-zombie-change"
+          ]
         },
         {
           "id": "zombie-gate-game",
@@ -861,6 +860,15 @@
           "notes": [
             "picked 2b; kit workfiles/art/zombie/morph_gate.py heart_; as system/form/cyborg/Holo.zig",
             "before the butcher's clearing (q and a): it moves above its road, met face on"
+          ]
+        },
+        {
+          "id": "zombie-screen-night",
+          "title": "zombie: his old screen glows by night but lights nothing around it",
+          "state": "idea",
+          "notes": [
+            "seen 2027-01-01 in the check of his levels; candelabra, door and plough light the grass",
+            "one way: a small cold light as view/form/zombie/door_light.zig, flickers with the picture"
           ]
         },
         {
@@ -875,10 +883,13 @@
         {
           "id": "zombie-gate-sounds",
           "title": "zombie: the sounds of his gate, several ideas to pick from",
-          "state": "ready",
+          "state": "review",
           "notes": [
-            "the page of 12-31 showed it mute"
-          ]
+            "four ideas, two films: in the iron, flat line, it tolls for him (my pick), the clock stops",
+            "kit: scratch/zombie/morph/sound (lib/listens.zig, voice/gate_*.txt), scratch/zombie/gate",
+            "built: hang them on system/form/zombie/PulseGate.zig, recipe as form/pirate/hedge.zig"
+          ],
+          "page": "2027-01-01-zombie-gate-sounds"
         },
         {
           "id": "zombie-ring-game",
@@ -898,9 +909,18 @@
           ]
         },
         {
+          "id": "zombie-door-night",
+          "title": "zombie: his burning door lights the grass by night, its glowing cracks are seen",
+          "state": "done",
+          "notes": [
+            "seen 2027-01-01 in the check of his levels: black by night but for its flames",
+            "view/form/zombie/door_light.zig, as the candelabra's"
+          ]
+        },
+        {
           "id": "zombie-levels-fit",
           "title": "zombie: the picked levels in every strip, attack, passive and tree branch",
-          "state": "idea",
+          "state": "done",
           "notes": [
             "only a check, as cyborg-levels-*: no new passive (the user 12-31)",
             "after the body is picked and the form's weapons are in game",
