@@ -2,6 +2,8 @@
 
 const Game = @import("../../../Game.zig");
 const blink = @import("../../blink.zig");
+const player_form_alien_change = @import("../../../player/form/alien/change.zig");
+const view_form_alien_change = @import("change.zig");
 const fixed = @import("engine:fixed.zig");
 const layout = @import("engine:shader/layout.zig");
 const daylight = @import("engine:daylight.zig");
@@ -11,9 +13,16 @@ const color = 0xffa040;
 pub fn lights(game: *const Game, stands: [2]f32, sun: [3]f32, out: []layout.Light) usize {
     const arms = &game.runs.redarms;
     const shone = daylight.by_night(color, sun);
-    if (!arms.awake or shone == 0) return 0;
+    if (shone == 0) return 0;
     var lit: Lit = .{ .out = out, .color = shone };
-    if (game.player.drawn_id() == .alien and !blink.off(game)) carried(&lit, game, stands);
+    if (view_form_alien_change.light(game, sun)) |seam| if (out.len > 0) {
+        out[0] = seam;
+        lit.n = 1;
+    };
+    if (!arms.awake) return lit.n;
+    const player = &game.player;
+    const seen = player.drawn_id() == .alien and !player_form_alien_change.hidden(player);
+    if (seen and !blink.off(game)) carried(&lit, game, stands);
     for (&arms.flights) |*flight| if (flight.live) {
         lit.add(flight.at, 18 + 6 * px(flight.size), flight.up);
     };

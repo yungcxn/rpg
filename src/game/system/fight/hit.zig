@@ -342,7 +342,7 @@ pub fn burst_at(
     radius: i32,
     damage: u16,
     poise: u8,
-    sound: recipe.Id,
+    sound: ?recipe.Id,
 ) Mobs.Set {
     const dummy = Dummy.feet(game_overworld.built.dummy);
     if (fixed.within(dummy, at, radius)) {

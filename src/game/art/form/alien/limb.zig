@@ -271,6 +271,46 @@ pub fn draw_arm(shape: *AlienShape, way: *const Arm.Way, level: u2, frame: u32, 
     shape.outline(.ink);
 }
 
+/// an arm of the change by level: what it is like where it leaves the seam, two kinds in turn
+pub const Grip = struct {
+    root: f64,
+    end: f64,
+    tones: [2][]const palette.Color,
+    ends: enum { bare, claws, glows },
+};
+pub const grips = [3]Grip{
+    .{
+        .root = 3.4,
+        .end = 1.3,
+        .tones = .{ &.{ .red, .red, .wine }, &.{ .red, .wine, .wine } },
+        .ends = .bare,
+    },
+    .{
+        .root = 3.9,
+        .end = 1.3,
+        .tones = .{ &.{ .red, .red, .wine }, &.{ .red, .wine, .wine } },
+        .ends = .claws,
+    },
+    .{
+        .root = 4.6,
+        .end = 1.6,
+        .tones = .{ &.{ .red, .wine, .wine }, &.{ .wine, .wine, .ink } },
+        .ends = .glows,
+    },
+};
+
+/// arm `j` of the change through its root, its bend and its end; the line round it is the caller's
+pub fn draw_grip(shape: *AlienShape, grip: *const Grip, way: [3][2]f64, frame: u32, j: u8) void {
+    var curve: Curve = undefined;
+    curve.through(&way);
+    tentacle(shape, &curve, grip.root, grip.end, grip.tones[j % 2], null);
+    switch (grip.ends) {
+        .bare => {},
+        .claws => claws(shape, &curve),
+        .glows => glow(shape, &curve, frame, j),
+    }
+}
+
 fn hooks(shape: *AlienShape, curve: *const Curve, look: *const Look) void {
     const count = float(curve.n);
     var i = number.count_of(count * 0.3);

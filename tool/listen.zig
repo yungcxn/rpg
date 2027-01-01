@@ -46,6 +46,7 @@ const clip_files = .{
     @import("listen/touch.zig"),
     @import("listen/level.zig"),
     @import("listen/cyborg.zig"),
+    @import("listen/alien.zig"),
 };
 
 /// a still scene's script, for the tests that hold the scenes to a loudness

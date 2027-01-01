@@ -79,7 +79,7 @@ pub fn move(self: *Aims, scene: Scene, rig: *AlienRig, posts: *const Posts) void
     for (&given.lashes, posts.blows) |*lash, slot| if (slot) |blow| {
         lash.* = lash_of(scene, feet, blow);
     };
-    rig.step(given);
+    rig.step(&given);
 }
 
 fn holder(player: *const Player, shown: player_form_alien.Shown) ?u8 {

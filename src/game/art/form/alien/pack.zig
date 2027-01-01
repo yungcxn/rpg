@@ -14,10 +14,19 @@ pub const Sheet = enum {
     arms,
     /// fires by size, comets by where they fly, blasts, splashes, burnt grass, the thing he turns
     armsfx,
+    /// Mantis: him with his blades
+    mantis,
+    /// the holes his blows leave, what his leap leaves, the cut out of hiding, chips and turf
+    mantisfx,
 
     /// the px of a picture's cell the feet stand on
     pub fn feet(_: Sheet) [2]i32 {
         return .{ 104, 124 };
+    }
+
+    /// drawn on the lawn, whose green shows in it
+    pub fn on_ground(sheet: Sheet) bool {
+        return sheet == .armsfx or sheet == .mantisfx;
     }
 
     pub fn on_bodies(_: Sheet) bool {

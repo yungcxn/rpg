@@ -138,10 +138,9 @@ pub fn forget(rig: *Rig) void {
     }
 }
 
-/// a tick
-pub fn step(rig: *Rig, world: Given) void {
-    var given = world;
-    if (given.flip) turn_given(&given);
+/// a tick; `given` is turned over where he faces left
+pub fn step(rig: *Rig, given: *Given) void {
+    if (given.flip) turn_given(given);
     const fresh = rig.strip == none or rig.level != given.level;
     const turns = rig.flip != given.flip;
     if (!fresh and turns) rig.turn();
@@ -172,7 +171,7 @@ pub fn step(rig: *Rig, world: Given) void {
             for (&leg.off, leg.now.foot, own.leg.foot) |*off, now, to| off.* = now - to;
             leg.lift = leg.now.up - own.leg.up;
         }
-        rig.go(j, own.leg, &given);
+        rig.go(j, own.leg, given);
         leg.now = own.leg;
         for (&leg.now.foot, leg.off) |*px, off| px.* += off;
         leg.now.up = @max(0, leg.now.up + leg.lift);

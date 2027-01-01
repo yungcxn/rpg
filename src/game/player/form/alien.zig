@@ -11,9 +11,13 @@ const Player = @import("../../Player.zig");
 const art_player = @import("../../art/player.zig");
 const alien_pack = @import("../../art/form/alien/pack.zig");
 const alien_limbs = @import("../../art/form/alien/limbs.zig");
+const alien_arms = @import("../../fight/form/alien/arms.zig");
+const form_pack = @import("form_pack");
+const player_form_alien_mantis = @import("alien/mantis.zig");
 const stored = @import("../../art/base/stored.zig");
 const SheetStrip = @import("engine:sheet/Strip.zig");
 const cell = @import("engine:sheet/cell.zig");
+const player_form_alien_change = @import("alien/change.zig");
 const layout = @import("engine:shader/layout.zig");
 
 // the sheet holds no cell of him: what still asks for one gets the human's
@@ -34,73 +38,98 @@ pub const row: Form = .{
     .digs = false,
     .kit = &kit,
 };
-// shortcut: he changes as the human stands, until his change is drawn (alien-morph)
+// his change is drawn px by px (form/alien/change.zig)
 const levels = [1]Form.Cells{.{
     .look = art_player.look,
     .morph = art_player.look.idle.get(.down),
 }};
 
-pub const kit: Kit = .{};
+// his leap sings itself (system/weapon/RedArms/Pipes.zig)
+pub const kit: Kit = .{ .roll = .{ .gain = 0 } };
 
 const Tables = alien_pack.Tables;
 const Arms = Tables.Of(.arms);
 
 /// one of his frames: `strip` in the pack's list, the one shown
 pub const Shown = struct {
-    move: Arms.Move,
+    set: fight_form_alien.Set,
+    /// what moves his limbs, null: they are in his picture
+    limbed: ?Arms.Move,
     level: u2,
-    facing: @import("form_pack").Facing,
-    strip: @import("form_pack").Strip,
+    facing: form_pack.Facing,
+    strip: form_pack.Strip,
     at: u8,
 
     pub fn frame(self: Shown) *const Tables.Frame {
         return &Tables.frames[self.strip.first + self.at];
     }
 
-    /// his arms and legs in frame `at` of it
+    /// Red Arms' arms and legs in frame `at` of it
     pub fn limbs(self: Shown, at: usize) alien_limbs.Frame {
-        return alien_limbs.frame(self.move, self.level, self.facing, at);
+        return alien_limbs.frame(self.limbed.?, self.level, self.facing, at);
     }
 };
 
 /// his weapon's level, and so his body's
 pub fn level(player: *const Player) u2 {
+    // the gain is the man's weapon's until he is the alien
+    if (player.form != .alien) return player.alien.held_level();
     return @min(player.gain + 1, alien_pack.levels);
 }
 
 pub fn shown(player: *const Player) Shown {
-    if (player.grip != null) return posed(player, .hurt, 0);
-    if (player.flinching()) return posed(player, .hurt, player.reeled -| 1);
-    return switch (player.mode) {
-        .idle => rests(player),
-        .walk => looped(player, .walk),
-        .run => looped(player, .run),
-        .roll => posed(player, .dash, dashed(player)),
-        .attack => strikes(player),
-        .swap, .morph => posed(player, .idle, 0),
+    return switch (player.alien.held.set) {
+        .arms => limbed(player),
+        .mantis => player_form_alien_mantis.shown(player),
     };
 }
 
-fn strikes(player: *const Player) Shown {
-    const now = switch (player.alien.held.set) {
-        inline else => |set| fight_form_alien.files.get(set).pose(
-            player.move,
-            player.mode_ticks,
-            player.gain,
-        ),
+/// subpixels the frame shown carries him ahead this tick; null: his weapon goes at an even pace
+pub fn ahead(player: *const Player) ?i32 {
+    switch (player.alien.held.set) {
+        .arms => return null,
+        .mantis => {},
+    }
+    const now = shown(player).frame();
+    const go: f32 = @floatFromInt(@as(i32, now.go) * fixed.one);
+    const tenths: f32 = @floatFromInt(10 * @as(u32, now.ticks));
+    return @intFromFloat(@round(go / tenths));
+}
+
+fn limbed(player: *const Player) Shown {
+    if (player.grip != null) return posed(player, Arms, .hurt, 0);
+    if (player.flinching()) return posed(player, Arms, .hurt, player.reeled -| 1);
+    return switch (player.mode) {
+        .idle => rests(player),
+        .walk => looped(player, Arms, .walk),
+        .run => looped(player, Arms, .run),
+        .roll => posed(player, Arms, .dash, dashed(player)),
+        .attack => {
+            const now = alien_arms.pose(player.move, player.mode_ticks, player.gain);
+            return posed(player, Arms, now.move, now.tick);
+        },
+        .swap => posed(player, Arms, .idle, 0),
+        .morph => posed(player, Arms, .idle, stood(player, ticks_of(player, .idle))),
     };
-    return posed(player, now.move, now.tick);
+}
+
+/// the tick of his rest, `whole` long: out of the seam he stands so that the change ends as it
+/// begins
+pub fn stood(player: *const Player, whole: u32) u32 {
+    if (player_form_alien_change.is_back(player)) return 0;
+    return whole -| (player_form_alien_change.into_ticks -| player.mode_ticks);
 }
 
 // a dash and a run come to rest in frames of their own as long as he then stands
 fn rests(player: *const Player) Shown {
-    if (player.since_roll < ticks_of(player, .land)) return posed(player, .land, player.since_roll);
+    const since_roll = player.since_roll;
+    if (since_roll < ticks_of(player, .land)) return posed(player, Arms, .land, since_roll);
     const halts = player.since_run <= ticks_of(player, .halt);
-    if (halts) return posed(player, .halt, player.since_run -| 1);
-    return looped(player, if (player.tired) .tired else .idle);
+    if (halts) return posed(player, Arms, .halt, player.since_run -| 1);
+    return looped(player, Arms, if (player.tired) .tired else .idle);
 }
 
-fn facing(player: *const Player) @import("form_pack").Facing {
+pub fn facing(player: *const Player) form_pack.Facing {
     return switch (player.dir) {
         .down => .down,
         .up => .up,
@@ -112,10 +141,11 @@ fn ticks_of(player: *const Player, move: Arms.Move) u16 {
     return Arms.ticks(move, level(player), facing(player));
 }
 
-fn posed(player: *const Player, move: Arms.Move, tick: u32) Shown {
-    const strip = Arms.strip(move, level(player), facing(player));
+pub fn posed(player: *const Player, comptime Strips: type, move: Strips.Move, tick: u32) Shown {
+    const strip = Strips.strip(move, level(player), facing(player));
     return .{
-        .move = move,
+        .set = player.alien.held.set,
+        .limbed = if (Strips == Arms) move else null,
         .level = level(player),
         .facing = facing(player),
         .strip = strip,
@@ -123,11 +153,12 @@ fn posed(player: *const Player, move: Arms.Move, tick: u32) Shown {
     };
 }
 
-fn looped(player: *const Player, move: Arms.Move) Shown {
+pub fn looped(player: *const Player, comptime Strips: type, move: Strips.Move) Shown {
     // floats: the release lib takes no runtime integer divide, exact for every u32 of ticks
-    const round: f64 = @floatFromInt(ticks_of(player, move));
+    const round: f64 = @floatFromInt(Strips.ticks(move, level(player), facing(player)));
     const ticks: f64 = @floatFromInt(player.mode_ticks);
-    return posed(player, move, @intFromFloat(ticks - @floor(ticks / round) * round));
+    const tick: u32 = @intFromFloat(ticks - @floor(ticks / round) * round);
+    return posed(player, Strips, move, tick);
 }
 
 fn dashed(player: *const Player) u32 {
@@ -136,20 +167,35 @@ fn dashed(player: *const Player) u32 {
     return @intFromFloat(share * @as(f32, @floatFromInt(ticks_of(player, .dash))));
 }
 
+/// the picture of him himself, without what is before or behind him; null: none
+pub fn body_of(now: Shown) ?form_pack.Piece {
+    for (Tables.pieces(now.frame())) |piece| {
+        const own = switch (now.set) {
+            .arms => true,
+            .mantis => piece.layer == mantis_body,
+        };
+        if (own) return piece;
+    }
+    return null;
+}
+const mantis_body = Tables.layer_named(.mantis, "body").?;
+
 /// his body with his feet where the figure `placed` stands
 pub fn sprite(player: *const Player, placed: layout.Sprite) layout.Sprite {
-    const frame = shown(player).frame();
-    const pieces = Tables.pieces(frame);
-    if (pieces.len == 0) {
+    const now = shown(player);
+    const frame = now.frame();
+    const body = body_of(now);
+    // unseen he is drawn px by px
+    const veiled = player.form == .alien and player.alien.mantis.veil > 0;
+    if (body == null or veiled or player_form_alien_change.hidden(player)) {
         var none = placed;
         none.cell = cell.empty;
         return none;
     }
-    const body = pieces[0];
     const drawn = stored.standing(
         stored.stand(placed),
-        @intCast(body.body),
-        body.foot,
+        @intCast(body.?.body),
+        body.?.foot,
         player.dir == .left,
     );
     return stored.aloft(drawn, frame.lift);
@@ -178,8 +224,10 @@ test "every gait of his at every level and side shows him, and goes on through i
 }
 
 test {
+    _ = player_form_alien_mantis;
     _ = @import("../../art/form/alien/test_limb.zig");
     _ = @import("../../art/form/alien/test_rig.zig");
+    _ = @import("../../art/form/alien/Unseen.zig");
 }
 
 test "a run ends in his halt, then he stands" {

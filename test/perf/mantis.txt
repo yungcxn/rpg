@@ -1,0 +1,41 @@
+# perf scene: the alien's Mantis at level 3 by night: three holes laid, drawn together and clapped,
+# the leap, him unseen as a line px by px among foes that grope, the cut right round him
+pause
+tree bare
+fx impact off
+weather clear
+clock 0
+form alien
+level mantis 3
+weapon mantis
+tp 516 590
+hold right
+step 2
+release right
+spawn crab 519 590 0
+spawn crab 513 590 1
+spawn grazer 517 587 2
+step 30
+expect form=alien
+perf open
+tap attack
+step 30
+tap attack
+step 30
+tap attack
+step 50
+hold attack
+step 110
+hold heavy
+step 110
+release
+step 90
+tap roll
+step 90
+hold right
+step 60
+release
+tap attack
+step 90
+perf close
+quit

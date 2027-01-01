@@ -22,7 +22,7 @@ when it starts (2027-01-01)
 - before it: what is built or picked and replaces old code. The weapon overhaul whole: nine weapons
   are picked, their old code would be scanned and mended only to be thrown away. The whole alien
   (his answer): ring, voice, change, Mantis and Lure lie in scratch copies of 12-27, which cannot be
-  merged any more once main is rebuilt. The zombie's last sound.
+  merged any more once main is rebuilt. The zombie is done.
 - after it: all that is not written yet, so that it is written once, on the new base: dragon,
   fighter, king and the later forms, blood, class rules, impacts, swim, card perks, gates, the hud
   and ui redo, death screen, generic features. Eight facings too (his answer: "facings after"),
@@ -34,30 +34,36 @@ when it starts (2027-01-01)
 the rules of the whole job
 - main is green and playable after every step: the job can rest between two parts.
 - the picture, the sound and the feel stay as they are, goldens byte for byte, unless he answered
-  otherwise in the talk.
+  otherwise in the talk; such a change is made in refactor-cut alone, never mixed into a fix.
+- what matters most, in this order (looked over whole 2027-01-01): less and simpler code, clear
+  owners, no stutter, then speed. The cpu part of a frame is small already (field_noon fast 0.02 ms,
+  the vampire's worst frame 0.27, of 16.6 at 60 a second), the code is not: src/game zig grew from
+  2.7 mb on 12-20 to 14 mb on 01-01, tests counted.
 - no feature is built while C to F run: a rebuild beneath it loses fixes. Sessions and agents of
   this job work side by side, each in its own worktree (part 0).
 - small commits by the session, never thousands of lines at once (part 0, commits).
-- size on 2026-12-28 (kb of zig, tests apart): engine 780, game 10900 with view 2000, system 2500,
-  art 2700, audio 1400, fight 570, overworld 310; test files 1860; tool 560, agent/tool 2500. An
-  agent reads about 400 kb and still has room to think: about 27 for the game once, before engine
-  and tools. Tables and sound recipes are read by their pattern, not line by line. Say the number of
-  agents to the user before a round starts, and run them in waves, so that a wrong brief costs one
-  wave.
+- size on 2027-01-01 (kb of zig, tests apart): engine 790, game 12200 with view 2200, system 3000,
+  art 2900, audio 1700, fight 640, entity 470, overworld 320; tests in src 2140; tool 580,
+  agent/tool 2500. An agent reads about 400 kb and still has room to think: about 31 for the game
+  once, about 40 with engine and tools. Tables and sound recipes are read by their pattern, not line
+  by line. Count again and say the number of agents to the user before a round starts, and run them
+  in waves, so that a wrong brief costs one wave.
 
 the order, and what runs side by side (the user 2027-01-01: "through this we must have the refactor
 job quicker done"). One session alone takes the subjobs top to bottom; with more sessions open each
 takes a lane in a worktree of its own:
-1. refactor-worktrees, alone: the last work done the old way.
-2. two lanes: docs (A whole) | scan (B's questions, then C1 to C4). C1 times on a quiet machine: it
+1. refactor-worktrees, alone: the last work done the old way. Then refactor-guidance (A0), alone:
+   all later steps are asked, built and reported by its rules.
+2. two lanes: docs (A1 to A4) | scan (B's questions, then C1 to C4). C1 times on a quiet machine: it
    holds the gate's lock, so no build or gate runs beside it.
 3. refactor-talk, one session asks. It needs mechanics-map and every scan.
-4. one lane on src: refactor-shape, refactor-rules, refactor-weapon-face, ground-attack-table.
+4. one lane on src: refactor-cut first, so that nothing is shaped or mended that goes anyway, then
+   refactor-shape, refactor-rules, refactor-faces, ground-attack-table.
    Beside it only tooling-bugs and the measuring of E1. refactor-rules touches every file: all other
    branches are on main before it starts and begin anew after it.
 5. three lanes: fix (D4, tests) | tools (E; tooling-one-way after refactor-fix-shared) | previews
    (F).
-6. G, then H, one session.
+6. G, refactor-guards, then H, one session.
 
 0. WORKTREES AND COMMITS BY THE SESSION (refactor-worktrees; was preview-worktrees)
 
@@ -82,6 +88,10 @@ worktrees, instead of the code seat
   goes on in that worktree; session.zig -- list shows name, worktree, job, commits not yet on main.
 - claims: the seat goes. A job has one session. Held by a claim stays only what git cannot merge:
   the shared png sheets, a sheet at a time.
+- three faults of today's session tool (was the job dev-tool-nits; the user: they go with the other
+  jobs), each a test of the new one: a claim on a path that does not exist is refused (code/ was
+  taken as a folder, two merged at once); taking more never drops silently what is held, one path
+  can be given back; a new handoff never overwrites an older one of its name (wolf, 12-25).
 - goldens are never merged by hand: made anew after catching up, the diff looked at.
 - agents that write get a worktree and a short local branch each; the session reads it commit by
   commit and takes it into its own branch. Agents never push and never touch main.
@@ -107,6 +117,7 @@ commits
   ones.
 
 what has to follow
+- playbooks/agent-brief.txt: it forbids agents any git write; now they commit on their own branch.
 - rules.txt (how work runs, parallel sessions, every task 7, chat's save point line), README hooks,
   next.txt, kb/design/dev.txt (worktrees ruled out there), kb/design/code.txt (save point),
   CLAUDE.md if it says otherwise. xgit is named nowhere any more.
@@ -138,6 +149,79 @@ A. AGENT/ (lane docs; the docs every agent of this job reads become short and tr
 the user 2027-01-01: "agent/ grew extremely large. stale, unused, stuff must be removed in these
 subjobs, and too large stuff must be redid - you ask me via q&a what to do with those. and
 agent/agent/ does not make sense, agent/agent/* must be worked into some other place in agent/".
+
+A0 the guidance (refactor-guidance): an audit of every text that tells a session how to work
+
+what is read, whole and in one go: CLAUDE.md, rules.txt, README.txt, the 11 playbooks,
+.claude/agents and the skill code-dev, kb/hard-rules, kb/design/code.txt and dev.txt, taste.txt and
+taste/work.txt, what hooks and lints print, and the memories of the user's account that say how to
+work.
+- each rule is asked: does it still hold, is it said twice, does another one contradict it, does a
+  session follow it in fact (looked up in the last sessions and commits), can a tool check it
+  instead? One rule in one place, the newer decision wins; where two of his words collide, he is
+  asked. Seen already: rules.txt says architecture is the user's, and under autonomy that all but
+  wishes, answers and taste is the session's; how to end a reply stands in three places of it.
+- clearer and shorter, never thinner: no decision, verdict or measurement is lost. His quotes stay
+  where they decide something.
+- did the agent setup of 12-22 help (was agent-setup-check)? Before: 46 % of red gates were lints
+  alone, context peak 451k median, $9.5 list a session, 220k context at the first src edit, 13
+  mockup rounds; 6 sessions of opus 5.6 only. Count rounds a feature and verdicts of "not what i
+  said"; undo what did not help.
+- he sees the new rules before they hold: a page, before | after, what went and why.
+
+1, the end summary (the user 2027-01-01: "a much smaller, concised and easier to understand
+end-summary at the end of your work as often times its really bloated")
+- rules.txt asks for reduced summaries already and it did not hold: find out why on the last ten
+  real ones, then one rule with a hard size and one good example, in place of the three.
+- a draft to start from: at most about five short lines in plain words: what is different now, what
+  he has to decide or do, a risk only if it is real. No file names, ids, numbers or steps unless he
+  needs them to act. Details are in the commit and the plan; he asks if he wants more.
+- held against: the same ten, written anew, shown to him beside the old ones.
+
+2, questions on direction (the user 2027-01-01: "better q&a-ing for architectural, strategical and
+code-base adjustments that go beyond simple tests, small adjustments, used functions and alike so
+that i still control the direction we take as i see poor quality now where we worked for weeks
+without me looking into the non-performant, non-data-oriented, non-intuitive and non-understandable
+code")
+- why it happened although the rules said "architecture is the user's": nothing says what counts as
+  architecture, and nothing shows him the code between two features. Both are to be mended.
+- what is asked before it is built, a list with examples from this repo: who owns a state, a new
+  field on Game or Player, the layout of hot data, a new module, format, tool or pattern, a second
+  way beside one that exists, a mechanic's rule in code, what a next weapon must touch, a stopgap,
+  the order or method of a big job. Not asked: tests, small fixes, helpers, names inside a file.
+- how it is asked: by Q and A, a few at a time, before the plan is fixed; the problem in plain
+  words, two or three real ways with a few lines of code or a small sketch each, what each costs in
+  time, memory and places to touch (measured where it can be), the recommendation and its weak side.
+  He must be able to judge it without having read the code. The answer goes to kb/design.
+- a look in between, so that no weeks pass: ideas to pick from, as a feature ends a short page of
+  what the code became (new types and who owns them, sizes of Game and Player, the tick, files that
+  grew, the ugliest place, said plainly); or the same once a week; or a line the gate measures that
+  asks him when it is passed.
+- held against: three past decisions he was not asked about (perhaps Player's Niche, its Pool, a
+  packer for each form: look in kb/design first), written as such a question: would he have steered
+  them elsewhere?
+
+3, a place for questions (the user 2027-01-01: "if needed we can establish a better q&a-ing platform
+or messenging way or dashboard extension", so that agents "are not required to always return to you
+but can directly post somewhere their question and ways to answer and i get a notification and can
+answer directly")
+- planned here, built only if he wants it, then at once as a subjob of its own right after this one:
+  the talks of A3, B, C5 and D1 are many questions and its first real use. In any case they come in
+  small rounds, what blocks most first. Before that: first whether it is needed (how often did a
+  session or an agent stand still for an answer?), then two or three ways to pick from, the smallest
+  first.
+- a start: the board (agent/tool/board.zig) already runs for every session and takes posts to
+  /answer; notify-send is on this machine. A questions page there: who asks, for which job, the
+  problem in plain words, the ways with their costs, sketch or picture, the recommendation, a field
+  for his own words. Beside it: Q and A in the chat as today, or a messenger (his call: it sends
+  what is asked to an outside service).
+- to settle: how he is told (a desktop notification, also away from the desk?); how the answer gets
+  back to who asked, a session, an agent or one that has ended by then; what goes on meanwhile
+  (other work, never the recommendation taken by itself); the same question from two agents asked
+  once; what is too small to ask; only he can answer, no agent in his name; answers land in
+  kb/design.
+- an agent's question follows the form of 2, and the session sees it too, so that it can settle what
+  is decided already before it reaches him.
 
 A1 strays (refactor-agent-strays)
 - agent/agent holds only scratch/lock (two empty tracked files), scratch/session and
@@ -185,10 +269,6 @@ A3 the rest of agent/ (refactor-agent-list, refactor-agent-talk, refactor-agent-
   files.
 - too large but needed: one question each to the user, by Q and A, with the size and two or three
   ways (shrink, another format, only the winner kept, made again at need, out of git).
-- also asked there: did the agent setup of 12-22 help (was agent-setup-check)? Before: 46 % of red
-  gates were lints alone, context peak 451k median, $9.5 list a session, 220k context at the first
-  src edit, 13 mockup rounds; 6 sessions of opus 5.6 only. Count rounds a feature and verdicts of
-  "not what i said"; undo what did not help.
 - then the layout of agent/ in README as it is, one line a folder, and a lint that names a new top
   folder nobody listed.
 
@@ -244,6 +324,20 @@ these go to kb/design/code.txt, with a lint line each where a lint can see it.
 C. THE SCAN: every finding is a FIXME in the code, nothing is fixed yet
 
 C1 before the first agent (refactor-prep, the session alone, quiet machine)
+- the numbers of what he complains about most, they are the goal as much as the time of a frame: kb
+  and lines by area, files past 1000 lines, sizes of Game, Player, Mobs and Shots, copies (dupes
+  01-01: 688 runs, 84385 tokens), stored fields only one weapon or form uses, build times, and in
+  how many files one weapon, form and mob is named (the zombie's candelabra: 50, 33 without
+  its name in their path). He sets a target for each, part H holds against it.
+- stutter as he has it, not only scenes: one long scripted run in a real window, fast build, no
+  other load: across the whole land, day to night, fights, a change of form, menus, music. Count
+  frames past 16.6 ms and say what each late one did. Scenes offscreen do not show this.
+- two questions to him first: what is the weakest machine it must run well on, at which frame rate
+  (all numbers so far are from an rtx 3070 ti), and which moments stutter for him.
+- each entry of debt.json (24 on 01-01: flakes, shortcuts, a crash of px page, slow runs) goes to
+  the area or tool it belongs to; at the end of the job each is mended or kept with a reason.
+- windows builds since 12-28, no gate step knows it: ask whether it has to stay, then a step that
+  compiles it, before the code moves.
 - the numbers to beat: perf.zig on every scene in test/perf, fast and debug: p50, p99, worst frame,
   page faults, gpu a pass, worst audio block. A scene for each morph, weapon and part of the land
   that has none. The commit id of this moment is written here: part H compares against it.
@@ -266,33 +360,34 @@ C1 before the first agent (refactor-prep, the session alone, quiet machine)
   dropped and why: none of them comes back without a profile), kb/design/code.txt, rules.txt
   performance, design and tests, and the list of helpers that exist (Layer, Ground, the packs).
 
-C2 what the agents look for. One agent reads an area once with all lenses; one more agent without an
-area only compares areas with each other (lens y), from the dupes report and the names of functions.
-x, plainly slow (refactor-scan-slow): work redone that did not change, work nobody sees (off screen,
+C2 what the agents look for. One agent reads an area once with all lenses (refactor-scan-areas), so
+there is one round, not one a lens; one more agent without an area only compares areas with each
+other (refactor-scan-across, lens y), from the dupes report and the names of functions.
+x, plainly slow: work redone that did not change, work nobody sees (off screen,
   by day, asleep), per screen px what is constant per art px, a walk over all where the live ones
   are known, a walk inside a walk, f64, sqrt, sin, divides and memcpy in a loop, wide structs by
   value, something computed each tick that is known at comptime, anything that allocates, faults or
   logs after load, a sort where the order hardly changes.
-y, the same thing twice (refactor-scan-shared): code that a weapon, morph, mob or part of the world
+y, the same thing twice: code that a weapon, morph, mob or part of the world
   has already: smears, trails, ropes and chains, ground marks and water, shade, throws and carried
   foes, shots and arcs, swarms and companions, body change scores, levels, packing, sound layers.
   The tag names every copy, the best of them, what differs, and whether that difference is wanted.
   Also: one Target type for what can be struck (fight/hit.zig has one) and for what can be used,
   never built.
-z, complexity that can be talked about (refactor-scan-complex): rules, states and special cases that
+z, complexity that can be talked about, the most important one: rules, states and special cases that
   cost much code or time for something a player hardly notices. Never changed by an agent: a
   mechanic may hang on it that the user wants or does not need. The tag says what the player sees of
   it, what it costs in lines and time, what falls away if it goes, and the simpler rule in its
   place.
 
-more, the session's own (refactor-scan-data):
+more lenses of the same read:
 - data by its loops: hot and cold fields apart, struct of arrays where many live, smallest ints,
   indices not pointers, a dense live prefix. Sizes of Game, Player, Mobs, Shots before and after.
 - stutter: the worst frame and p99 count more than the median: first use of a sound, a body or a
   menu, uploads, a ring's change, a crowd entering, the land's edge while running fast.
-- leftovers of the last sessions: about 300 lines say stand in; old ways left beside new ones (not
-  the three packers beside the body store nor the sheet's bodies: grad-face-rework has them), code
-  of looks that were not picked, dead decls.
+- leftovers of the last sessions: lines that say stand in (47 in src by pattern on 01-01); old ways
+  left beside new ones (not the three packers beside the body store nor the sheet's bodies:
+  grad-face-rework has them), code of looks that were not picked, dead decls.
 - small known ones, from the old job code-health: the hint cold_ring no item can reach any more
   (Game.zig, ui/hint.zig, ui/text, view/ui/hud.zig); sheet cells 16,42 and 17,42, the old spark bolt
   (look first whether they are still free); floats left undefined and compared by value
@@ -305,9 +400,10 @@ more, the session's own (refactor-scan-data):
 - readability: files past 1000 lines, tangled functions, names that lie, comments that restate code.
 
 C3 the tools (refactor-scan-tools), in the same round and as the same list
-- every build step (tool/), agent tool (agent/tool, 2500 kb of zig), page, playbook, python script
-  (over 1100 in agent/workfiles) and file format on one list: what it is for, who uses it (a human,
-  a session, the build), when it was last used, what it duplicates, what a newcomer trips over.
+- every build step (tool/), agent tool (agent/tool, 2500 kb of zig), page, python script that still
+  writes an asset (the others A3 has asked) and file format on one list: what it is for, who uses it
+  (a human, a session, the build), when it was last used, what it duplicates, what a newcomer trips
+  over.
 - what is asked of each: does it have to exist, is there a second one like it, is it named and
   called the way its neighbours are, does it say what it wants when it is called wrong?
 - build.zig has 1229 lines. The list goes into the talk with a recommendation a line (keep, merge,
@@ -318,7 +414,7 @@ takes, the first is found by grep:
   // FIXME slow: what is wrong here, in one plain sentence
   // cost: how often it runs and what it costs (measured, or "a guess")
   // fix: what to do instead, step by step where it is not plain
-  // also: every other file and line that belongs to it
+  // also: every other file and function that belongs to it, by name: lines move before the fix
   // holds: the test or golden that guards the behaviour, or "none, write one first"
   // size: small, medium, large; and what must not change
 The word after FIXME is slow, shared, complex, data, stutter, stale or test. Only comments are
@@ -332,15 +428,32 @@ a time, as he sees it in play: keep, simplify or drop, the recommendation first,
 saves. His answer is written at the tag and in kb/design. Nothing marked complex is touched before
 that.
 
+C6 the cut (refactor-cut, right after the talk)
+- what he dropped goes, what he simplified is made simple: rule, drawing, sound, words, tests and
+  tree node together, a mechanic a commit. Here alone goldens may change, each looked at.
+- what it changes in play is shown to him as it is done: before | after, and the session plays it.
+- then count again beside C1: if the code is hardly smaller, the scan was too shy: say so, and ask
+  again with bolder ways before anything is shaped.
+
 D. THE FIX: agents fix the FIXMEs and leave better code behind
 
 D1 the shape first (refactor-shape, the session alone, his pick)
-- Game.zig and Player.zig as in B. Two or three whole designs, each with what a new weapon and a new
-  form must touch, the sizes of Game and Player, and a measured tick; he picks, then it is built.
-  All later steps stand on it, so nothing shared is written before.
+- not two files but the whole picture: who owns a state and where it is run: Game, Player, mobs,
+  shots, particles, what a weapon or form keeps; how each lies in memory for the loop that reads it;
+  the folders and the way from a press to a picture, so that one finds what one looks for (sim.zig,
+  Session.zig and overworld.zig as in B).
+- two or three whole designs, the interfaces of D3 drawn in each, with what a new weapon, form and
+  mob must touch, the sizes, and a tick measured on a small part built for real; he picks, then it
+  is built in steps, main green after each. All later steps stand on it, so nothing shared is
+  written before.
 D2 the rules (refactor-rules): B's list, mechanical, over the whole code in one go, before agents
   hold files.
-D3 one weapon interface (refactor-weapon-face, from the preview tooling)
+D3 one interface each for weapon, form and mob (refactor-faces, from the preview tooling)
+- forms and mobs need one as much: dragon, fighter, king, spider and nightmare are what comes next.
+  As a weapon: one place says what it is, a missing part does not compile, nothing else is touched.
+- what comes later fits in without another rebuild: eight facings (face-rework.txt: a facing is data
+  in a table, no new switch over it), blood, card perks, class rules.
+- a weapon:
 - tick, hit, draw, carried, sounds, and shared pieces: moves (from BladeBeat.zig: swing, throw, held
   charge) and effects (turned shapes, noise, smears, ground marks, particles; Cutout.zig and the
   engine's dither and particles are a start).
@@ -410,8 +523,7 @@ E2 one way in for all content (tooling-one-way)
 - build.zig (refactor-build-zig): split by part into tool/, what repeats becomes a helper.
 
 E3 faults of the tools (tooling-bugs)
-with a known place and fix (was the job dev-tool-nits; three that can lose work stay there and are
-done before):
+with a known place and fix (was the job dev-tool-nits; its three on sessions are in part 0):
 - art kit show.py: for e in s.each: an effect that removes itself while drawing skips its neighbour
   for a frame; mended for the dragon in arena.py (class Each), the other kits' clips still have it.
 - work.zig finish(): done on a step already done logs it twice: refuse.
@@ -512,6 +624,13 @@ stands
   is checked by a script where it can be, so that it does not go stale.
 - the user follows it once himself and says where it is unclear.
 
+SO THAT IT DOES NOT GROW BACK (refactor-guards)
+- the numbers of C1 that count become lines the gate measures, each with a limit that only goes
+  down: size of a file, of Game and Player, copies, files a weapon touches, the worst frame. Past it
+  the gate is red and the session asks him, as picked in A0 (the look in between), never lifts the
+  limit itself.
+- proven on a real one: the next weapon or form is made by G's guide and the numbers are read again.
+
 H. THE SECOND LOOK
 
 - refactor-rescan: agents again, on what changed since the commit of C1. Never whole diffs: git diff
@@ -520,13 +639,17 @@ H. THE SECOND LOOK
   names that exist twice; then only those hunks with their function. The tool reports run again, set
   beside those of C1. They ask: what did a fix break or leave half done, which caller still goes the
   old way, which helper has one caller only, what did the scan not see at all?
+- the guidance of A0 once more: does every rule and playbook still fit what the job left, and did
+  the two new rules (the end summary, questions on direction) hold in the sessions since? If not:
+  why.
 - refactor-rescan-done: what they find is fixed by the session. Then all scenes on a quiet machine
   beside C1, fast and debug, worst frame and p99 first; a window run beside the offscreen one; the
-  full gate; the numbers into kb/perf.txt; no FIXME left but those the user wants kept; this plan
+  full gate; the numbers of complexity beside his targets, told to him plainly, missed ones too; all
+  numbers into kb/perf.txt; no FIXME left but those the user wants kept; this plan
   goes.
 
 merged into this plan, their jobs are gone. 2026-12-28: perf-frames, code-health, test-speed,
 mob-walk-columns, pad-poll-cost, px-tools, gate-flakes, half of sound-tools (the other half are two
 faults one hears: job sound-faults). 2027-01-01: perf-refactor, tooling-refactor, preview-tooling,
-kb-clean, agent-setup-check, most of dev-tool-nits; dropped as done: tests-six-processes
+kb-clean, agent-setup-check, dev-tool-nits; dropped as done: tests-six-processes
 (tool/test_pool.zig), stray-root-png (gone).

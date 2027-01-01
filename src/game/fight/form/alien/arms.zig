@@ -67,6 +67,11 @@ pub fn pressed(move: combat.Move, coal: Coal, gain: usize) combat.Move {
 /// the tick of a light on which one arm hands the fire to the other
 const handed_at = 30;
 const twin_handed_at = 38;
+
+pub fn hands_at(move: combat.Move) u32 {
+    return if (move == twin) twin_handed_at else handed_at;
+}
+
 /// the tick after the blow on which the fire it won is his
 const fed_after = out_ticks;
 
@@ -78,9 +83,9 @@ pub fn moves_on(move: combat.Move, coal: Coal, landed: bool, ticks: u32, gain: u
             if (landed and ticks == lands_at(strip_of(move).?, gain) + fed_after) {
                 out.size = @min(coal.size +| 1, biggest);
             }
-            if (ticks == handed_at) out.second = move == .light1;
+            if (ticks == hands_at(move)) out.second = move == .light1;
         },
-        .twin => if (ticks == twin_handed_at) {
+        .twin => if (ticks == hands_at(move)) {
             out.second = true;
         },
         // it leaves him whole, what is left at his arm's end is a coal again
@@ -323,8 +328,7 @@ fn lash(strip: Strips.Move, home: Strips.Move, damage: u16, poise: u8, gain: usi
 
 pub const finish = combat.Class.keeps_holds;
 pub const branches: []const BranchRow = &.{};
-// shortcut: the fire scroll's, until his own are picked (alien-morph)
-pub const sounds: Sounds = .{ .swing = .fire_ball_throw, .hit = .fire_ball_hit };
+pub const sounds: Sounds = .{ .swing = .alien_redarms_lash1_1, .hit = .alien_redarms_hit1_1 };
 pub const hit_sprays = Spray.none;
 
 /// the strips run alike to every side (test)

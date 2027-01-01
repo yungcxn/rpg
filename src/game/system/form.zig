@@ -14,7 +14,7 @@ pub const files = std.EnumArray(fight_form.Id, type).init(.{
     .cyborg = @import("form/cyborg.zig"),
     .vampire = @import("form/vampire.zig"),
     .pirate = @import("form/pirate.zig"),
-    .alien = struct {},
+    .alien = @import("form/alien.zig"),
     .zombie = @import("form/zombie.zig"),
     .dragon = @import("form/dragon.zig"),
 });

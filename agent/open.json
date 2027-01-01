@@ -23,50 +23,6 @@
   ],
   "jobs": [
     {
-      "id": "dev-tool-nits",
-      "title": "sessions side by side: three faults that can lose work",
-      "topic": "tools",
-      "state": "ready",
-      "at": "2026-12-05 00:00",
-      "after": [],
-      "notes": [
-        "the other small tool faults went into the refactor 01-01; these three before it"
-      ],
-      "est": 30,
-      "begun": "2026-12-05 00:00",
-      "subs": [
-        {
-          "id": "session-code-word",
-          "title": "session: take <job> code/ claims a folder, not the seat: two merged at once",
-          "state": "ready",
-          "notes": [
-            "agent/tool/session/hold.zig area_of(): code and code/ both mean the seat",
-            "and refuse a path that does not exist; till then take .. src",
-            "seen 12-25 and 12-26, three times"
-          ]
-        },
-        {
-          "id": "session-claims-race",
-          "title": "session: take silently drops the older claims, the seat too; no drop of one path",
-          "state": "ready",
-          "notes": [
-            "hold.zig claim(): a job named again empties holds: add to them, or say it",
-            "session.zig drop <path>: one claim back",
-            "the race itself is mended: hook.zig named_in() claims only what a command names"
-          ]
-        },
-        {
-          "id": "handoff-overwrites",
-          "title": "session: a new handoff wrote over the old text in scratch/handoff (wolf, 12-25)",
-          "state": "ready",
-          "notes": [
-            "agent/tool/session/handoff.zig give(): the rename lands on the older text of that name",
-            "rules.txt: merged in, never overwritten; keep the old one under its date"
-          ]
-        }
-      ]
-    },
-    {
       "id": "weapon-remaster",
       "title": "weapon overhaul: all twelve: light, looks, levels, particles, sounds",
       "topic": "weapons",
@@ -505,18 +461,18 @@
           "title": "alien: Shard: the sixteen new shapes, all picked, as sheets and numbers",
           "state": "ready",
           "notes": [
-            "strips: art/picks/alien-shard-learn-<mob>-2.png; code: art/alien/shape_a.py to shape_f.py",
-            "page six 12-26: 1a 2b 3c 4a 5c; what each does: plans/form-alien.txt PICKED",
-            "levels 1, 3, front and back still to be drawn; into the game with Shard, the last weapon"
+            "01-01: all 16 exported; the critic's 32 faults, none mended: shard_critic/faults.txt",
+            "first the cause: a blow's number is not the drawn length (ends of both reports)",
+            "redo in part: vulture, skeleton, beekeeper, berserker"
           ]
         },
         {
           "id": "alien-mantis-game",
           "title": "alien: Mantis in game: holes that strike twice, a leap unseen, the blow out of it",
-          "state": "running",
+          "state": "done",
           "notes": [
-            "whole in scratch/alien/copy 12-27: cost halved, groups played, three goldens",
-            "waits for the code seat with the ring and the change; then its history shot",
+            "in main 01-01: breaks pots and bushes too, no hot copies; the gate runs",
+            "then its history shot and work done",
             "sounds are stand-ins until a page a b c; the swap between bodies is a cut, nothing drawn"
           ]
         },
@@ -525,9 +481,9 @@
           "title": "alien: the Lure in game: lamps out and home, the beast, the coat, the last one",
           "state": "running",
           "notes": [
-            "plays whole in scratch/alien/lure_copy 12-27, quick tests and its own six green",
-            "left: night light, dark of the land, critic round, cost, bot, goldens; then lure-through",
-            "after the merge of ring, change and Mantis; sounds are stand-ins"
+            "01-01 in scratch/alien/lure_tree: night light, pots, foes see lamps; untested since",
+            "left: critic round, dark land, small life, goldens, cost: lure_report/report.txt",
+            "ask: do lamps gather round the led one at level 2 too (the pick shows one)"
           ]
         },
         {
@@ -536,8 +492,55 @@
           "state": "ready",
           "notes": [
             "the user 12-26: only him, his gimmick, exactly as the picked preview; no other form",
-            "look: art/picks/alien-lure-beast-through-2.png; with the Lure's weapon in game",
-            "how: plans/form-alien.txt SEEN THROUGH; the try is scratch/alien/seen/through.patch"
+            "look: art/picks/alien-lure-beast-through-2.png",
+            "written 01-01 in lure_tree seen_through.zig, never looked at; no shader change"
+          ]
+        },
+        {
+          "id": "alien-plumb-game",
+          "title": "alien: Plumb in game: foes made weightless, the stone they fall to, thrown out",
+          "state": "running",
+          "notes": [
+            "01-01 all four keys written in scratch/alien/plumb_tree, builds, never seen running",
+            "two red tests, their fixes, what is left: plumb_report/report.txt",
+            "ask: may a big foe with Lift still strike (built so, as in the picked scene)"
+          ]
+        },
+        {
+          "id": "alien-nerve-game",
+          "title": "alien: the Nerve in game: one chain from foe to foe, a tug, the current",
+          "state": "running",
+          "notes": [
+            "01-01 written in scratch/alien/nerve_tree; one film seen; builds",
+            "two red tests: pen 9 px off, fire tongue 453; no night light: nerve_report/report.txt"
+          ]
+        },
+        {
+          "id": "alien-colony-game",
+          "title": "alien: the Colony in game: beads of felled mobs, next in line, the whole row",
+          "state": "running",
+          "notes": [
+            "01-01 plays in scratch/alien/colony_tree, 19 of 20 tests; test-quick not run",
+            "its sheets: take the tree's assets/alien, not tight/; left: colony_report/report.txt",
+            "ask: a bead from a mob killed by another; does the line outlive his death (both yes now)"
+          ]
+        },
+        {
+          "id": "alien-shard-game",
+          "title": "alien: the Shard in game: what he learns from each mob, blows and tricks",
+          "state": "ready",
+          "notes": [
+            "01-01 only groundwork in scratch/alien/shard_tree, nothing plays; pen tests red",
+            "first the frame, then shapes: shard_report/report.txt, rules: brief14-shardgame.txt",
+            "with his sheets the body store holds 197271 of 262144"
+          ]
+        },
+        {
+          "id": "alien-perf-scenes",
+          "title": "alien: frame times of the change, Mantis and the new weapons kept as the baseline",
+          "state": "ready",
+          "notes": [
+            "quiet machine, no agents: perf.zig bless --scene mantis, alien_change, the others"
           ]
         },
         {
@@ -553,20 +556,20 @@
         {
           "id": "alien-voice-game",
           "title": "alien: the Star-ring's picture and Red Arms' singing flame in game",
-          "state": "running",
+          "state": "done",
           "notes": [
-            "done in scratch/alien/copy, quick tests green, sounds as on the page bit for bit",
-            "merge: merge_live.py, tests, to_main.py go; waits for the code seat (last in line)",
+            "in main 01-01, sounds as on the page bit for bit; the gate runs",
+            "the ring lies on sheet cell 13,47: the zombie's took 8,47",
             "goes in with alien-change-game: a history shot of the bag, full gate, work done"
           ]
         },
         {
           "id": "alien-change-game",
           "title": "alien: his change Reached For in game: in and back, four sides, night, its sounds",
-          "state": "running",
+          "state": "done",
           "notes": [
             "design: plans/form-alien.txt CHANGE IN GAME; source: art/alien/morph.py reach",
-            "whole in scratch/alien/copy 12-26 on the zombie merge, px for px the picked strip",
+            "in main 01-01, px for px the picked strip; the gate runs",
             "after the merge: shot; hud sign, tree nodes"
           ]
         },
@@ -734,11 +737,10 @@
       "title": "the big refactor: agent/, game code, tools and previews in one job",
       "topic": "perf",
       "state": "ready",
-      "at": "2027-01-01 19:34",
+      "at": "2027-01-01 19:46",
       "after": [
         "weapon-remaster",
-        "alien-form",
-        "dev-tool-nits"
+        "alien-form"
       ],
       "notes": [
         "the user 01-01: perf and tooling in one job, earlier; agent/ cleaned up with it",
@@ -754,6 +756,16 @@
             "plans/refactor.txt 0: handoffs, claims, hooks, caches, rules.txt; xgit goes",
             "the user 01-01: commits by you, 5 to 7 words, reasonably sized; branches pushed too",
             "migrates what is still open under the old rule: copies, handoffs, seat notes"
+          ]
+        },
+        {
+          "id": "refactor-guidance",
+          "title": "all texts that guide a session: audited, one rule in one place; two new rules of his",
+          "state": "ready",
+          "notes": [
+            "plans/refactor.txt A0: rules, README, playbooks, skill, agents, code style, strategy",
+            "the user 01-01: a far smaller, plainer summary at the end of a work",
+            "the user 01-01: code direction asked first; plan a place where agents ask him directly"
           ]
         },
         {
@@ -788,8 +800,7 @@
           "title": "agent/: what is too large but needed goes to the user as Q and A, a question each",
           "state": "idea",
           "notes": [
-            "plans/refactor.txt A3: the size and two or three ways each",
-            "also there: did the agent setup of 12-22 help"
+            "plans/refactor.txt A3: the size and two or three ways each"
           ]
         },
         {
@@ -841,26 +852,27 @@
         },
         {
           "id": "refactor-prep",
-          "title": "before the scan: quiet numbers of every scene, tool reports, areas, the brief",
+          "title": "before the scan: numbers of speed, stutter and complexity, his targets, areas, the brief",
           "state": "idea",
           "notes": [
-            "plans/refactor.txt C1: p50, p99, worst frame, faults, fast and debug; the commit id",
-            "known suspects first: red combat_full, debug 3 times slower, 16 faults, queue 1.1 ms",
+            "plans/refactor.txt C1: every scene, one long run in a window, sizes, copies, places",
+            "suspects: red combat_full, debug 3 times slower, 16 faults; debt.json; windows",
             "every agent knows kb/perf.txt: levers, and the FIXMEs dropped before stay dropped"
           ]
         },
         {
-          "id": "refactor-scan-slow",
-          "title": "scan x: agents tag all that is plainly slow, a detailed FIXME each, whole code base",
+          "id": "refactor-scan-areas",
+          "title": "scan: an agent an area, one read: too complex, slow, badly laid out, stutter, leftovers",
           "state": "idea",
           "notes": [
-            "plans/refactor.txt C2 x, C4 the tag; comments only, a commit an area, goldens unchanged",
+            "extremely important (the user 12-30): the code is way too complex for so simple a game",
+            "plans/refactor.txt C2, C4 the tag; comments only, a commit an area, goldens unchanged",
             "left alone: ui, facing switches, bodies on the sheet: later jobs replace them"
           ]
         },
         {
-          "id": "refactor-scan-shared",
-          "title": "scan y: agents tag what another weapon, morph or world part does already: share it",
+          "id": "refactor-scan-across",
+          "title": "scan: what one weapon, morph, mob or world part does and another does too: share it",
           "state": "idea",
           "notes": [
             "plans/refactor.txt C2 y: smears, chains, ground, water, throws, shots, swarms, packs",
@@ -869,26 +881,8 @@
           ]
         },
         {
-          "id": "refactor-scan-complex",
-          "title": "scan z: agents tag complexity the user may not need: never changed, only asked",
-          "state": "idea",
-          "notes": [
-            "extremely important (the user 12-30): the code is way too complex for so simple a game",
-            "plans/refactor.txt C2 z: what the player sees, what it costs, what falls away"
-          ]
-        },
-        {
-          "id": "refactor-scan-data",
-          "title": "scan: data by its loops, stutter, leftovers of the last sessions, weak tests",
-          "state": "idea",
-          "notes": [
-            "plans/refactor.txt C2 more: hot and cold apart, live prefix; worst frame first",
-            "leftovers: 300 stand-in lines, unpicked looks, dead hint cold_ring, undefined floats"
-          ]
-        },
-        {
           "id": "refactor-scan-tools",
-          "title": "scan: every tool, build step, format, playbook: who needs it, what is odd",
+          "title": "scan: every tool, build step and format: who needs it, what is odd",
           "state": "idea",
           "notes": [
             "plans/refactor.txt C3: must it exist, is there a second one, is it called like the rest"
@@ -904,12 +898,22 @@
           ]
         },
         {
-          "id": "refactor-shape",
-          "title": "Game.zig and Player.zig: who owns what: whole designs to pick from, then built",
+          "id": "refactor-cut",
+          "title": "what he dropped goes and what he simplified is made simple, before anything is shaped",
           "state": "idea",
           "notes": [
-            "plans/refactor.txt B, D1: his biggest complaint: a new weapon touches 100 places",
-            "each design with its sizes, a measured tick and what a new weapon must touch"
+            "plans/refactor.txt C6: a mechanic a commit, with its art, sound, words and tests",
+            "here alone goldens may change; he sees before and after; then count against the prep"
+          ]
+        },
+        {
+          "id": "refactor-shape",
+          "title": "who owns what, where it runs, how it lies in memory: whole designs to pick, then built",
+          "state": "idea",
+          "notes": [
+            "plans/refactor.txt B, D1: Game, Player, mobs, shots, weapon and form state, folders",
+            "his biggest complaint: a new weapon touches 100 places",
+            "each design with its sizes, a measured tick and what a new weapon, form, mob must touch"
           ]
         },
         {
@@ -921,11 +925,11 @@
           ]
         },
         {
-          "id": "refactor-weapon-face",
-          "title": "one weapon interface, shared moves and effects, a set in one folder",
+          "id": "refactor-faces",
+          "title": "one interface each for weapon, form and mob; shared moves and effects; a set in one folder",
           "state": "idea",
           "notes": [
-            "plans/refactor.txt D3; the first to use it after the job: dragon and fighter"
+            "plans/refactor.txt D3; ready for eight facings; first to use it: dragon and fighter"
           ]
         },
         {
@@ -1053,6 +1057,14 @@
           ]
         },
         {
+          "id": "refactor-guards",
+          "title": "the gate measures size, copies, places a weapon touches, worst frame: it cannot grow back",
+          "state": "idea",
+          "notes": [
+            "plans/refactor.txt before H: limits that only go down; past one the user is asked"
+          ]
+        },
+        {
           "id": "refactor-rescan",
           "title": "agents look again at what changed: the diffs by grep, never read whole",
           "state": "idea",
@@ -1066,7 +1078,8 @@
           "title": "the last finds fixed, every scene beside its first number, no FIXME left",
           "state": "idea",
           "notes": [
-            "plans/refactor.txt H: worst frame and p99 first, a window run, full gate"
+            "plans/refactor.txt H: worst frame and p99 first, a window run, full gate",
+            "the guidance once more: does it fit what is left, did the two new rules hold"
           ]
         }
       ]

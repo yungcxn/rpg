@@ -100,6 +100,7 @@ pub const files = std.EnumArray(combat.Weapon, type).init(.{
     .cutlass = fight_form_pirate.files.get(.feather),
     .captain = fight_form_pirate.files.get(.scarf),
     .redarms = fight_form_alien.files.get(.arms),
+    .mantis = fight_form_alien.files.get(.mantis),
     .driven = fight_form_zombie.files.get(.sword),
     .door = fight_form_zombie.files.get(.door),
     .shovel = fight_form_zombie.files.get(.shovel),

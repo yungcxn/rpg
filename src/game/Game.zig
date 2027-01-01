@@ -61,6 +61,7 @@ const burnt = @import("overworld/things/burnt.zig");
 const CrowField = @import("system/form/zombie/CrowField.zig");
 const shambles = @import("overworld/things/shambles.zig");
 const Exhaust = @import("system/form/cyborg/Exhaust.zig");
+const AlienChange = @import("system/form/alien/Change.zig");
 const Word = @import("system/form/wolf/Word.zig");
 const Lurch = @import("system/form/zombie/Lurch.zig");
 const own_sounds = @import("system/form/zombie/own_sounds.zig");
@@ -183,6 +184,7 @@ holo: Holo = .{},
 crow_field: CrowField = .{},
 silver: Silver = .{},
 exhaust: Exhaust = .{},
+alien_change: AlienChange = .{},
 word: Word = .{},
 lurch: Lurch = .{},
 crows: Crows = .{},
@@ -341,6 +343,7 @@ pub fn respawn(self: *Game) void {
     self.crow_field.reset(self.make_scene());
     self.silver.reset();
     self.exhaust.reset();
+    self.alien_change.reset();
     self.lurch.reset();
     self.crows.reset();
     self.zombie_chains.reset();
@@ -727,6 +730,7 @@ fn step_weapons(self: *Game) void {
     self.under.step(scene);
     self.silver.step(scene);
     self.exhaust.step(scene);
+    self.alien_change.step(scene);
     self.lurch.step(scene, &self.runs.knocks);
     self.crows.step(scene);
     self.zombie_chains.step(&self.player);
@@ -770,7 +774,7 @@ fn step_mobs(self: *Game) void {
         closed,
         &flag.crew.men,
         &flag.hoods,
-        &runs.night.blinds,
+        if (self.player.form == .alien) &runs.mantis.blinds else &runs.night.blinds,
         &runs.ring.bitten,
     );
     system_weapon.after_mobs(scene, runs);

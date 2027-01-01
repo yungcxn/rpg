@@ -196,8 +196,8 @@ heavy tapped:
 - cursed swordsman b They Fall As He Sheathes It: the hilt in the belly | one step through all of
   them, they fall when the blade is home; who stood beside the line is spared.
 - berserker b The Axe With Two Heads: one head, up from below | the other goes into himself, his
-  hide flies into all around; red, he strikes twice as fast till it has grown back. (Red he takes
-  double: the page's idea, no word from him on it.)
+  hide flies into all around; red, he strikes twice as fast till it has grown back. (Going in
+  it costs a bit of his life, the red nothing: kb/design/forms.txt.)
 - wolf a From Both Sides: he rakes, a second wolf bites the same one from behind | that wolf comes
   home through all between them, then the paw; it is gone until the next light.
 PICKED on page 6 (2026-12-26), code: art/alien/shape_f.py, strips as above, all level 2, right:
@@ -283,7 +283,7 @@ IN GAME (planned 2026-12-25 from a read of the code; places and lines: scratch/a
   moves), led to the foe, feet that stand and step; a small px picture each (Shape.zig, no clearing,
   no copies). Level 3 whole: scene 0.057 ms p50, 0.144 worst (test/perf/alien_arms.txt). Lights:
   view/form/alien/glow.zig; what lies on the ground: on_ground.zig.
-- Mantis as built (2026-12-26 in scratch/alien/copy, the session's rules, the user has not played
+- Mantis as built (in main 2027-01-01, the session's rules, the user has not played
   them): what outlives a blow is a hole with a number, a time to shut and the next one it throws
   into (Mantis/Holes.zig). A light goes on from where the last one ended, for 12 ticks past it;
   later it begins anew. Held heavy takes up the open holes, also out of the held light; with none
@@ -308,29 +308,3 @@ IN GAME (planned 2026-12-25 from a read of the code; places and lines: scratch/a
   the same out, led and home; the same foe again after 16 frames; led only while it really moves.
   At its goal, at rest and just before the crest it hurts no one. Led at level 1 it is slow.
 - the Colony's trades are drawn to the left and right only: each needs its way north and south.
-
-CHANGE IN GAME, Reached For (planned 2026-12-26 from morph.py reach and the cyborg's change; nothing
-of it built but its sounds: audio/recipe/form/alien/change.zig). A frame is two ticks.
-- into, 46 frames, by first frame: hair of light falls 0, seam opens 6, arms reach 10, he stems
-  himself 15, fetched 20, the ring alone 26, seam and arms again 33, he steps out 37, shut 43. Back,
-  23: opens 0, drawn in 3, gone 9, the man set down 11, on his knee 16. Cues on the same frames
-  (scratch/alien/sound/cues/morph_reach.txt less 6 in, less 70 back).
-- files as the cyborg's: art/form/alien/change/ (seam, arms, ring by frame, no game state),
-  player/form/alien/change.zig (length, pose), system/form/alien/Change.zig (Run with Stood, cues,
-  jolts, turf; own_change in system/form.zig), view/form/alien/change.zig (px, light by night).
-- he stands as his own sprite wherever he is whole (the man in his coat: idle, turn, hurt with px
-  aside, boulderhead_drop; the alien from frame 43), px by px only while he is fetched or steps out:
-  his body read out of the store (base_sheet.bodies.rows), the alien's limbs by view/form/alien.zig
-  Drawn with a rig stepped once to idle 0, all into one Shape, then bent, moved, cut at the seam. So
-  it serves all seven bodies; a set gives only its arms' tones, thickness and ends.
-- four sides: the seam stands behind him, always seen from its side as picked: right -13,-1 px from
-  his feet, down -12,-6 (behind him), up -12,4 (before him), left mirrored; he is drawn to it.
-- levels: seam 38, 42, 48 px high and wider, 4, 5, 6 arms, thicker, jolts 2, 3, 4; level 2 bone
-  claws, 3 glowing ends (limb.zig claws, glow). Check that each body fits its seam.
-- the ring that hangs there is the Star-ring as picked: blue band, night in the stone, one gold
-  star.
-- the level: player.gain is the man's weapon's until he is the alien, so the change begins with
-  skilltree.blade_gain of the set in hand, kept in player/Alien.zig.
-- by night the seam's lips, the hair of light and the ring burn by themselves, he and the arms not.
-- test: into and back px for px against morph.py's right side at level 1 (seam, arms); each cue
-  once.

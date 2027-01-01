@@ -1186,3 +1186,71 @@ step 30
 golden zombie_wound_drawn
 step 40
 release
+# his change (view/form/alien/change.zig): the limbs have the man, by night the ring alone, he
+# steps out
+fresh
+pause
+weather clear
+give star_ring
+step 150
+level redarms 1
+clock 12
+tp 516 590
+step 30
+tap right
+step 20
+tap morph
+step 45
+golden alien_change_taken
+step 60
+clock 0
+step 40
+tap morph
+step 60
+level redarms 3
+tap morph
+step 60
+golden alien_change_ring_night
+step 18
+golden alien_change_steps_out
+step 40
+# the alien's Mantis (view/form/alien/mantis.zig): his line and eyes before the foes that have lost
+# him, the cut open under those he ran through, by night three holes held open at the last level
+fresh
+form alien
+clock 12
+level mantis 2
+weapon mantis
+tp 516 590
+tap right
+step 20
+spawn crab 518 590 0
+spawn crab 519 591 1
+hold right
+tap roll
+step 24
+release
+step 40
+golden mantis_unseen
+hold left
+step 4
+release
+step 1
+tap attack
+step 44
+golden mantis_cut
+step 60
+mob 0 down 1
+mob 1 down 1
+level mantis 3
+clock 0
+tp 516 590
+tap right
+step 30
+hold attack
+step 100
+hold heavy
+step 60
+golden mantis_holes_night
+release
+step 60

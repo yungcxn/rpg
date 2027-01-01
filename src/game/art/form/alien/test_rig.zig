@@ -11,6 +11,11 @@ const t = std.testing;
 const Arms = alien_pack.Tables.Of(.arms);
 const ticks_a_frame = 2;
 
+fn goes(rig: *AlienRig, world: AlienRig.Given) void {
+    var now = world;
+    rig.step(&now);
+}
+
 fn given(move: Arms.Move, level: u2, tick: usize) AlienRig.Given {
     const strip = Arms.strip(move, level, .right);
     const at = (tick / ticks_a_frame) % strip.count;
@@ -44,7 +49,7 @@ test "gone and come back he starts as if he never was: arms, legs and fire" {
             now.flip = true;
             const ticks: u8 = @intCast(tick -| 31);
             if (tick > 30) now.lashes[1] = .{ .on = .{ 30, 4 }, .up = 6, .ticks = ticks };
-            was.step(now);
+            goes(&was, now);
         }
         was.forget();
         try t.expect(!was.known());
@@ -52,8 +57,8 @@ test "gone and come back he starts as if he never was: arms, legs and fire" {
         for (0..30) |tick| {
             var now = given(.light1, level, tick);
             now.flip = flip;
-            was.step(now);
-            new.step(now);
+            goes(&was, now);
+            goes(&new, now);
             const arms = now.now.arms();
             try t.expectEqualDeep(new.arms[0..arms], was.arms[0..arms]);
             try t.expectEqual(new.fire, was.fire);
@@ -70,13 +75,13 @@ test "from one strip to the next no arm jumps, soon each has the strip's own way
     for (1..alien_pack.levels + 1) |worn| {
         const level: u2 = @intCast(worn);
         var rig: AlienRig = .{};
-        for (0..60) |tick| rig.step(given(.light1, level, tick));
+        for (0..60) |tick| goes(&rig, given(.light1, level, tick));
         var was: [AlienRig.most][2]f64 = undefined;
         for (&was, 0..) |*at, j| at.* = tip(&rig, j);
         const count = given(.held, level, 0).now.arms();
         for (0..60) |tick| {
             const now = given(.held, level, tick);
-            rig.step(now);
+            goes(&rig, now);
             for (was[0..count], 0..) |*at, j| {
                 const own = now.now.arm(j).way()[limb.Arm.joints - 1];
                 try t.expect(apart(at.*, tip(&rig, j)) < 14);
@@ -90,14 +95,14 @@ test "from one strip to the next no arm jumps, soon each has the strip's own way
 test "pushed along he steps after: a foot stands or steps, none is left far behind" {
     for ([_]f64{ 0.8, 1.6 }) |speed| {
         var rig: AlienRig = .{};
-        for (0..30) |tick| rig.step(given(.idle, 1, tick));
+        for (0..30) |tick| goes(&rig, given(.idle, 1, tick));
         const before = rig;
         var stood: usize = 0;
         for (30..120) |tick| {
             var now = given(.idle, 1, tick);
             now.moved = .{ speed, 0 };
             const was = rig;
-            rig.step(now);
+            goes(&rig, now);
             for (rig.legs[0..now.now.legs()], was.legs[0..now.now.legs()]) |leg, old| {
                 try t.expect(apart(leg.now.foot, now.now.leg(0).leg.foot) < 44);
                 if (!leg.planted or !old.planted) continue;
@@ -106,7 +111,7 @@ test "pushed along he steps after: a foot stands or steps, none is left far behi
             }
         }
         try t.expect(stood > 60);
-        for (120..200) |tick| rig.step(given(.idle, 1, tick));
+        for (120..200) |tick| goes(&rig, given(.idle, 1, tick));
         for (rig.legs[0..4], before.legs[0..4]) |leg, old| {
             try t.expect(apart(leg.now.foot, old.now.foot) <= 3);
         }
@@ -117,13 +122,13 @@ test "a post is on him at its tick, then home again" {
     for (1..alien_pack.levels + 1) |worn| {
         const level: u2 = @intCast(worn);
         var rig: AlienRig = .{};
-        for (0..20) |tick| rig.step(given(.held, level, tick));
+        for (0..20) |tick| goes(&rig, given(.held, level, tick));
         const home = rig.legs[2].now.foot;
         for (0..AlienRig.Lash.ticks_long + 60) |tick| {
             var now = given(.held, level, 20 + tick);
             const runs = tick < AlienRig.Lash.ticks_long;
             if (runs) now.lashes[2] = .{ .on = .{ 30, 4 }, .up = 12, .ticks = @intCast(tick) };
-            rig.step(now);
+            goes(&rig, now);
             if (tick == AlienRig.Lash.hits_at) {
                 try t.expect(apart(rig.legs[2].now.foot, .{ 30, 4 }) < 0.01);
                 try t.expectApproxEqAbs(12, rig.legs[2].now.up, 0.01);
@@ -141,12 +146,12 @@ test "a light's end meets the foe wherever he stands in its reach" {
         const level: u2 = @intCast(worn);
         for ([_]Arms.Move{ .light1, .light2 }, 1..) |move, j| {
             var rig: AlienRig = .{};
-            for (0..30) |tick| rig.step(given(.idle, level, tick));
+            for (0..30) |tick| goes(&rig, given(.idle, level, tick));
             const lands = Arms.lands(move, level, .right).?;
             for (0..lands + 1) |tick| {
                 var now = given(move, level, tick);
                 now.foes[0] = .{ far, high };
-                rig.step(now);
+                goes(&rig, now);
             }
             // the second arm hangs a little behind him: at the full reach it ends short
             try t.expect(apart(tip(&rig, j), .{ far, high }) < 5);
@@ -156,11 +161,11 @@ test "a light's end meets the foe wherever he stands in its reach" {
 
 test "he turns about: every end stays where it is in the world and goes over from there" {
     var rig: AlienRig = .{};
-    for (0..30) |tick| rig.step(given(.idle, 2, tick));
+    for (0..30) |tick| goes(&rig, given(.idle, 2, tick));
     const was = rig;
     var now = given(.idle, 2, 30);
     now.flip = true;
-    rig.step(now);
+    goes(&rig, now);
     for (0..now.now.arms()) |j| {
         const old = tip(&was, j);
         try t.expect(apart(.{ -old[0], old[1] }, tip(&rig, j)) < 1);

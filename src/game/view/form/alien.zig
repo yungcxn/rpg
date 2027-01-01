@@ -21,6 +21,9 @@ const number = @import("../../art/base/number.zig");
 const player_form_alien = @import("../../player/form/alien.zig");
 const player_look = @import("../../player/look.zig");
 const alien_on_ground = @import("alien/on_ground.zig");
+const player_form_alien_change = @import("../../player/form/alien/change.zig");
+const view_form_alien_change = @import("alien/change.zig");
+const view_form_alien_mantis = @import("alien/mantis.zig");
 const blink = @import("../blink.zig");
 const key_bias = @import("../key_bias.zig");
 const RedArms = @import("../../system/weapon/RedArms.zig");
@@ -34,8 +37,9 @@ const max_runs = 1100;
 const max_own_fires = 8;
 /// what is in the world: flames, pictures of three pieces at most, the thrown ones
 const max_fires = Fires.most_flames + 3 * Fires.most_pictures + 6;
-pub const max_sprites = max_runs + max_own_fires + max_fires + alien_on_ground.max_sprites;
-pub const max_ground = alien_on_ground.max_ground;
+pub const max_sprites = max_runs + max_own_fires + max_fires + alien_on_ground.max_sprites +
+    view_form_alien_change.max_sprites + view_form_alien_mantis.max_sprites;
+pub const max_ground = alien_on_ground.max_ground + view_form_alien_mantis.max_ground;
 /// px over the view: under all that stands
 const under_all = 100;
 
@@ -53,14 +57,22 @@ const Depth = enum { far_arms, far_legs, near };
 pub fn add(sorted: *Sorted, game: *const Game, look: GameView, cam: [2]f32) void {
     const player = &game.player;
     add_fires(sorted, &game.runs.redarms, game.tick);
-    if (player.drawn_id() != .alien or blink.off(game)) return;
-    if (!game.runs.redarms.rig.known()) return;
+    // set by begin: a default would copy its whole 100 KB
+    var layer: Layer = undefined;
+    view_form_alien_change.add(sorted, &layer, game, cam);
+    view_form_alien_mantis.add(sorted, &layer, game, look, cam);
+    if (player.drawn_id() != .alien or player.alien.held.set != .arms) return;
+    if (blink.off(game)) return;
+    if (player_form_alien_change.hidden(player)) return;
+    // out of the seam he stands as nothing has moved him yet
+    const steps_out = player.form != .alien;
+    var own_rig: AlienRig = undefined;
+    if (steps_out) still(&own_rig, player);
+    const rig = if (steps_out) &own_rig else &game.runs.redarms.rig;
+    if (!rig.known()) return;
     const figure = player_look.sprite_at(player, look.draw_t);
     const feet = stored.stand(figure);
     const key = cull.bottom(player_look.drawn(player, figure));
-    // set by begin: a default would copy its whole 100 KB
-    var layer: Layer = undefined;
-    const rig = &game.runs.redarms.rig;
     const drawn: Drawn = .{
         .rig = rig,
         .limbs = shown_limbs(player),
@@ -180,8 +192,49 @@ const comets = blk: {
 };
 
 // what glows by itself on him: the coals, at the third level the whole end
-fn burning(level: u2) []const palette.Color {
+pub fn burning(level: u2) []const palette.Color {
     return if (level == 3) &.{ .orange, .sand, .snow } else &.{ .orange, .sand };
+}
+
+// his limbs as the frame shown has them, no fire yet: it catches as he is there, its light too
+fn still(rig: *AlienRig, player: *const Player) void {
+    const shown = player_form_alien.shown(player);
+    var given: AlienRig.Given = .{
+        .now = shown.limbs(shown.at),
+        .strip = shown.strip.first,
+        .at = shown.at,
+        .level = shown.level,
+        .flip = player.dir == .left,
+        .moved = .{ 0, 0 },
+        .stands = true,
+        .holder = null,
+    };
+    rig.forget();
+    rig.step(&given);
+}
+
+/// him as he stands, to be drawn px by px round his feet
+pub const Standing = struct {
+    rig: AlienRig,
+    /// null: his limbs are in his picture
+    now: ?alien_limbs.Frame,
+    clock: u32,
+
+    pub fn limbs(self: *const Standing, depth: Depth, pen: anytype) void {
+        const drawn: Drawn = .{
+            .rig = &self.rig,
+            .limbs = self.now orelse return,
+            .level = self.rig.level,
+            .clock = self.clock,
+        };
+        drawn.draw(depth, pen, .{ 0, 0 });
+    }
+};
+
+pub fn standing(out: *Standing, player: *const Player) void {
+    out.clock = player.mode_ticks / 2;
+    out.now = if (player.alien.held.set == .arms) shown_limbs(player) else null;
+    if (out.now != null) still(&out.rig, player);
 }
 
 fn shown_limbs(player: *const Player) alien_limbs.Frame {
@@ -218,7 +271,7 @@ const Drawn = struct {
         alien_on_ground.add_shadows(layer, feet, ends[0..legs.len]);
     }
 
-    fn draw(self: *const Drawn, depth: Depth, pen: Layer.Pen, feet: [2]f32) void {
+    fn draw(self: *const Drawn, depth: Depth, pen: anytype, feet: [2]f32) void {
         var shape: AlienShape = undefined;
         shape.clear();
         if (depth != .far_arms) for (self.rig.legs[0..self.limbs.legs()]) |*leg| {
@@ -311,7 +364,7 @@ fn cast(px: f64) f32 {
 }
 
 // the picture onto the world round his feet, clean after; nothing over his face
-fn put(shape: *AlienShape, pen: Layer.Pen, feet: [2]f32, face: ?[2]f64) void {
+fn put(shape: *AlienShape, pen: anytype, feet: [2]f32, face: ?[2]f64) void {
     var each = shape.drawn();
     while (each.next()) |own| {
         const x: f64 = @floatFromInt(own.x);
@@ -328,6 +381,10 @@ fn put(shape: *AlienShape, pen: Layer.Pen, feet: [2]f32, face: ?[2]f64) void {
 
 const Arms = alien_pack.Tables.Of(.arms);
 
+test {
+    _ = view_form_alien_mantis;
+}
+
 test "his limbs in every frame of every move keep to their sprites" {
     const t = std.testing;
     var most: usize = 0;
@@ -339,7 +396,7 @@ test "his limbs in every frame of every move keep to their sprites" {
             var rig: AlienRig = .{};
             for (0..strip.count) |at| {
                 const now = alien_limbs.frame(move, level, facing, at);
-                rig.step(.{
+                var given: AlienRig.Given = .{
                     .now = now,
                     .strip = strip.first,
                     .at = @intCast(at),
@@ -348,7 +405,8 @@ test "his limbs in every frame of every move keep to their sprites" {
                     .moved = .{ 0, 0 },
                     .stands = false,
                     .holder = null,
-                });
+                };
+                rig.step(&given);
                 const drawn: Drawn = .{
                     .rig = &rig,
                     .limbs = now,

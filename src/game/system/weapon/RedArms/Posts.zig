@@ -12,6 +12,7 @@ blows: [most]?Blow = @splat(null),
 const std = @import("std");
 const fixed = @import("engine:fixed.zig");
 const Fires = @import("Fires.zig");
+const Pipes = @import("Pipes.zig");
 const Target = @import("Target.zig");
 const Knocks = @import("../Knocks.zig");
 const Context = @import("../Context.zig");
@@ -77,16 +78,22 @@ fn lands(context: Context, fires: *Fires, foe: Target) void {
         const side: i8 = if (middle[0] > feet[0]) 1 else -1;
         return fight_hit.hit_dummy(scene, side, damage, .light);
     };
-    const went_in = fight_hit.hit_mob(scene, i, .light, damage, 2, feet, .fire_ball_hit);
+    const went_in = fight_hit.hit_mob(scene, i, .light, damage, 2, feet, null);
     fires.splash(scene, i, feet, true);
     if (!went_in) return;
-    burn.ignite(scene, i, 1);
+    _ = burn.kindle(scene, i, 1);
     const way = fixed.unit_or(middle - feet, fixed.from_px(scene.player.dir.way()));
     context.knocks.hurl(scene, i, way, fixed.sub(2.6), Knocks.slam_harm(damage));
 }
 
 /// a tick of the ring: its fires grow, a post goes for each who stands in its reach
-pub fn stands(self: *Posts, scene: Scene, rig: *const AlienRig, tick: u32) void {
+pub fn stands(
+    self: *Posts,
+    scene: Scene,
+    rig: *const AlienRig,
+    pipes: *Pipes,
+    tick: u32,
+) void {
     const player = scene.player;
     const gain = player.gain;
     const feet = player.feet_middle();
@@ -106,6 +113,7 @@ pub fn stands(self: *Posts, scene: Scene, rig: *const AlienRig, tick: u32) void 
         self.rest[post] = alien_arms.post_again;
         rest.* = alien_arms.struck_again;
         self.blows[post] = .{ .foe = foe };
+        pipes.post(scene);
     }
 }
 

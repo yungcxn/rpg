@@ -626,6 +626,8 @@ const worded = .{
     @import("recipe/form/cyborg/drill.zig"),
     @import("recipe/form/cyborg/saber.zig"),
     @import("recipe/form/cyborg/change.zig"),
+    @import("recipe/form/alien/red_arms.zig"),
+    @import("recipe/form/alien/change.zig"),
     @import("recipe/form/cyborg/flue.zig"),
     @import("recipe/form/cyborg/holo.zig"),
     @import("recipe/form/pirate/gun.zig"),

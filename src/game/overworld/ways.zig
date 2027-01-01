@@ -6,7 +6,7 @@ const lay = @import("lay.zig");
 const Source = @import("Source.zig");
 const layout = @import("engine:shader/layout.zig");
 
-const Cut = @import("ways/Cut.zig");
+const WaysCut = @import("ways/Cut.zig");
 const bridge = @import("ways/bridge.zig");
 
 pub const Placed = struct {
@@ -20,13 +20,13 @@ pub const Placed = struct {
 
 /// between cliff.mark and lay.grounds: beside a road up no wall stands, its slopes do
 pub fn mark(source: *const Source, shown: *lay.Shown) !void {
-    var cuts: Cut.Iterator = .{ .source = source };
+    var cuts: WaysCut.Iterator = .{ .source = source };
     while (try cuts.next()) |cut| cut.mark(source, shown);
 }
 
 /// after cliff.build
 pub fn build(gpa: std.mem.Allocator, land: cliff.Land, out: *Placed) !void {
-    var cuts: Cut.Iterator = .{ .source = land.source };
+    var cuts: WaysCut.Iterator = .{ .source = land.source };
     while (try cuts.next()) |cut| try cut.build(gpa, land);
     try bridge.build(gpa, land, .{
         .flats = &out.flats,
@@ -48,6 +48,6 @@ pub fn foot(sprite: layout.Sprite) f32 {
 }
 
 test {
-    _ = Cut;
+    _ = WaysCut;
     _ = bridge;
 }

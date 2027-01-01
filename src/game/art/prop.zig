@@ -28,8 +28,7 @@ pub const items = struct {
     pub const plated_ring = cell.at(6, 47);
     pub const blood_ring = cell.at(7, 47);
     pub const salt_ring = cell.at(191, 45);
-    // shortcut: the moon ring's picture, until his own is picked (alien-morph)
-    pub const star_ring = moon_ring;
+    pub const star_ring = cell.at(13, 47);
     pub const thorn_ring = cell.at(8, 47);
     // shortcut: the moon ring's picture, until his own is picked (dragon-morph)
     pub const dusk_ring = moon_ring;

@@ -199,6 +199,10 @@ test "every sound has samples, all short but thunder and what is named here" {
             .pond_back_1, .pond_back_2, .pond_sinks_1, .pond_sinks_2, .pond_slap => true,
             // a slack cable rings on as the car stands
             .rope_settle => true,
+            // the great fires come down and roll away, the ring burns as long as he stands in it
+            .alien_redarms_land_great_3, .alien_redarms_burst_great_3 => true,
+            .alien_redarms_ring_hold_1, .alien_redarms_ring_hold_2 => true,
+            .alien_redarms_ring_hold_3 => true,
             // the buried murmur as long as the hedge is near
             .hedge_idle_hold => true,
             // the wall of light hums as long as he is near
@@ -448,6 +452,11 @@ test "every sound is click free by the meter, its tail into silence too, the cra
             => 1,
             // the lens ticks awake, picked by ear (2026-12-26)
             .cyborg_change_lens => 3,
+            // two pipes out of tune beat, hands strain on cloth, picked by ear (2026-12-26)
+            .alien_change_strain_3 => 6,
+            .alien_redarms_burst_great_3 => 3,
+            .alien_redarms_feed_hold_1, .alien_redarms_feed_hold_2 => 2,
+            .alien_redarms_hit3_3_b, .alien_redarms_grow2_2, .alien_redarms_leap_3 => 1,
             // teeth on dry bone, knuckles crack: the picked set stands just under the meter's line,
             // dry, without its room, just over it (2026-12-25)
             .wolf_bone_gnaws_3 => 8,

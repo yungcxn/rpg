@@ -15,6 +15,7 @@ posts: Posts = .{},
 /// his arms and legs as they are drawn, whom an arm goes for
 rig: AlienRig = .{},
 aims: Aims = .{},
+pipes: Pipes = .{},
 
 const std = @import("std");
 const fixed = @import("engine:fixed.zig");
@@ -22,6 +23,7 @@ const trig = @import("engine:trig.zig");
 const fresh = @import("fresh.zig");
 const Beat = @import("Beat.zig");
 const Blow = @import("Blow.zig");
+const Bite = @import("Bite.zig");
 const Context = @import("Context.zig");
 const Knocks = @import("Knocks.zig");
 const Player = @import("../../Player.zig");
@@ -29,6 +31,7 @@ const Scene = @import("../Scene.zig");
 const Fires = @import("RedArms/Fires.zig");
 const Posts = @import("RedArms/Posts.zig");
 const Aims = @import("RedArms/Aims.zig");
+const Pipes = @import("RedArms/Pipes.zig");
 const AlienRig = @import("../../art/form/alien/Rig.zig");
 const Mobs = @import("../../entity/Mobs.zig");
 const Dummy = @import("../../entity/Dummy.zig");
@@ -121,11 +124,26 @@ pub fn blade(_: *RedArms, context: Context, box: ?[4]i32) ?[4]i32 {
     return alien_arms.box_of(blow, fixed.px(player.feet_middle()), player.dir);
 }
 
+pub fn bite(
+    self: *const RedArms,
+    context: Context,
+    base: u16,
+    _: ?usize,
+    _: @Vector(2, i32),
+) Bite {
+    return .{ .damage = base, .sound = self.pipes.hit_id(context.scene) };
+}
+
+/// a light met somebody: heard once, however many
+pub fn landed(self: *RedArms, context: Context, _: [4]i32) void {
+    self.pipes.lands(context.scene);
+}
+
 pub fn cut(self: *RedArms, context: Context, blow: Blow) void {
     if (!blow.went_in) return;
     const scene = context.scene;
     self.fires.splash(scene, blow.mob, blow.from, scene.player.alien.coal.size > 1);
-    burn.ignite(scene, blow.mob, if (scene.player.move == alien_arms.twin) 2 else 1);
+    _ = burn.kindle(scene, blow.mob, if (scene.player.move == alien_arms.twin) 2 else 1);
 }
 
 pub fn step(self: *RedArms, context: Context, _: ?[4]i32) void {
@@ -143,6 +161,8 @@ pub fn step(self: *RedArms, context: Context, _: ?[4]i32) void {
         self.acts(context, span.move, @intCast(tick));
     };
     self.posts.step(context, &self.fires, &self.rig, his);
+    if (his) self.pipes.step(scene, self.fed.lit);
+    if (his) Pipes.holds(scene);
     for (&self.flights) |*flight| if (flight.live) self.flies(scene, flight);
     self.spreads(context);
     if (his) {
@@ -161,13 +181,20 @@ fn acts(self: *RedArms, context: Context, move: combat.Move, tick: u32) void {
     switch (alien_arms.act_of(move) orelse return) {
         .first, .second, .twin => {
             if (tick == 0) self.aims.pick(scene);
-            if (tick == 6) scene.play_at(.glowy_fire_swing_2, player.feet_middle()[0]);
+            if (tick == 0) Pipes.lashes(scene, player.alien.coal.size);
+            if (tick == alien_arms.hands_at(move)) Pipes.say(scene, .hand);
         },
-        .throws => if (tick == alien_arms.throws_at(gain)) self.throws(scene),
-        .ring => self.posts.stands(scene, &self.rig, tick),
+        .throws => {
+            if (tick == 0) Pipes.say(scene, .wind);
+            if (tick == alien_arms.throws_at(gain)) self.throws(scene);
+        },
+        .ring => {
+            if (tick == 0) Pipes.say(scene, .plant);
+            self.posts.stands(scene, &self.rig, &self.pipes, tick);
+        },
         .feeds => self.calls(scene, tick),
         .bursts => if (tick == player.spec().windup) self.bursts(scene),
-        .ring_ends => {},
+        .ring_ends => if (tick == 0) Pipes.say(scene, .up),
     }
 }
 
@@ -185,7 +212,6 @@ fn throws(self: *RedArms, scene: Scene) void {
         .skips = player.gain + 1,
     };
     self.next_flight = (self.next_flight + 1) % most_flights;
-    scene.play_at(.fire_ball_throw, player.feet_middle()[0]);
 }
 
 fn flies(self: *RedArms, scene: Scene, flight: *Flight) void {
@@ -194,6 +220,7 @@ fn flies(self: *RedArms, scene: Scene, flight: *Flight) void {
     flight.at[1] += flight.way[1] * flight.speed;
     flight.up += flight.climbs;
     flight.climbs -= Flight.falls;
+    Pipes.flies(scene, flight.at);
     const at = fixed.from_floats(flight.at);
     if (flight.age % 3 == 0) scene.parts.burst(.ember, at, flight.up, 1, 0.3, 0.3);
     const spot = fixed.px(at);
@@ -237,12 +264,16 @@ fn blasts(self: *RedArms, scene: Scene, flight: *Flight, spot: [2]f32, struck: ?
     const radius = fixed.from_px(.{ 13 + 3 * @as(i32, flight.size), 0 })[0];
     const more = 4 * @as(u16, flight.size - 1);
     const poise = spec.poise + flight.size;
-    var lit = fight_hit.burst_at(scene, at, radius, spec.damage + more, poise, .clank);
+    var lit = fight_hit.burst_at(scene, at, radius, spec.damage + more, poise, null);
     if (struck) |i| if (!lit.isSet(i) and scene.mobs.alive(i)) lit.set(i);
-    for (0..scene.mobs.n) |i| if (lit.isSet(i)) burn.ignite(scene, i, stacks);
+    for (0..scene.mobs.n) |i| if (lit.isSet(i)) {
+        _ = burn.kindle(scene, i, stacks);
+    };
     scene.parts.burst(.flame, at, 4, 5 * @as(usize, flight.size), 1.4, 1.6);
     scene.parts.burst(.ember, at, 4, 4 * @as(usize, flight.size), 1.2, 1.4);
-    scene.play_at(.fire_ball_hit, at[0]);
+    if (bursts_before == 0) {
+        Pipes.say_from(scene, .land_great, spot);
+    } else Pipes.say_from(scene, .skip, spot);
     scene.juice.shake = @max(scene.juice.shake, 3 + 2 * @as(u8, flight.size));
 }
 
@@ -274,7 +305,7 @@ fn calls(self: *RedArms, scene: Scene, tick: u32) void {
     const middle = fixed.to_float(scene.mobs.middle(i));
     const foot = fixed.float_of(scene.mobs.foot_y(i));
     self.runs(.{ middle[0], foot }, fixed.to_float(feet), 7 + 2 * @as(f32, @floatFromInt(stacks)));
-    scene.play_at(.ignite, scene.mobs.middle(i)[0]);
+    self.pipes.called(scene, middle, Fed.runs_for);
 }
 
 const run_flames = 9;
@@ -333,7 +364,7 @@ fn bursts(self: *RedArms, scene: Scene) void {
     };
     self.fed = .{};
     scene.parts.burst(.ember, player.feet_middle(), 20, 16, 1.8, 1.8);
-    scene.play_at(.inferno_blast, player.feet_middle()[0]);
+    Pipes.say(scene, .burst_great);
     scene.juice.shake = @max(scene.juice.shake, 8 + 2 * @as(u8, @min(big, 4)));
 }
 
@@ -352,7 +383,12 @@ fn spreads(self: *RedArms, context: Context) void {
     };
     const burnt: Burnt = .{ .from = wave.at, .far = far };
     fight_hit.hit_objects_where(scene, .big, burnt, Burnt.meets);
-    const homed = wave.age >= Wave.homes_from + Fed.runs_for;
+    const home_at = Wave.homes_from + Fed.runs_for;
+    const homes = wave.homes.count() > 0;
+    if (homes and wave.age == Wave.homes_from) Pipes.say(scene, .home);
+    const homed = wave.age >= home_at;
+    const again: u16 = if (wave.gain == 1) Wave.second_from else home_at;
+    if ((wave.gain == 1 or homes) and wave.age == again) Pipes.say(scene, .second);
     for (0..scene.mobs.n) |i| {
         if (!scene.mobs.alive(i) or wave.seen.isSet(i)) continue;
         const own = wave.homes.isSet(i);
@@ -366,11 +402,11 @@ fn spreads(self: *RedArms, context: Context) void {
             damage,
             spec.poise,
             wave.at,
-            .fire_ball_hit,
+            null,
         );
         self.fires.splash(scene, i, wave.at, true);
         if (!went_in) continue;
-        burn.ignite(scene, i, 3);
+        _ = burn.kindle(scene, i, 3);
         const way = fixed.unit_or(scene.mobs.middle(i) - wave.at, .{ fixed.one, 0 });
         context.knocks.hurl(scene, i, way, fixed.sub(3), Knocks.slam_harm(damage));
     }
@@ -401,4 +437,5 @@ fn reached(off: @Vector(2, i32), far: f32) bool {
 
 test {
     _ = @import("test_red_arms.zig");
+    _ = @import("test_red_arms_heard.zig");
 }

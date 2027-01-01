@@ -29,12 +29,13 @@ kybbbbbkkkbbbbnnk
 kybbbbbbbbbbbbbnk
 kybbbbbbbbbbbbnnk
 kbnnnnnnnnnnnnnnk
-.kkkkkkkkkkkkkkk.'''[1:].split('\n')      # new, for down and up: the suit's case broad side on: a handle, a clasp over the line where it opens, flat planes and one light edge
+.kkkkkkkkkkkkkkk.'''[1:].split('\n')      # the suit's case, the same from every side (picked on page 6): broad side on: a handle, a clasp over the line where it opens, flat planes and one light edge
 GLINT = 4                                            # the light goes over it once a round, else it lies still
 def case_(t):
     i = int(float(t) % 60 // 5); px = {(x - 8, y): c for y, w in enumerate(CASE_) for x, c in enumerate(w) if c != '.'}
     if i < GLINT: px.update({q: 'y' if c == 'b' else 'W' for q, c in px.items() if c in 'by' and q[1] > 3 and 0 <= q[0] + 8 + q[1] - i * 6 < 4})
     return px
+shard.CASE = lambda level, t=0: {(x - 1, y - 1): c for (x, y), c in case_(t).items()}      # the same case from the right (picked on page 6), where the scene's own stood: its foot at y 11
 def upright(kind, out, stub, hang):                  # box and case never turn over: they stay level and stand out along his hand's line, from behind far enough to be seen over him; at rest the case hangs from his hand
     was = ms.FORMS[kind]
     def f(m, at, ang, k, t, hot):
@@ -177,14 +178,24 @@ def played(g, kind, f, level, word='light', big=False):
     if kind == 'pigeonhole' and big:                 # it is out: from here on the box is empty again
         q = next(i for i, k in enumerate(fr) if k.hit); [k.marks.pop('meal', None) for k in fr[q:]]; [k.L.pop('hole', None) for k in fr[:q]]; fr[q].hit = 'spit'
     return fr
+STOOD = 23, 4                                        # its foot as it stands, from the right: CASE_AT in shardfx_moves.py
+def set_down(fr, q):                                 # from the right: his hand on its handle it comes down where it will stand, and when it is shut (34 frames) it goes up into his hand in 4
+    def case_at(k): px = k.L['shape']; return max(((t, x, y) for t in range(0, 25, 5) for x in range(8, 28) for y in range(-20, 4)), key=lambda v: sum(px.get((a + v[1], b + v[2])) == c for (a, b), c in case_(v[0]).items()))
+    up = q + 34; to = STOOD[0], STOOD[1] - 12; P = {i: case_at(fr[i]) for i in (*range(1, q), *range(up, up + 3))}
+    for k in fr[q:up]: k.L.pop('shape', None)
+    for i, (t, x, y) in P.items():
+        g = EASE['both'](i / (q - 1)) if i < q else 1 - (i - up + 1) / 4; h = fr[i].marks['hand']; hold = {p for p in fr[i].L[''] if math.dist(p, h) < 4.5}; fr[i].L['shape'] = {p: c for p, c in {(a + round(lerp(x, to[0], g)), b + round(lerp(y, to[1], g))): c for (a, b), c in case_(t).items()}.items() if p not in hold}
+    return fr
 def moves(name, f, level): return thin(made(name, f, level), 16 if f == 'right' else 22)
 def made(name, f, level):
     w, _, kind = name.partition('_')
     if w in ('hold', 'up', 'tail'): return dict(hold=hold, up=raised, tail=struck_behind)[w](kind, f, level)
     if kind[:5] == 'demon' and w == 'light': n = int(kind[5:] or 1) - 1; fr = played(flames(n), 'demon', f, level); q = [i for i, k in enumerate(fr) if k.hit]; return fr[q[n - 1] + 2 if n else 0:]
     if kind == 'demonmore': fr = played(hurls, 'demon', f, level, 'heavy', True); a, b = [i for i, k in enumerate(fr) if k.hit]; return fr[a + 1:b + 1]      # 6 frames that go in after the flame has left, once for each flame more
-    if name == 'heavy_suit' and f != 'right':       # set down it is the case of shardfx, whole from that frame on: none in his hand till it is shut again
-        fr = played(blow(kind, 1), kind, f, level, w, True); q = next(i for i, k in enumerate(fr) if k.hit); [k.L.pop('shape', None) for k in fr[q:q + 4]]; return fr
+    if name == 'heavy_suit':                        # set down it is the case of shardfx, whole from that frame on: none in his hand till it is shut again
+        fr = played(blow(kind, 1), kind, f, level, w, True); q = next(i for i, k in enumerate(fr) if k.hit)
+        if f == 'right': return set_down(fr, q)
+        [k.L.pop('shape', None) for k in fr[q:q + 4]]; return fr
     if name == 'heavy_grazer': return mowed(played(blow(kind, 1), kind, f, level, w))
     return played(blow(kind, {'heavy': 1, 'grab': 'grab'}.get(w, 0)), kind, f, level, w, w == 'heavy' and kind != 'crab')
 def thin(fr, most=16):                               # a picture that differs from the one before by a few px is that one

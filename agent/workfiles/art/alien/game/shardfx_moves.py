@@ -6,7 +6,7 @@
 #   ball                 the closed shell by its turn, 24 pictures a round: turn += px gone / R, R = 12.5 * (.96, 1.04, 1.16) by level. seen from the side as picked; down and up new: a crab from the front, rows of plates run toward us, away from us, half a round is like the other
 #   ballbig, shutbig     level 1, heavy held: the shell whose claws catch, R 15.5; levels 2 and 3 take ball and shut
 #   cone 12 frames, the horn's mouth at 0,0   tooth 18: 3 leans (0 14 28 degrees) of 6 lengths (4 7 10 13 16 20 px), its foot at 0,0   glob 3 sizes   pool 30 of 4 ticks   tripod: eye wide, eye small   burst 10
-#   sail 17, round his feet, mark tie: its line   case right 20: opens 4, 9 a round, shuts 7; down (behind too) 16: opens 4, 9 a round, shuts 3   thrown 8 a round   flame0 flame1 (demon: none lit, lit) horn0 horn1 (at rest, blast) 12 a round, their foot at 0,0
+#   sail 17, round his feet, mark tie: its line   case 16, the same from every side: opens 4, 9 a round, shuts 3, stands 34 frames   thrown 8 a round   flame0 flame1 (demon: none lit, lit) horn0 horn1 (at rest, blast) 12 a round, their foot at 0,0
 # rules for the pen at the end: crack, ring, line, closing, hound_at, behind, streak
 import os, sys; sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from game import *
@@ -89,7 +89,7 @@ kybbbbbkkkbbbbbnk
 kybbbbbbbbbbbbbnk
 kybbbbbbbbbbbbnnk
 kbnnnnnnnnnnnnnnk
-.kkkkkkkkkkkkkkk.'''[1:].split('\n')      # new, for down and up: the case from its broad side, its jaws apart: a dark mouth that glows, the cloud wells up out of it
+.kkkkkkkkkkkkkkk.'''[1:].split('\n')      # the case, its jaws apart: a dark mouth that glows, the cloud wells up out of it
 def case_front():
     grid = lambda G: {(x - 8, y - len(G) + 1): c for y, w in enumerate(G) for x, c in enumerate(w) if c != '.'}; shut_, open_ = grid(sh.CASE_), grid(OPEN_)
     half = {**{q: c for q, c in open_.items() if q[1] > -7}, **{(x, y + 3): c for (x, y), c in open_.items() if y < -9}}; ajar = {**half, **{(x, -7): 'W' if x % 3 else 'i' for x in range(-6, 7)}}
@@ -103,14 +103,8 @@ def case_front():
                     if d < 1 and round(y + b) < -5 and not (q > .7 and soft(a + 9 * i, b + t, 2) < .45): c = 'W' if a + b < -r * .55 else 'i' if a + b < r * .5 else 'p'; k = (round(x + a), round(y + b)); up[k] = min(up.get(k, 'z'), c, key='Wipz'.index)
         px.update(up); return px
     F = [shut_, half, ajar, cloud(0), *(cloud(t) for t in range(9)), open_, half, shut_]; return [Frame({'fx': q}, 2) for q in F]
-CASE_AT = dict(right=(24, 4), down=(-5, 21), up=(22, -19))      # its foot, px from his feet as he sets it down
-def case(level, f):                                  # it opens in 4 frames, its mouth glows, 9 frames a round, it shuts in 6. 4 px nearer than his feet, 24 ahead
-    if f != 'right': return case_front()
-    c = Tape(); me = sm.make(c, 52.0, 50.0, level, 'right', 'suit'); c.me = me; out = []; at = []; g = shard.suit(c, me, c.metal, True, 1.0, None); c.puff = lambda *a, **k: None
-    for i in range(52):
-        next(g, None); c.t += 1; R = [r for r in c.shoot() if r.name == 'suit.<locals>.d']; c.recs = []
-        for r in R: at = at or [round(me.x) + 24, min(y for _, y in r.px), max(y for _, y in r.px)]; out.append(Frame({'fx': {(x + round(me.x) - at[0], y - 4): v for (x, y), v in r.px.items()}}, 2))
-    return [*out[:4], *out[6:15], *out[-7:]]
+CASE_AT = dict(right=sh.STOOD, down=(-5, 21), up=(22, -19))      # its foot, px from his feet as he sets it down
+def case(level, f): return case_front()                # it opens in 4 frames, its mouth glows, 9 frames a round, it shuts in 3: the same from every side
 def flying(level, f):                                # a flame thrown: its head ahead, 12 px above its shadow; 8 pictures, over and over
     return [Frame({'fx': quarter(ink({(a, b): 'W' if q < .34 else 's' if q < .56 else 'o' if q < .82 else 'r' for a in range(-16, 7) for b in range(-6, 7) for q in [math.hypot(a / (6 if a > 0 else 17), b / (5.4 * (1 + min(0, a) / 26))) + (soft(a * .8 + t * 2.2, b * 1.2, 3) - .4) * .6 * (a < 2)] if q < 1}), f)}, 2) for t in range(8)]
 def lit(level, h): return [Frame({'fx': ink(shard.flame({}, 0, 0, h(t), t * math.tau / .55 / 12))}, 2) for t in range(12)]      # stands on a mark fl
@@ -133,7 +127,7 @@ def made(name, f, level):
     if name == 'mown': return loose_(level, f, lambda c, me: shard.mown(c, me.x, me.y, 14), 64, 'mown.<locals>.d', 4)
     if name in ('hound', 'houndin'): ms.wear(level); return [Frame({'fx': {**(lambda q: q if name == 'hound' else ms.part(q, (12, -9), 180, (i + 1) / 5, i))(ms.cast(shard.cellof('collie', 'walk', i).px, level, i * 7.2))}}, 4 if name == 'hound' else 2) for i in range(8 if name == 'hound' else 5)]
     return dict(ball=ball, shut=shut)[name](level, f)
-# ---- rules for the pen: what reaches, no picture a place. python3 game/shardfx_moves.py -> scratch/alien/shard2/pen.txt, cases with their px. t, k, i are frames of 2 ticks
+# ---- rules for the pen: what reaches, no picture a place. python3 game/shardfx_moves.py -> scratch/alien/shard_first/pen.txt, cases with their px. t, k, i are frames of 2 ticks
 def turn(a, b, f): return dict(right=(a, b), down=(-b, a), up=(b, -a))[f]      # a px ahead, b px to his right hand
 def cracked(seed, f, far=78):                        # the crack's joints, 6 px apart: px ahead, px aside, a tooth's height, its lean
     R = random.Random(seed); n = round(far / 6); T = [(6 * i, (-1) ** i * R.uniform(1.2, 2.9), R.uniform(.7, 1.25) * (9 + 9 * i / n), R.uniform(-22, 22)) for i in range(n + 1)]; return T if f == 'right' else [(a, b * 1.9, h * .85, (-1) ** i * (17 + abs(l) * .6) * (1 if f == 'down' else -1) * -1) for i, (a, b, h, l) in enumerate(T)]      # seen along its way the teeth lean out to both sides
@@ -187,5 +181,5 @@ def main():
     from shardpen_moves import rows
     N = {}; most = {}; out = []
     for rule, level, a, px in cases(): N[rule] = N.get(rule, 0) + 1; most[rule] = max(most.get(rule, 0), len(px)); out.append(f'{rule} {level} ' + ' '.join(f'{k}={v}' for k, v in a.items()) + (' px ' + rows(px) if px else ''))
-    p = os.path.join(ROOT, 'agent/scratch/alien/shard2/pen.txt'); open(p, 'w').write('\n'.join(out) + '\n'); print('cases', N, 'most px', most, os.path.getsize(p) // 1024, 'KB')
+    p = os.path.join(ROOT, 'agent/scratch/alien/shard_first/pen.txt'); open(p, 'w').write('\n'.join(out) + '\n'); print('cases', N, 'most px', most, os.path.getsize(p) // 1024, 'KB')
 if __name__ == '__main__': main()

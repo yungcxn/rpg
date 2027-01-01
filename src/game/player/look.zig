@@ -17,6 +17,7 @@ const player_form_pirate = @import("form/pirate.zig");
 const player_form_cyborg = @import("form/cyborg.zig");
 const player_form_wolf = @import("form/wolf.zig");
 const player_form_cyborg_change = @import("form/cyborg/change.zig");
+const player_form_alien_change = @import("form/alien/change.zig");
 const player_form_zombie = @import("form/zombie.zig");
 const player_form_dragon = @import("form/dragon.zig");
 const art_form_vampire = @import("../art/form/vampire.zig");
@@ -392,7 +393,8 @@ pub fn sprite(player: *const Player) layout.Sprite {
 pub fn sprite_at(player: *const Player, alpha: f32) layout.Sprite {
     const at = player.drawn_at(alpha);
     const aside = player.arms.aside;
-    const shaken = player_form_cyborg_change.aside(player);
+    const shaken = player_form_cyborg_change.aside(player) +
+        player_form_alien_change.aside(player);
 
     return cell.sprite(
         at[0] + aside[0] + shaken - overhang(player),
@@ -433,7 +435,11 @@ pub fn drawn(
     return switch (player.drawn_id()) {
         .pirate => player_form_pirate.sprite(player, placed),
         .wolf => player_form_wolf.sprite(player, placed),
-        .alien => player_form_alien.sprite(player, placed),
+        // the seam takes the man in his own coat
+        .alien => if (player_form_alien_change.man(player)) |man|
+            worn(player, man.strip.cell(man.at), placed) orelse placed
+        else
+            player_form_alien.sprite(player, placed),
         .zombie => player_form_zombie.sprite(player, placed),
         .dragon => player_form_dragon.sprite(player, placed, .day),
         // out of the cyborg's arm and into it the man wears his own coat

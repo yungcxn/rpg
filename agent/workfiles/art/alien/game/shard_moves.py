@@ -166,8 +166,35 @@ def still(fr, f, most=18):                           # from the front and behind
             else: last[n] = px
     return fr
 NAMES = ('hold_home', 'idle', 'walk', 'run', 'dodge', 'hurt', 'learn', 'light1', 'light2', 'light3', 'heavy', 'call')
+# his tail is a layer of its own, over him, in the moves he has with any thing in hand: the imp's grown one (shardshape3_moves.py) hangs at the mark root in its place
+PARTED = ('idle', 'walk', 'run', 'dodge', 'hurt', 'learn', 'call')
+def tailless(name, f, level):
+    def mk(*a, **k):
+        me = whole_(*a, **k); live_ = me.live
+        def live(): p = live_(); p.hide = (*(p.hide or ()), 'tail'); me.posed = p; return p
+        me.live = live; return me
+    def root(me):
+        p = me.posed
+        if f == 'up': q = p.feet or scene.alien.LEGS_AT; x, y = max(-1, min(1, (q[1][1] - q[0][1]) / 2.4)) * -1.2, p.sink - .2 * max(-2.4, min(4, p.lean * 9))
+        else: x, y = bs.go_(p, f)(-13)
+        return {**marks_(me), 'root': (round(x), round(y - me.lift))}
+    G = globals(); whole_, marks_ = G['make'], G['marks']; fns = (acted, rolled); was = [fn.__defaults__ for fn in fns]
+    try:
+        for fn in fns: fn.__defaults__ = tuple(mk if v is whole_ else v for v in fn.__defaults__)
+        G['make'], G['marks'] = mk, root; return whole(name, f, level)
+    finally:
+        G['make'], G['marks'] = whole_, marks_
+        for fn, d in zip(fns, was): fn.__defaults__ = d
 @functools.lru_cache(maxsize=None)
 def moves(name, f, level):
+    F = whole(name, f, level)
+    if name not in PARTED: return F
+    for k, bare in zip(F, tailless(name, f, level), strict=True):
+        him, k.L[''] = k.L[''], bare.L['']; tail = {q: c for q, c in him.items() if k.L[''].get(q) != c}
+        if tail: k.L['tail'] = tail
+        k.marks['root'] = bare.marks['root']
+    return F
+def whole(name, f, level):
     if name == 'idle':
         def s(me): me.shown_ = False; yield from rest(me, WARM + LIFE)
         return rolled(s, level, f)

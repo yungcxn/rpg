@@ -170,11 +170,11 @@ const most_giant_parts = 16;
 const tallest_flat = layout.max_sprite_tiles * layout.tile_px;
 
 const Buffers = Sorted.Buffers(most_sorted, most_ground);
-/// the lists and the layer each of sets, arms, flag, gun, anchor, cutlass, wisps, coils, the boots'
-/// fire, the change of coat, what burns, the carried weapon and the Hedgecutter's marks (with their
-/// scratch, no bigger) draws through, on the stack at once; the captain's is kept off it
-/// (form/pirate/captain/her_room.zig)
-pub const stack_most = @sizeOf(Buffers) + 13 * @sizeOf(Layer);
+/// the lists and the layer each of sets, arms, flag, gun, anchor, cutlass, the alien, wisps, coils,
+/// the boots' fire, the change of coat, what burns, the carried weapon and the Hedgecutter's marks
+/// (with their scratch, no bigger) draws through, on the stack at once; the captain's is kept off
+/// it (form/pirate/captain/her_room.zig)
+pub const stack_most = @sizeOf(Buffers) + 14 * @sizeOf(Layer);
 
 comptime {
     std.debug.assert(view_mob_kite.max_wire_dots + 1 + rewind.max_sprites <= most_ground);
