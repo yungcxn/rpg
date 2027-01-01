@@ -1,7 +1,6 @@
 //! the zombie's own arm on the view: in his hand, on whom it hangs, on its way home; what it leaves
 
 const std = @import("std");
-const fixed = @import("engine:fixed.zig");
 const trig = @import("engine:trig.zig");
 const cell = @import("engine:sheet/cell.zig");
 const Sorted = @import("engine:Sorted.zig");
@@ -64,6 +63,8 @@ pub fn add(sorted: *Sorted, player: *const Player, at: [2]f32, feet_key: f32) vo
 pub const Seen = struct {
     player: *const Player,
     run: *const WeaponArm,
+    /// his feet as the run has them
+    stood: [2]f32,
     feet: [2]f32,
     key: f32,
     cam: [2]f32,
@@ -72,12 +73,11 @@ pub const Seen = struct {
 
 pub fn add_arm(sorted: *Sorted, seen: Seen) void {
     const bones = &seen.run.bones;
-    if (!bones.known) return;
     const player = seen.player;
     const where = player.zombie.arm.where;
     const level = player_form_zombie_arm.level_of(player);
     // in his hand it goes with his picture, between two ticks too
-    const sim = fixed.to_float(player.feet_middle());
+    const sim = seen.stood;
     const own = where == .in_hand;
     const lag: [2]f64 = if (own) .{ seen.feet[0] - sim[0], seen.feet[1] - sim[1] } else .{ 0, 0 };
     const joints = bones.joints.moved(lag);

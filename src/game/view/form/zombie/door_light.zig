@@ -5,15 +5,17 @@ const daylight = @import("engine:daylight.zig");
 const layout = @import("engine:shader/layout.zig");
 const trig = @import("engine:trig.zig");
 const Game = @import("../../../Game.zig");
+const Player = @import("../../../Player.zig");
 const Door = @import("../../../system/weapon/Door.zig");
 const Wet = @import("../../../overworld/Wet.zig");
 const zombie_door_places = @import("../../../art/form/zombie/door_places.zig");
 const zombie_pack = @import("../../../art/form/zombie/pack.zig");
 const player_form_zombie = @import("../../../player/form/zombie.zig");
 const player_form_zombie_door = @import("../../../player/form/zombie/door.zig");
+const bearing = @import("../../../player/form/zombie/bearing.zig");
 const blink = @import("../../blink.zig");
 
-const color_by_night = 0xff8030;
+pub const color_by_night = 0xff8030;
 const radius_held = 34;
 /// px the flicker adds or takes
 const flickers_px = 2;
@@ -46,6 +48,18 @@ fn held(game: *const Game, feet: [2]f32, color: u32) ?layout.Light {
     const player = &game.player;
     if (player.zombie.held.set != .door) return null;
     if (player.drawn_id() != .zombie or blink.under(game)) return null;
+    const comes = &game.bearers.comes;
+    const own = held_light(game, player, feet, color) orelse return null;
+    return if (comes.is_up()) bearing.lit(own, comes.off(), comes.left) else own;
+}
+
+/// of what burns on it as `player` has it, null: nothing does
+pub fn held_light(
+    game: *const Game,
+    player: *const Player,
+    feet: [2]f32,
+    color: u32,
+) ?layout.Light {
     const leaf = player_form_zombie_door.leaf(player);
     var burns: Burns = .{};
     for (zombie_door_places.fires(leaf.level, leaf.nth())) |*fire| burns.add(fire, leaf.flip);

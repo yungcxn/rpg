@@ -51,7 +51,8 @@ pub fn state_of(player: *const Player) fight_form_zombie_telly.State {
 
 /// it goes round him and he looks after it: the picture of a place, whichever way he looks
 pub fn whirling(player: *const Player) bool {
-    return player.mode == .attack and player.move == fight_form_zombie_telly.whirls;
+    const his = player.fighter() == .telly and player.mode == .attack;
+    return his and player.move == fight_form_zombie_telly.whirls;
 }
 
 /// the place it is at round him
@@ -88,6 +89,8 @@ pub fn flips(player: *const Player) bool {
 fn pose_of(player: *const Player) Pose {
     const hangs = level_of(player) == 1;
     const same = fight_form_zombie_telly.same;
+    // his crows have it: it hangs as at rest, whatever he does
+    if (player.fighter() != .telly) return looped(if (hangs) .idle1 else .idle2, player.mode_ticks);
     return switch (player.mode) {
         .attack => fight_form_zombie_telly.pose(player.move, player.mode_ticks, state_of(player)),
         .walk => looped(if (hangs) .walk1 else .walk2, player.mode_ticks),

@@ -32,6 +32,7 @@ const Most = struct {
         self.marks = self.marks or sorted.n > 0;
         casket_drawn.add(&sorted, .{
             .game = game,
+            .player = &game.player,
             .run = run,
             .feet = feet,
             .cam = .{ feet[0] - 160, feet[1] - 90 },

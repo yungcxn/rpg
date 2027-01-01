@@ -34,6 +34,8 @@ const furrow_drawn = @import("zombie/furrow_drawn.zig");
 const casket_drawn = @import("zombie/casket_drawn.zig");
 const chains_drawn = @import("zombie/chains_drawn.zig");
 const old_wound_drawn = @import("zombie/old_wound_drawn.zig");
+const bearers_drawn = @import("zombie/bearers_drawn.zig");
+const HeldSeen = @import("zombie/HeldSeen.zig");
 const player_form_zombie_old_wound = @import("../../player/form/zombie/old_wound.zig");
 const tumbled = @import("cyborg/drill/tumbled.zig");
 const key_bias = @import("../key_bias.zig");
@@ -52,7 +54,7 @@ pub const max_sprites = 2 * crow_ways.most_birds + 5 + streaks_most + Lurch.mark
     tumbled.max_sprites + irons_drawn.max_sprites + gallows_drawn.max_sprites +
     candelabra_drawn.max_sprites + candelabra_fires.max_sprites +
     plough_drawn.max_sprites + furrow_drawn.max_sprites + casket_drawn.max_sprites +
-    chains_drawn.max_sprites + old_wound_drawn.max_sprites;
+    chains_drawn.max_sprites + old_wound_drawn.max_sprites + bearers_drawn.max_sprites;
 pub const max_ground = Lurch.marks_most + sword_drawn.max_ground + door_drawn.max_ground +
     shovel_drawn.max_ground + telly_out.max_ground + arm_drawn.max_ground +
     irons_drawn.max_ground + gallows_drawn.max_ground + candelabra_drawn.max_ground +
@@ -104,10 +106,10 @@ pub fn add(
         const drawn = player_form_zombie.placed_piece(piece, at, flip);
         sorted.add_keyed(player_form_zombie.flashed(player, drawn), feet_key + nudge);
     }
-    if (player.fighter() == .door) door_drawn.add(sorted, player, at, feet_key, game.tick);
-    if (player.fighter() == .shovel) shovel_drawn.add(sorted, player, at, feet_key, game.tick);
-    if (player.fighter() == .telly) telly_drawn.add(sorted, player, &game.runs.telly, at, feet_key);
-    if (player.fighter() == .arm) arm_drawn.add(sorted, player, at, feet_key);
+    const held: HeldSeen = .of(game, player, at, feet_key);
+    const before: bearers_drawn.Mark = .of(sorted);
+    held.add_pictures(sorted);
+    raise(sorted, game, before);
     // out of its rest it is no picture: the pen draws it (add_blade)
     const at_rest = now.at_rest(player_form_zombie.sword_level(player)) orelse return;
     if (player.zombie.out > 0) return;
@@ -144,16 +146,9 @@ pub fn add_blade(sorted: *Sorted, game: *const Game, draw_t: f32, cam: [2]f32) v
     }
     if (game.runs.plough.awake) furrow_drawn.add(sorted, game, cam);
     if (game.runs.casket.awake) sods_drawn.add(sorted, &game.runs.casket.sods, cam);
+    bearers_drawn.add_fetched(sorted, game, cam);
     // a blow he takes blinks him, not what he drags; the flood takes it all with him
     if (player.drawn_id() != .zombie or blink.under(game)) return;
-    const irons: irons_drawn.Seen = .{
-        .player = player,
-        .run = &game.runs.irons,
-        .feet = stored.stand(figure),
-        .key = cull.bottom(figure),
-        .cam = cam,
-        .tick = game.tick,
-    };
     chains_drawn.add(sorted, .{
         .chains = &game.zombie_chains,
         .feet = stored.stand(figure),
@@ -161,53 +156,16 @@ pub fn add_blade(sorted: *Sorted, game: *const Game, draw_t: f32, cam: [2]f32) v
         .cam = cam,
     });
     if (player_form_zombie_old_wound.changes(player)) return;
-    if (player.fighter() == .irons) irons_drawn.add_irons(sorted, irons);
-    if (player.fighter() == .gallows) gallows_drawn.add_all(sorted, .{
-        .game = game,
-        .player = player,
-        .run = &game.runs.gallows,
-        .feet = stored.stand(figure),
-        .key = cull.bottom(figure),
-        .cam = cam,
-        .tick = game.tick,
-    });
-    if (player.fighter() == .candelabra) candelabra_drawn.add(sorted, .{
-        .game = game,
-        .run = &game.runs.candelabra,
-        .feet = stored.stand(figure),
-        .key = cull.bottom(figure),
-        .cam = cam,
-    });
-    const plough: plough_drawn.Seen = .{
-        .game = game,
-        .run = &game.runs.plough,
-        .feet = stored.stand(figure),
-        .key = cull.bottom(figure),
-        .cam = cam,
-    };
-    if (player.fighter() == .plough) plough_drawn.add(sorted, plough);
-    if (player.fighter() == .casket) casket_drawn.add(sorted, .{
-        .game = game,
-        .run = &game.runs.casket,
-        .feet = stored.stand(figure),
-        .cam = cam,
-    });
-    if (blink.off(game)) return;
-    if (player.fighter() == .plough) plough_drawn.add_strap(sorted, plough);
-    if (player.fighter() == .telly) telly_drawn.add_held(sorted, telly);
-    if (player.fighter() == .arm) arm_drawn.add_arm(sorted, .{
-        .player = player,
-        .run = &game.runs.arm,
-        .feet = stored.stand(figure),
-        .key = cull.bottom(figure),
-        .cam = cam,
-        .tick = game.tick,
-    });
-    if (player.fighter() == .irons) irons_drawn.add_cuffs(sorted, irons);
+    bearers_drawn.add_bringers(sorted, game, stored.stand(figure));
+    const held: HeldSeen = .of(game, player, stored.stand(figure), cull.bottom(figure));
+    const before: bearers_drawn.Mark = .of(sorted);
+    if (held.is_there()) held.add_beside(sorted, cam);
+    const blinks = blink.off(game);
+    if (!blinks and held.is_there()) held.add_in_hand(sorted, cam);
+    raise(sorted, game, before);
+    if (blinks) return;
+    if (held.is_there() and !game.bearers.comes.is_up()) held.add_worn(sorted, cam);
     const now = player_form_zombie.shown(player);
-    if (player.fighter() == .door) {
-        door_drawn.add_dents(sorted, player, stored.stand(figure), cull.bottom(figure), cam);
-    }
     if (now.move != null and player.zombie.out == 0) return;
     var lines: [sword_smear.frames_most]sword_smear.Line = undefined;
     const smeared = smeared_by(player, now, game.tick, &lines);
@@ -221,6 +179,12 @@ pub fn add_blade(sorted: *Sorted, game: *const Game, draw_t: f32, cam: [2]f32) v
         .lines = lines[0..smeared.count],
         .since = smeared.since,
     });
+}
+
+// what his crows still bring is in the air
+fn raise(sorted: *Sorted, game: *const Game, from: bearers_drawn.Mark) void {
+    const comes = &game.bearers.comes;
+    if (comes.is_up()) bearers_drawn.raise(sorted, from, comes.off(), comes.left);
 }
 
 const Smeared = struct { count: usize = 0, since: u8 = 0 };

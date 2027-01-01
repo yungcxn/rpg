@@ -228,6 +228,7 @@ pub fn step(self: *Telly, context: Context, _: ?[4]i32) void {
 // edges; and the ground it is dragged over
 fn sheds(self: *Telly, scene: Scene, before: ?[2]f32) void {
     const player = scene.player;
+    if (player.zombie.borne) return;
     const gain = gain_of(player);
     const parts = scene.parts;
     const at = self.foot(player);

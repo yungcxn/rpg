@@ -735,7 +735,7 @@ fn thuds(scene: Scene, shake: u8) void {
 fn breathes(scene: Scene) void {
     const player = scene.player;
     const every = 26;
-    if (scene.tick % every != 0) return;
+    if (scene.tick % every != 0 or player.zombie.borne) return;
     if (player.zombie.heap == 0 and gain_of(player) < 2) return;
     const place = player_form_zombie_shovel.held(player).blade();
     const high = @as(f32, @floatFromInt(place.high)) / 10;

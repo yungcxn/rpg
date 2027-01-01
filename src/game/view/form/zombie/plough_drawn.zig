@@ -1,10 +1,10 @@
 //! the zombie's plough on the view: its shade, itself, its streaks, its ropes, the strap over him
 
-const fixed = @import("engine:fixed.zig");
 const daylight = @import("engine:daylight.zig");
 const layout = @import("engine:shader/layout.zig");
 const Sorted = @import("engine:Sorted.zig");
 const Game = @import("../../../Game.zig");
+const Player = @import("../../../Player.zig");
 const Plough = @import("../../../system/weapon/Plough.zig");
 const number = @import("../../../art/base/number.zig");
 const ploughshare = @import("../../../art/form/zombie/ploughshare.zig");
@@ -12,6 +12,7 @@ const ploughshare_px = @import("../../../art/form/zombie/ploughshare_px.zig");
 const ZombieShape = @import("../../../art/form/zombie/Shape.zig");
 const player_form_zombie = @import("../../../player/form/zombie.zig");
 const player_form_zombie_plough = @import("../../../player/form/zombie/plough.zig");
+const bearing = @import("../../../player/form/zombie/bearing.zig");
 const Layer = @import("../../fight/Layer.zig");
 const laid = @import("laid.zig");
 const TellySeen = @import("TellySeen.zig");
@@ -27,7 +28,10 @@ pub const max_ground = 90;
 /// `feet`: where his picture stands on this frame, `key` its row
 pub const Seen = struct {
     game: *const Game,
+    player: *const Player,
     run: *const Plough,
+    /// his feet as the run has them
+    stood: [2]f32,
     feet: [2]f32,
     key: f32,
     cam: [2]f32,
@@ -43,8 +47,7 @@ pub const Seen = struct {
 
     // px between where he is and where he is drawn between two ticks
     fn shift(self: *const Seen) [2]f64 {
-        const him = fixed.to_float(self.game.player.feet_middle());
-        return .{ self.feet[0] - him[0], self.feet[1] - him[1] };
+        return .{ self.feet[0] - self.stood[0], self.feet[1] - self.stood[1] };
     }
 };
 
@@ -53,7 +56,6 @@ fn whole(value: f64) i32 {
 }
 
 pub fn add(sorted: *Sorted, seen: Seen) void {
-    if (!seen.run.held) return;
     const share = &seen.run.share;
     const now: Was = .{ .at = share.at, .lies = share.lies, .wheel = share.wheel };
     var layer: Layer = undefined;
@@ -139,10 +141,9 @@ fn add_streaks(sorted: *Sorted, layer: *Layer, seen: Seen, now: *const Was, key:
 fn add_ropes(sorted: *Sorted, layer: *Layer, seen: Seen, key: f64) void {
     const share = &seen.run.share;
     const level = share.lies.level;
-    const told = player_form_zombie_plough.told(&seen.game.player);
-    const him = fixed.to_float(seen.game.player.feet_middle());
+    const told = player_form_zombie_plough.told(seen.player);
     const off = seen.shift();
-    var tied = share.tied(.{ him[0], him[1] });
+    var tied = share.tied(.{ seen.stood[0], seen.stood[1] });
     tied[0] -= off[0];
     tied[1] -= off[1];
     const from = [3]f64{ told.at[0], 0, -told.at[1] };
@@ -173,7 +174,7 @@ fn add_ropes(sorted: *Sorted, layer: *Layer, seen: Seen, key: f64) void {
 
 /// from his shoulder into his fist, on him
 pub fn add_strap(sorted: *Sorted, seen: Seen) void {
-    const player = &seen.game.player;
+    const player = seen.player;
     const told = player_form_zombie_plough.told(player);
     if (!seen.run.held or !told.held) return;
     const left = player_form_zombie_plough.looks_left(player);
@@ -201,16 +202,22 @@ const light_color = 0xffc850;
 
 /// the last one's ribs by night, as they stand open
 pub fn light(game: *const Game, sun: [3]f32) ?layout.Light {
-    const run = &game.runs.plough;
-    const lies = &run.share.lies;
-    if (!run.held or lies.level < 3 or lies.live <= 0) return null;
+    if (!game.runs.plough.held) return null;
     if (game.player.drawn_id() != .zombie or blink.under(game)) return null;
+    const comes = &game.bearers.comes;
+    const own = held_light(game, sun) orelse return null;
+    return if (comes.is_up()) bearing.lit(own, comes.off(), comes.left) else own;
+}
+
+pub fn held_light(game: *const Game, sun: [3]f32) ?layout.Light {
+    const share = &game.runs.plough.share;
+    if (share.lies.level < 3 or share.lies.live <= 0) return null;
     const color = daylight.by_night(light_color, sun);
     if (color == 0) return null;
     return .{
-        .x = @floatCast(run.share.at[0]),
-        .y = @floatCast(run.share.at[1]),
-        .radius = @floatCast(14 + 22 * lies.live),
+        .x = @floatCast(share.at[0]),
+        .y = @floatCast(share.at[1]),
+        .radius = @floatCast(14 + 22 * share.lies.live),
         .color = color,
         .height = 12,
     };

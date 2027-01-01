@@ -157,7 +157,6 @@ fn add_wires(shape: *ZombieShape, pane: tube_glass.Pane, seen: TellySeen) void {
 
 fn add_cable(sorted: *Sorted, layer: *Layer, seen: TellySeen, view: *const View) void {
     const cord = &seen.run.cord;
-    if (!cord.hung) return;
     const last = Telly.Cord.count - 1;
     // the rope goes every other tick: its ends are where hand and plug are now
     const ends = seen.run.ends(seen.player);

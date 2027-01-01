@@ -1,7 +1,6 @@
 //! the zombie's gallows on the view: post, ropes, who hangs there, what it leaves in the grass
 
 const std = @import("std");
-const fixed = @import("engine:fixed.zig");
 const trig = @import("engine:trig.zig");
 const cell = @import("engine:sheet/cell.zig");
 const cull = @import("engine:cull.zig");
@@ -46,6 +45,8 @@ pub const Seen = struct {
     game: *const Game,
     player: *const Player,
     run: *const Gallows,
+    /// his feet as the run has them
+    stood: [2]f32,
     feet: [2]f32,
     key: f32,
     cam: [2]f32,
@@ -62,8 +63,7 @@ pub const Seen = struct {
 
     /// px his picture is off where he stands between two ticks
     fn lag(self: *const Seen) [2]f64 {
-        const sim = fixed.to_float(self.player.feet_middle());
-        return .{ self.feet[0] - sim[0], self.feet[1] - sim[1] };
+        return .{ self.feet[0] - self.stood[0], self.feet[1] - self.stood[1] };
     }
 
     /// `at` as the view has it; `share`: how much it goes with him between two ticks
@@ -79,7 +79,6 @@ pub const Seen = struct {
 };
 
 pub fn add_all(sorted: *Sorted, seen: Seen) void {
-    if (!seen.run.hung) return;
     var layer: Layer = undefined;
     layer.begin(seen.cam);
     shade_post(layer.lit_pen(), seen);

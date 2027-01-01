@@ -6,6 +6,7 @@ const cell = @import("engine:sheet/cell.zig");
 const layout = @import("engine:shader/layout.zig");
 const Sorted = @import("engine:Sorted.zig");
 const Game = @import("../../../Game.zig");
+const Player = @import("../../../Player.zig");
 const Casket = @import("../../../system/weapon/Casket.zig");
 const number = @import("../../../art/base/number.zig");
 const stored = @import("../../../art/base/stored.zig");
@@ -32,6 +33,7 @@ pub const max_ground = 24;
 /// `feet`: where his picture stands on this frame
 pub const Seen = struct {
     game: *const Game,
+    player: *const Player,
     run: *const Casket,
     feet: [2]f32,
     cam: [2]f32,
@@ -66,12 +68,12 @@ const Look = struct {
     const Chest = @FieldType(Casket, "chest");
     const Side = @TypeOf(player_form_zombie.facing(undefined));
 
-    fn of(game: *const Game) Look {
+    fn of(game: *const Game, player: *const Player) Look {
         const chest = &game.runs.casket.chest;
         return .{
             .chest = chest,
             .at = .{ number.half_even(chest.at[0]), number.half_even(chest.at[1]) },
-            .side = player_form_zombie.facing(&game.player),
+            .side = player_form_zombie.facing(player),
             .lid = lid_of(chest, game.tick),
         };
     }
@@ -139,8 +141,7 @@ const lids = blk: {
 };
 
 pub fn add(sorted: *Sorted, seen: Seen) void {
-    if (!seen.run.held) return;
-    const look: Look = .of(seen.game);
+    const look: Look = .of(seen.game, seen.player);
     var layer: Layer = undefined;
     layer.begin(seen.cam);
     draw_shade(layer.pen(), &look);
@@ -249,7 +250,7 @@ fn lay(shape: *const ZombieShape, layer: *Layer, round: [2]f64) void {
 
 fn add_chain(sorted: *Sorted, layer: *Layer, seen: Seen, key: f32) void {
     const chest = &seen.run.chest;
-    const hand = player_form_zombie_casket.hand(&seen.game.player);
+    const hand = player_form_zombie_casket.hand(seen.player);
     const ring = chest.stands.ring();
     const from = [2]f64{ seen.feet[0] + hand[0], seen.feet[1] + hand[1] };
     const to = [2]f64{ chest.at[0] + ring[0], chest.at[1] + ring[1] };
@@ -275,7 +276,7 @@ pub fn raises(run: *const Casket, i: usize) f32 {
 pub fn add_guest(sorted: *Sorted, game: *const Game, i: usize, sprite: layout.Sprite) bool {
     const run = &game.runs.casket;
     if (!run.held or !run.is_in(i)) return false;
-    const look: Look = .of(game);
+    const look: Look = .of(game, &game.player);
     const stands = &look.chest.stands;
     const wide = nailed_box.wide[stands.level - 1];
     const jaw: f64 = if (look.gapes()) 1 else 0;

@@ -675,6 +675,7 @@ fn comes_out(self: *Plough, scene: Scene) void {
 
 // what it does by itself: rust and straw fall off it, a glint climbs in the last one's ribs
 fn breathes(self: *const Plough, scene: Scene) void {
+    if (scene.player.zombie.borne) return;
     const lies = &self.share.lies;
     const at = narrow(self.share.at);
     const up: f32 = @floatCast(lies.lift);

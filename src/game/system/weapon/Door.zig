@@ -457,7 +457,7 @@ fn breathes(scene: Scene) void {
         inline 0...zombie_pack.levels - 1 => |own| scene.tick % every[own] == 0,
         else => unreachable,
     };
-    if (!is_due) return;
+    if (!is_due or player.zombie.borne) return;
     const leaf = player_form_zombie_door.leaf(player);
     const slab = zombie_door_places.slab(leaf.level, leaf.nth());
     const middle = zombie_door_places.in_px(slab.at);

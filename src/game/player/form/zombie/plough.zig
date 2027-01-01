@@ -27,6 +27,8 @@ pub const turn_ticks = ticks_of(.about);
 const looks_from = 10;
 
 fn pose_of(player: *const Player) Pose {
+    // his crows have it: it hangs as at rest, whatever he does
+    if (player.fighter() != .plough) return looped(.idle, player.mode_ticks);
     if (player.grip != null) return .{ .move = .hurt, .tick = 0 };
     const falls = fight_form_zombie.lurch.falls;
     return switch (player.mode) {
@@ -180,6 +182,7 @@ test "plough: turning round shows him the way he came, and he looks there half w
     var player = @import("../../../Game.zig").init_plain().player;
     player.form = .zombie;
     player.zombie.held.set = .plough;
+    player.zombie.held.levels.set(.plough, 1);
     player.mode = .idle;
     for ([_]SheetStrip.Dir{ .right, .left }) |dir| {
         player.dir = dir;

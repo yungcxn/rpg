@@ -1,6 +1,7 @@
 //! the zombie's gallows as drawn: every part of the pen is asked for, none past the room there is
 
 const std = @import("std");
+const fixed = @import("engine:fixed.zig");
 const cull = @import("engine:cull.zig");
 const Sorted = @import("engine:Sorted.zig");
 const Game = @import("../../../Game.zig");
@@ -33,6 +34,7 @@ const Most = struct {
         sods_drawn.add(&sorted, &run.crawl.sods, cam);
         self.torn = @max(self.torn, sorted.n);
         gallows_drawn.add_all(&sorted, .{
+            .stood = fixed.to_float(game.player.feet_middle()),
             .game = game,
             .player = &game.player,
             .run = run,

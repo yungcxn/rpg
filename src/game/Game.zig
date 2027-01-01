@@ -67,6 +67,7 @@ const own_sounds = @import("system/form/zombie/own_sounds.zig");
 const Crows = @import("system/form/zombie/Crows.zig");
 const Chains = @import("system/form/zombie/Chains.zig");
 const OldWound = @import("system/form/zombie/OldWound.zig");
+const Bearers = @import("system/form/zombie/Bearers.zig");
 const listener = @import("system/world/listener.zig");
 const menus = @import("system/menus.zig");
 const spun = @import("system/weapon/spun.zig");
@@ -187,6 +188,7 @@ lurch: Lurch = .{},
 crows: Crows = .{},
 zombie_chains: Chains = .{},
 old_wound: OldWound = .{},
+bearers: Bearers = .{},
 ring: FxRing = .{},
 numbers: Numbers = .{},
 combo: Combo = .{},
@@ -343,6 +345,7 @@ pub fn respawn(self: *Game) void {
     self.crows.reset();
     self.zombie_chains.reset();
     self.old_wound.reset();
+    self.bearers.reset(&self.player);
     self.sounds.insert(.respawn);
 }
 
@@ -712,6 +715,7 @@ fn step_player(self: *Game, given: Player.Input) Stride {
 }
 
 fn step_weapons(self: *Game) void {
+    self.bearers.step(self.make_scene(), &self.runs);
     if (!self.player.lags) self.step_blade();
     const scene = self.make_scene();
     self.boots.step(scene);

@@ -14,6 +14,7 @@ const hanged = @import("../../../art/form/zombie/hanged.zig");
 const lampstand = @import("../../../art/form/zombie/lampstand.zig");
 const lampstand_px = @import("../../../art/form/zombie/lampstand_px.zig");
 const ZombieShape = @import("../../../art/form/zombie/Shape.zig");
+const bearing = @import("../../../player/form/zombie/bearing.zig");
 const Layer = @import("../../fight/Layer.zig");
 const view_mob = @import("../../mob.zig");
 const candelabra_fires = @import("candelabra_fires.zig");
@@ -33,6 +34,8 @@ pub const max_ground = 70;
 pub const Seen = struct {
     game: *const Game,
     run: *const Candelabra,
+    /// his feet as the run has them
+    stood: [2]f32,
     feet: [2]f32,
     key: f32,
     cam: [2]f32,
@@ -48,7 +51,7 @@ pub const Seen = struct {
 
     // it goes with him between two ticks
     fn foot(self: *const Seen) [2]f64 {
-        const him = fixed.to_float(self.game.player.feet_middle());
+        const him = self.stood;
         const at = self.run.stand.foot;
         return .{
             number.half_even(at[0] + self.feet[0] - him[0]),
@@ -59,7 +62,6 @@ pub const Seen = struct {
 
 pub fn add(sorted: *Sorted, seen: Seen) void {
     const run = seen.run;
-    if (!run.held) return;
     const stands = &run.stand.stands;
     const foot = seen.foot();
     const top = stands.top();
@@ -316,7 +318,7 @@ fn add_climbing(
     layer.put(sorted, @floatCast(key));
 }
 
-const light_color = 0xffa040;
+pub const light_color = 0xffa040;
 
 /// its own by night, and of what burns off it
 pub fn lights(
@@ -332,29 +334,50 @@ pub fn lights(
     if (!run.awake or color == 0 or out.len == 0) return 0;
     var n: usize = 0;
     const his = game.player.drawn_id() == .zombie and !blink.under(game);
-    if (run.held and !run.out and his) {
-        const seen: Seen = .{ .game = game, .run = run, .feet = feet, .key = 0, .cam = cam };
-        const top = run.stand.stands.top();
-        const foot = seen.foot();
-        const at = if (run.wheel) |*wheel| wheel.at else [2]f64{
-            foot[0] + top[0],
-            foot[1] + top[2] * 0.5,
-        };
-        const up = if (run.wheel != null) Hoop.radius else top[2] * 0.5 - top[1];
-        const now: f64 = @floatFromInt(game.tick % 0x10000);
-        const flickers = trig.sin(now * 0.21) * trig.sin(now * 0.57);
-        const radius = 32 + 4 * @as(f64, @floatFromInt(run.stand.stands.level)) + 1.5 * flickers +
-            10 * @min(1, run.stand.flare);
-        out[0] = .{
-            .x = @floatCast(at[0]),
-            .y = @floatCast(at[1]),
-            .radius = @floatCast(radius),
-            .color = color,
-            .height = @floatCast(@max(5, up)),
-        };
+    const stood = fixed.to_float(game.player.feet_middle());
+    if (run.held and his) if (held_light(game, stood, feet, color)) |light| {
+        const comes = &game.bearers.comes;
+        out[0] = if (comes.is_up()) bearing.lit(light, comes.off(), comes.left) else light;
         n = 1;
-    }
+    };
     return n + candelabra_fires.lights(run, color, cam, view, out[n..]);
+}
+
+/// of its flames as he who stands at `stood` has it, null: they are out
+pub fn held_light(
+    game: *const Game,
+    stood: [2]f32,
+    feet: [2]f32,
+    color: u32,
+) ?layout.Light {
+    const run = &game.runs.candelabra;
+    if (run.out) return null;
+    const seen: Seen = .{
+        .game = game,
+        .run = run,
+        .stood = stood,
+        .feet = feet,
+        .key = 0,
+        .cam = .{ 0, 0 },
+    };
+    const top = run.stand.stands.top();
+    const foot = seen.foot();
+    const at = if (run.wheel) |*wheel| wheel.at else [2]f64{
+        foot[0] + top[0],
+        foot[1] + top[2] * 0.5,
+    };
+    const up = if (run.wheel != null) Hoop.radius else top[2] * 0.5 - top[1];
+    const now: f64 = @floatFromInt(game.tick % 0x10000);
+    const flickers = trig.sin(now * 0.21) * trig.sin(now * 0.57);
+    const radius = 32 + 4 * @as(f64, @floatFromInt(run.stand.stands.level)) + 1.5 * flickers +
+        10 * @min(1, run.stand.flare);
+    return .{
+        .x = @floatCast(at[0]),
+        .y = @floatCast(at[1]),
+        .radius = @floatCast(radius),
+        .color = color,
+        .height = @floatCast(@max(5, up)),
+    };
 }
 
 test {

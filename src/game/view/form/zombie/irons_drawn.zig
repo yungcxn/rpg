@@ -1,7 +1,6 @@
 //! the zombie's irons on the view: links, iron, its smear and light, the furrow and the holes
 
 const std = @import("std");
-const fixed = @import("engine:fixed.zig");
 const trig = @import("engine:trig.zig");
 const cell = @import("engine:sheet/cell.zig");
 const palette = @import("palette");
@@ -52,6 +51,8 @@ const over_foe = 3;
 pub const Seen = struct {
     player: *const Player,
     run: *const Irons,
+    /// his feet as the run has them
+    stood: [2]f32,
     feet: [2]f32,
     key: f32,
     cam: [2]f32,
@@ -149,12 +150,10 @@ fn glow(level: u2, age: f64, spots: bool) ?palette.Color {
 
 /// px his picture is off where he stands between two ticks
 fn lag_of(seen: Seen) [2]f64 {
-    const sim = fixed.to_float(seen.player.feet_middle());
-    return .{ seen.feet[0] - sim[0], seen.feet[1] - sim[1] };
+    return .{ seen.feet[0] - seen.stood[0], seen.feet[1] - seen.stood[1] };
 }
 
 pub fn add_irons(sorted: *Sorted, seen: Seen) void {
-    if (!seen.run.hung.laid) return;
     const load = &seen.run.hung.load;
     const lag = lag_of(seen);
     // rows of the world against his own

@@ -1,6 +1,7 @@
 //! the view_form_zombie as drawn: no more sprites than there is room for
 
 const std = @import("std");
+const fixed = @import("engine:fixed.zig");
 const Sorted = @import("engine:Sorted.zig");
 const Game = @import("../../Game.zig");
 const player_look = @import("../../player/look.zig");
@@ -126,6 +127,7 @@ test "his arm: all he does with it at the last level stays within the room there
         arm_drawn.add_marks(&sorted, &game.runs.arm);
         arm_drawn.add(&sorted, &game.player, feet, 0);
         arm_drawn.add_arm(&sorted, .{
+            .stood = fixed.to_float(game.player.feet_middle()),
             .player = &game.player,
             .run = &game.runs.arm,
             .feet = feet,
@@ -172,6 +174,7 @@ test "his irons: thrown, dragged, turned with and slammed they stay within the r
             const feet = stored.stand(figure);
             const cam = [2]f32{ feet[0] - 160, feet[1] - 90 };
             const seen: irons_drawn.Seen = .{
+                .stood = fixed.to_float(game.player.feet_middle()),
                 .player = &game.player,
                 .run = &game.runs.irons,
                 .feet = feet,

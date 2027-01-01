@@ -1107,7 +1107,7 @@ fn grows(self: *Candelabra, player: *const Player) void {
 // what it does by itself: wax drips, sparks fly off its short candles, smoke off its dead ones
 fn breathes(self: *Candelabra, scene: Scene) void {
     const stands = &self.stand.stands;
-    if (scene.tick % 10 != 3) return;
+    if (scene.tick % 10 != 3 or scene.player.zombie.borne) return;
     const turned = stands.turned();
     const nth: usize = @intCast(scene.tick / 10 % 40);
     const at = self.wick_at(stands, &turned, nth % lampstand.spots(stands.level).len);

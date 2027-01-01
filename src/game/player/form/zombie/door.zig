@@ -67,6 +67,12 @@ pub fn shown(player: *const Player) ?Shown {
 pub fn leaf(player: *const Player) Leaf {
     const door = &player.zombie.door;
     const own = level_of(player);
+    // his crows have it: it hangs as he carried it, whatever he does
+    if (player.fighter() != .door) {
+        const rests: Body.Move = if (door.is_up()) .idle else carried(.idle1, own);
+        const tick = round(rests, player.mode_ticks);
+        return laid(player, fight_form_zombie_door.slab_of(rests), tick);
+    }
     if (player.mode == .roll) {
         const falls = fight_form_zombie.lurch.falls;
         if (player.mode_ticks >= falls) return laid(player, .land, player.mode_ticks - falls);

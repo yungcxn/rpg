@@ -1,6 +1,7 @@
 //! the zombie's candelabra as drawn: every part of the pen is asked for, none past its room
 
 const std = @import("std");
+const fixed = @import("engine:fixed.zig");
 const cull = @import("engine:cull.zig");
 const layout = @import("engine:shader/layout.zig");
 const Sorted = @import("engine:Sorted.zig");
@@ -43,6 +44,7 @@ const Most = struct {
         sorted = room.sorted();
         candelabra_drawn.add(&sorted, .{
             .game = game,
+            .stood = fixed.to_float(game.player.feet_middle()),
             .run = run,
             .feet = feet,
             .key = cull.bottom(figure),

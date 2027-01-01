@@ -103,7 +103,13 @@ pub fn step(self: *Gallows, context: Context, _: ?[4]i32) void {
     self.prints.step();
     self.come_down(scene);
     const news = self.beat.step(player, his);
-    if (!his) return self.put_away();
+    if (!his) {
+        // out on its rope it is carried off with the post all the same
+        if (self.hung and self.crawl.is_out()) {
+            self.corpse.hang(self.corpse.level, self.hook(player));
+        }
+        return self.put_away();
+    }
     self.stands(player);
     if (news.ended) |move| self.ended(player, move);
     if (news.runs) |span| for (span.from..span.until) |tick| {
@@ -239,6 +245,7 @@ fn stirs(self: *Gallows, player: *const Player, tick: u32) void {
 
 // old wood: flakes off the first post, what ran down the others still runs
 fn drips(self: *const Gallows, scene: Scene) void {
+    if (scene.player.zombie.borne) return;
     const level = self.corpse.level;
     // known to the compiler, each: no divide while it runs
     const nth: i32 = switch (level) {

@@ -34,6 +34,8 @@ halts: bool = false,
 pushes: bool = false,
 /// he lies on one who does not give way: the lurch takes him no further
 stopped: bool = false,
+/// his crows still have what he holds in the air: nothing falls off it where it is not yet
+borne: bool = false,
 door: ZombieDoor = .{},
 /// what lies on the shovel: earth, bones, a skull on top
 heap: u2 = 0,

@@ -75,6 +75,8 @@ fn place(player: *const Player) u8 {
 }
 
 fn pose_of(player: *const Player) Pose {
+    // his crows have it: it hangs as at rest, whatever he does
+    if (player.fighter() != .shovel) return looped(.idle, player.mode_ticks);
     if (player.grip != null) return .{ .move = .hurt, .tick = 0 };
     return switch (player.mode) {
         .attack => fight_form_zombie_shovel.pose(player.move, player.mode_ticks, player.dir),
