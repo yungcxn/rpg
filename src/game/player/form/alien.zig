@@ -15,6 +15,7 @@ const alien_arms = @import("../../fight/form/alien/arms.zig");
 const form_pack = @import("form_pack");
 const player_form_alien_mantis = @import("alien/mantis.zig");
 const player_form_alien_lure = @import("alien/lure.zig");
+const player_form_alien_colony = @import("alien/colony.zig");
 const stored = @import("../../art/base/stored.zig");
 const SheetStrip = @import("engine:sheet/Strip.zig");
 const cell = @import("engine:sheet/cell.zig");
@@ -83,6 +84,7 @@ pub fn shown(player: *const Player) Shown {
         .arms => limbed(player),
         .mantis => player_form_alien_mantis.shown(player),
         .lure => player_form_alien_lure.shown(player),
+        .colony => player_form_alien_colony.shown(player),
     };
 }
 
@@ -91,8 +93,8 @@ pub fn ahead(player: *const Player) ?i32 {
     switch (player.alien.held.set) {
         .arms => return null,
         .mantis => {},
-        // his gaits are drawn at the even pace
-        .lure => if (player.mode == .walk or player.mode == .run) return null,
+        // their gaits are drawn at the even pace
+        .lure, .colony => if (player.mode == .walk or player.mode == .run) return null,
     }
     const now = shown(player).frame();
     const go: f32 = @floatFromInt(@as(i32, now.go) * fixed.one);
@@ -175,7 +177,7 @@ fn dashed(player: *const Player) u32 {
 pub fn body_of(now: Shown) ?form_pack.Piece {
     for (Tables.pieces(now.frame())) |piece| {
         const own = switch (now.set) {
-            .arms, .lure => true,
+            .arms, .lure, .colony => true,
             .mantis => piece.layer == mantis_body,
         };
         if (own) return piece;
@@ -250,6 +252,7 @@ test "with every weapon of his he gets ahead as he walks and runs" {
 test {
     _ = player_form_alien_mantis;
     _ = player_form_alien_lure;
+    _ = player_form_alien_colony;
     _ = @import("../../art/form/alien/test_limb.zig");
     _ = @import("../../art/form/alien/test_rig.zig");
     _ = @import("../../art/form/alien/lure/test_pen.zig");

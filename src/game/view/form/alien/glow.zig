@@ -1,4 +1,4 @@
-//! the light of the alien's own: Red Arms' fires, the Lure's lamps, coat, great lamp and beast
+//! the light of the alien's own: Red Arms' fires, the Lure's lamps and beast, the Colony's beads
 
 const Game = @import("../../../Game.zig");
 const blink = @import("../../blink.zig");
@@ -26,6 +26,7 @@ pub fn lights(game: *const Game, stands: [2]f32, sun: [3]f32, out: []layout.Ligh
     const player = &game.player;
     const there = player.drawn_id() == .alien and !player_form_alien_change.hidden(player);
     const seen = there and !blink.off(game);
+    if (game.runs.colony.awake) of_line(&lit, game, stands, seen);
     if (game.runs.lure.awake) of_lure(&lit, game, stands, seen);
     if (!arms.awake) return lit.n;
     lit.color = of_fire;
@@ -52,6 +53,32 @@ const burst_glows = 44.0;
 const burst_wide = 78.0;
 const blast_glows = 16.0;
 const blast_wide = 42.0;
+
+// the flame of the imp's bead, and what waits in the grass: he finds it by night
+fn of_line(lit: *Lit, game: *const Game, stands: [2]f32, seen: bool) void {
+    const colony = &game.runs.colony;
+    for (&colony.pictures.all) |*picture| {
+        const move = picture.move orelse continue;
+        const great = move == .fire_big;
+        if (!great and move != .fire or picture.frame() == null) continue;
+        lit.add(picture.at, if (great) 64 else 40, picture.up);
+    }
+    const fire = lit.color;
+    lit.color = pale;
+    if (seen and game.player.alien.held.set == .colony) {
+        lit.add(.{ stands[0], stands[1] + before_him }, pale_skin, 12);
+        for (&colony.trades) |*trade| if (trade.live and !trade.waits()) {
+            const spot = trade.spot(stands);
+            lit.add(spot.at, pale_bead + spot.size, @max(4, spot.up));
+        };
+    }
+    for (&colony.parts.all) |*part| if (part.live) lit.add(fixed.to_float(part.at), 15, 4);
+    lit.color = fire;
+}
+const pale = 0x9cc8ff;
+/// px his white skin shines round him, and a bead at its trade past its edge
+const pale_skin = 24.0;
+const pale_bead = 12.0;
 
 fn carried(lit: *Lit, game: *const Game, stands: [2]f32) void {
     const arms = &game.runs.redarms;

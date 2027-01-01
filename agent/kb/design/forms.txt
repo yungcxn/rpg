@@ -719,6 +719,12 @@ design forms: the user's decisions on the forms (morphs)
   in two tones, as in the picked preview; over a living foe only line and eyes, its face and blow
   stay readable. From level 2 on the land goes dark round the great lamp, a torn pool of light is
   left; the engine's gloom (shader/layout.zig Gloom) does it for any weapon that wants it.
+  The Colony as built (2027-01-01, the session's calls): a bead aims at who stands in his lane (13
+  px to a side) as the press comes, until it has left his arm, never after; the hound takes the
+  farthest. Thrown, it goes on without him; struck before that it stays first. A foe at his very
+  feet is struck too. The bead drops towards him, out from under the wreck. A pack leaves one, by
+  its last. Banger and cobra have no bead drawn: they give the flame and the wolf's jaw. By night
+  his white skin and the beads at work shine.
   The Lure alone is seen through whatever stands before him, always: his own gimmick, no other
   alien, form or the man (the user 2026-12-26, after the generic one for all was shown: "only ...
   on the lampfish-like alien as a special gimmick"). The look exactly as in the picked preview,

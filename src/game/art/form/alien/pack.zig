@@ -24,6 +24,12 @@ pub const Sheet = enum {
     lurefx,
     /// what comes up under the light, whom it has by marks, the torn ground it leaves
     lurebeast,
+    /// the Colony: him without his line
+    colony,
+    /// its beads: each trade round the bead's middle, what of it goes with the start and the foe
+    colonybead,
+    /// what they leave: blows, shorn and burnt grass, wind, fire, smoke, the oldest as it falls
+    colonyfx,
 
     /// the px of a picture's cell the feet stand on
     pub fn feet(_: Sheet) [2]i32 {
@@ -33,8 +39,8 @@ pub const Sheet = enum {
     /// drawn on the lawn, whose green shows in it
     pub fn on_ground(sheet: Sheet) bool {
         return switch (sheet) {
-            .armsfx, .mantisfx, .lurefx, .lurebeast => true,
-            .arms, .mantis, .lure => false,
+            .armsfx, .mantisfx, .lurefx, .lurebeast, .colonyfx => true,
+            .arms, .mantis, .lure, .colony, .colonybead => false,
         };
     }
 

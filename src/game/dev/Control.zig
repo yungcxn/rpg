@@ -916,6 +916,13 @@ pub const commands = [_]Command{
         .run = control_player.cmd_blood,
     },
     .{
+        .name = "beads",
+        .usage = "beads [kind].. the Colony's line: the sting, then a bead each (BeadLine.Kind " ++
+            "tags), no more than its level holds",
+        .sim = true,
+        .run = control_player.cmd_beads,
+    },
+    .{
         .name = "status",
         .usage = "status <i|player> <kind> [count] put count stacks (1 by default) of a " ++
             "status on mob i or the player, its rule's ticks and max; breathless: count " ++

@@ -1,0 +1,46 @@
+# perf scene: the alien's Colony at level 3 by night: seven beads at rest and running, lights through
+# a crowd, one worked on, a great one with its twins, the whole line as one beast, parts in the grass
+pause
+tree bare
+fx impact off
+weather clear
+clock 0
+form alien
+level colony 3
+weapon colony
+tp 516 590
+beads crab crab kite imp wolf skeleton
+tap down
+step 2
+spawn crab 519 592 0
+spawn crab 514 592 1
+spawn grazer 517 593 2
+spawn ogre 516 594 3
+step 30
+expect form=alien
+perf open
+tap attack
+step 27
+tap attack
+step 27
+tap attack
+step 27
+tap attack
+step 27
+hold attack
+step 120
+release attack
+step 60
+tap heavy
+step 130
+hold heavy
+step 90
+release heavy
+step 150
+hold left run
+step 60
+release left run
+step 30
+tap roll
+step 60
+perf close

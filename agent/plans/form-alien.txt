@@ -220,9 +220,8 @@ Held heavy (q and a 12-26): the bird while the vulture is in hand, with any othe
 all (scale.py, picked on page 2), the vulture in it as one fall. Accepted with page 6: the
 angler's case the same from every side. Lure: light with every lamp out calls one home; he stands
 while heavy is held; the beast bites under the lamp led last, at level 1 it swallows one foe.
-Colony: a pack of small mobs drops one bead; heavy let go early plays the beads that are awake;
-the skeleton drops its bead once it stays dead. Plumb: walls stop the stone, the edge of the
-screen does not.
+Colony: heavy let go early plays the beads that are awake. Plumb: walls stop the stone, the edge of
+the screen does not.
 
 SEEN THROUGH, the Lure alone (the user 2026-12-26: kb/design/forms.txt): built with his weapon.
 - the look: art/picks/alien-lure-beast-through-2.png px for px: a thin light line and his two eyes,

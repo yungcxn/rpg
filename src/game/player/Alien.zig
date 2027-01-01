@@ -7,11 +7,14 @@ const fight_form_alien = @import("../fight/form/alien.zig");
 const alien_arms = @import("../fight/form/alien/arms.zig");
 const fight_form_alien_mantis = @import("../fight/form/alien/mantis.zig");
 const fight_form_alien_lure = @import("../fight/form/alien/lure.zig");
+const fight_form_alien_colony = @import("../fight/form/alien/colony.zig");
 
 held: fight_form_alien.Held = .{},
 coal: alien_arms.Coal = .{},
 mantis: fight_form_alien_mantis.Carried = .{},
 lure: fight_form_alien_lure.Carried = .{},
+/// a swap and the change back leave it as it is
+colony: fight_form_alien_colony.Carried = .{},
 
 /// the level of the weapon in his hand
 pub fn held_level(self: *const Alien) u2 {
@@ -24,6 +27,7 @@ pub fn step(self: *Alien, doing: fight_form_alien_mantis.Carried.Doing, ticks: u
         .arms => {},
         .mantis => self.mantis.step(doing, ticks),
         .lure => self.lure.step(doing == .strikes),
+        .colony => self.colony.step(),
     }
 }
 
@@ -40,7 +44,7 @@ pub fn swaps(self: *Alien) bool {
 /// a press has to wait: his blades are still on their way home
 pub fn waits(self: *const Alien, move: combat.Move, light: bool, ticks: u32, gain: usize) bool {
     return switch (self.held.set) {
-        .arms, .lure => false,
+        .arms, .lure, .colony => false,
         .mantis => fight_form_alien_mantis.waits(move, light, self.mantis, ticks, gain),
     };
 }
@@ -48,7 +52,7 @@ pub fn waits(self: *const Alien, move: combat.Move, light: bool, ticks: u32, gai
 /// a held move that goes in rounds is at the end of one
 pub fn round_over(self: *const Alien, move: combat.Move, ticks: u32) bool {
     return switch (self.held.set) {
-        .arms, .lure => true,
+        .arms, .lure, .colony => true,
         .mantis => fight_form_alien_mantis.round_over(move, ticks),
     };
 }
@@ -59,6 +63,7 @@ pub fn pressed(self: *const Alien, move: combat.Move, gain: usize) combat.Move {
         .arms => alien_arms.pressed(move, self.coal, gain),
         .mantis => fight_form_alien_mantis.pressed(move, self.mantis, gain),
         .lure => fight_form_alien_lure.pressed(move, self.lure, gain),
+        .colony => fight_form_alien_colony.pressed(move, self.colony, gain),
     };
 }
 
@@ -67,5 +72,6 @@ pub fn moves_on(self: *Alien, move: combat.Move, landed: bool, ticks: u32, gain:
         .arms => self.coal = alien_arms.moves_on(move, self.coal, landed, ticks, gain),
         .mantis => self.mantis = fight_form_alien_mantis.moves_on(move, self.mantis, ticks, gain),
         .lure => self.lure = fight_form_alien_lure.moves_on(move, self.lure, ticks, gain),
+        .colony => {},
     }
 }

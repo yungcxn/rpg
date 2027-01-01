@@ -77,6 +77,7 @@ pub const files = std.EnumArray(combat.Weapon, type).init(.{
     .redarms = @import("weapon/RedArms.zig"),
     .mantis = @import("weapon/Mantis.zig"),
     .lure = @import("weapon/Lure.zig"),
+    .colony = @import("weapon/Colony.zig"),
     .driven = @import("weapon/Driven.zig"),
     .door = @import("weapon/Door.zig"),
     .shovel = @import("weapon/Shovel.zig"),

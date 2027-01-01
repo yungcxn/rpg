@@ -501,8 +501,8 @@
           "title": "alien: Plumb in game: foes made weightless, the stone they fall to, thrown out",
           "state": "running",
           "notes": [
-            "01-01 all four keys written in scratch/alien/plumb_tree, builds, never seen running",
-            "two red tests, their fixes, what is left: plumb_report/report.txt",
+            "01-01 merged on main in scratch/alien/merged, tests written; nothing run or seen yet",
+            "how it goes in: agent/handoff/alien.txt; the rest: plumb_report/report.txt",
             "the user 01-01: a big foe with Lift still strikes (built so)"
           ]
         },
@@ -518,7 +518,7 @@
         {
           "id": "alien-colony-game",
           "title": "alien: the Colony in game: beads of felled mobs, next in line, the whole row",
-          "state": "running",
+          "state": "done",
           "notes": [
             "01-01 plays in scratch/alien/colony_tree, 19 of 20 tests; test-quick not run",
             "its sheets: take the tree's assets/alien, not tight/; left: colony_report/report.txt",
@@ -540,7 +540,7 @@
           "title": "alien: frame times of the change, Mantis and the new weapons kept as the baseline",
           "state": "ready",
           "notes": [
-            "kept 01-01: alien_lure, mantis, alien_change; each further weapon as it is merged"
+            "kept 01-01: alien_lure, mantis, alien_change, alien_colony; each further as it is merged"
           ]
         },
         {

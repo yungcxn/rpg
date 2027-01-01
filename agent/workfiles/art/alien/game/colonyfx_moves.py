@@ -17,7 +17,8 @@ def shown_(fn, l, n, turn=None, lay_=''):            # n phases of what fn(c) ha
         px and out.append(Frame({lay_: px}, 2))
     return out
 def turned_(px, way): return {(-y if way > 0 else y, x * way): c for (x, y), c in px.items()}      # what blew to the right blows down or up
-def mark(kind, w, h, big=0):                         # stands whole 60 of 100, then goes from its rim in six
+LIES = dict(mown=70, burnt=44, press=40)
+def mark(kind, w, h, big=0):                         # stands whole 60 of 100 of its life in the scenes (LIES, frames of two ticks), then goes from its rim in six
     out = []
     for i in range(7):
         c, me, co = stage_(1); c.t = round(100 * (.6 + .455 * i / 7)) if i else 0; co.marks = [(3 + big * 5, 0, w, h, 0, 100, kind)]; co.parts, co.motes = [], []; co.beads = []; co.n = 0; c.recs = []; _cord = colony.Colony.cord
@@ -25,12 +26,14 @@ def mark(kind, w, h, big=0):                         # stands whole 60 of 100, t
         try: co.draw(c)
         finally: colony.Colony.cord = _cord
         px = {(x - 3 - big * 5, y): v for r in c.recs if r.flat for (x, y), v in r.px.items()}
-        if px: out.append(Frame({'': px}, 2))
+        if px: out.append(Frame({'': laid(px) if kind == 'press' else px}, round((.152 if i else 1.2) * LIES[kind])))
     return out
+def laid(px):                                        # the game's lawn is the mockup's dark green: pressed blades catch the light, in short streaks that lean away from the middle
+    return {(x, y): 'l' if c == 'g' and (x * (1 if x > 0 else -1) + 2 * y) % 5 < 2 else c for (x, y), c in px.items()}
 def nest():
     out = []
     for i in range(5):
-        c, me, co = stage_(1); p = colony.Part('sting', 0, 0); p.t = 5 * i; co.parts = [p]; co.beads = []; co.n = 0; c.recs = []; co.draw(c); out.append(Frame({'': {q: v for r in c.recs if r.flat for q, v in r.px.items()}}, 10))
+        c, me, co = stage_(1); p = colony.Part('sting', 0, 0); p.t = 5 * i; co.parts = [p]; co.beads = []; co.n = 0; c.recs = []; co.draw(c); out.append(Frame({'': laid({q: v for r in c.recs if r.flat for q, v in r.px.items()})}, 10))
     return out
 def cracked(kind, l):                                # puffed() of colony.py: it falls as <kind>_small 3, lies a frame, then its halves go apart, then smoke
     px = bead(kind, l, 0, 0, 0, 0, True); return [Frame({n: {(a + s_ * g, e - 8 + g // 2): v for (a, e), v in px.items() if (a + (e // 2) % 2 > 0) == (s_ > 0)} for n, s_ in (('left', -1), ('right', 1))}, 2) for g in range(1, 6)]

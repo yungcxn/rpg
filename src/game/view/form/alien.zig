@@ -25,6 +25,7 @@ const player_form_alien_change = @import("../../player/form/alien/change.zig");
 const view_form_alien_change = @import("alien/change.zig");
 const view_form_alien_mantis = @import("alien/mantis.zig");
 const view_form_alien_lure = @import("alien/lure.zig");
+const view_form_alien_colony = @import("alien/colony.zig");
 const blink = @import("../blink.zig");
 const key_bias = @import("../key_bias.zig");
 const RedArms = @import("../../system/weapon/RedArms.zig");
@@ -40,9 +41,9 @@ const max_own_fires = 8;
 const max_fires = Fires.most_flames + 3 * Fires.most_pictures + 6;
 pub const max_sprites = max_runs + max_own_fires + max_fires + alien_on_ground.max_sprites +
     view_form_alien_change.max_sprites + view_form_alien_mantis.max_sprites +
-    view_form_alien_lure.max_sprites;
+    view_form_alien_lure.max_sprites + view_form_alien_colony.max_sprites;
 pub const max_ground = alien_on_ground.max_ground + view_form_alien_mantis.max_ground +
-    view_form_alien_lure.max_ground;
+    view_form_alien_lure.max_ground + view_form_alien_colony.max_ground;
 /// px over the view: under all that stands
 const under_all = 100;
 
@@ -65,6 +66,7 @@ pub fn add(sorted: *Sorted, game: *const Game, look: GameView, cam: [2]f32) void
     view_form_alien_change.add(sorted, &layer, game, cam);
     view_form_alien_mantis.add(sorted, &layer, game, look, cam);
     view_form_alien_lure.add(sorted, &layer, game, look, cam);
+    view_form_alien_colony.add(sorted, &layer, game, look, cam);
     if (player.drawn_id() != .alien or player.alien.held.set != .arms) return;
     if (blink.off(game)) return;
     if (player_form_alien_change.hidden(player)) return;
@@ -388,6 +390,7 @@ const Arms = alien_pack.Tables.Of(.arms);
 test {
     _ = view_form_alien_mantis;
     _ = view_form_alien_lure;
+    _ = view_form_alien_colony;
 }
 
 test "his limbs in every frame of every move keep to their sprites" {

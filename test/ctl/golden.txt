@@ -1293,3 +1293,58 @@ release heavy
 step 110
 golden lure_last_light_night
 step 200
+# the alien's Colony: a felled mob's bead in its nest beside the wreck and one more than the line
+# holds, the whole line as one beast, the beads and his skin by night
+fresh
+form alien
+clock 12
+level colony 1
+weapon colony
+tp 516 590
+beads wolf kite
+tap right
+step 30
+spawn grazer 519 590 0
+step 2
+crack 0
+crack 0
+crack 0
+crack 0
+tap attack
+step 60
+hold left
+step 14
+release left
+step 20
+golden colony_bead_lies
+hold right
+step 40
+release right
+step 12
+golden colony_oldest_falls
+step 60
+level colony 3
+tp 516 590
+step 1
+beads crab kite wolf grazer imp collie
+tap right
+step 30
+hold heavy
+step 100
+spawn grazer 519 590 0
+release heavy
+step 84
+golden colony_beast
+step 80
+mob 0 down 1
+clock 0
+tp 516 590
+tap right
+step 60
+spawn grazer 519 590 0
+tap attack
+step 27
+tap attack
+step 20
+golden colony_lights_night
+step 60

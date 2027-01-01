@@ -9,6 +9,7 @@ const fight_form_zombie = @import("../../fight/form/zombie.zig");
 const system_form_cyborg = @import("../../system/form/cyborg.zig");
 const fight_form_wolf = @import("../../fight/form/wolf.zig");
 const fight_form_alien = @import("../../fight/form/alien.zig");
+const BeadLine = @import("../../fight/form/alien/BeadLine.zig");
 const fight_form_pirate = @import("../../fight/form/pirate.zig");
 const weapon_set = @import("../../fight/form/vampire/weapon_set.zig");
 const combat = @import("../../fight/combat.zig");
@@ -101,6 +102,20 @@ pub fn cmd_blood(call: Control.Call) ?[]const u8 {
         return "err bad count";
     if (stacks > Blood.max) return "err too many stacks";
     call.game.player.blood = .{ .stacks = stacks };
+    return "ok";
+}
+
+pub fn cmd_beads(call: Control.Call) ?[]const u8 {
+    const alien = &call.game.player.alien;
+    const line = &alien.colony.line;
+    const level = alien.held_level();
+    line.* = .{};
+    while (call.args.next()) |named| {
+        const kind = std.meta.stringToEnum(BeadLine.Kind, named) orelse return "err no such bead";
+        if (kind == .sting) return "err it has its sting";
+        if (line.n == BeadLine.holds[level - 1]) return "err the line is full";
+        _ = line.takes(kind, level);
+    }
     return "ok";
 }
 

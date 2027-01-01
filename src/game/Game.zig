@@ -789,7 +789,7 @@ fn step_mobs(self: *Game) void {
 fn blinds(self: *const Game) *const Blinds {
     if (self.player.form != .alien) return &self.runs.night.blinds;
     return switch (self.player.alien.held.set) {
-        .arms, .mantis => &self.runs.mantis.blinds,
+        .arms, .mantis, .colony => &self.runs.mantis.blinds,
         .lure => &self.runs.lure.blinds,
     };
 }

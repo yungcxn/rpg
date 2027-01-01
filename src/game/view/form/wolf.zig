@@ -153,6 +153,7 @@ pub fn lift(game: *const Game, i: usize, sprite: *layout.Sprite) void {
         runs.casket.height(i, game.tick),
         runs.mantis.height(i, game.tick),
         runs.lure.height(i, game.tick),
+        runs.colony.height(i, game.tick),
     ));
 }
 
