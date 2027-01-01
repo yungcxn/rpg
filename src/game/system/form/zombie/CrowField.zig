@@ -5,6 +5,8 @@ phase: Phase = .sits,
 /// ticks in it
 age: u16 = 0,
 clock: u32 = 0,
+/// ticks until the old one asks again who comes
+hushed: u16 = 0,
 /// the side of it he is on
 south: bool = true,
 /// nobody is held up in it
@@ -21,6 +23,7 @@ const fixed = @import("engine:fixed.zig");
 const ease = @import("engine:ease.zig");
 const trig = @import("engine:trig.zig");
 const Rng = @import("engine:Rng.zig");
+const arm_sound = @import("../../weapon/arm_sound.zig");
 const shambles = @import("../../../overworld/things/shambles.zig");
 const Scene = @import("../../Scene.zig");
 const form_gate = @import("../gate.zig");
@@ -66,6 +69,15 @@ const part_frames = 8;
 /// px they drive a man at least, and how far from the edge he ends
 const drives_px = 28;
 const ends_px = 22;
+
+// frames after they let go or close up that the first, the most, the last are down
+const lands_at = [_]u16{ 18, 21, 24 };
+// frames it has sat on his shoulder as it speaks to him
+const speaks_at = 8;
+// he who walks to and fro before them is asked once
+const asks_again_ticks = 360;
+const wander_most = 5;
+const take_salt = 0x0C80;
 
 // px off its foot, y down, and off the ground: the last four sit in the dead trees
 const homes = [_][3]f32{
@@ -126,6 +138,11 @@ pub const Bird = struct {
         return (vec(self.was) + vec(self.pos)) * @as(@Vector(3, f32), @splat(0.5));
     }
 
+    /// it has gone to his shoulder
+    fn is_his(self: *const Bird) bool {
+        return self.act == .rides or self.act == .flies_to_him;
+    }
+
     pub fn is_up(self: *const Bird) bool {
         return switch (self.act) {
             .sits, .rides => false,
@@ -184,6 +201,7 @@ pub fn reset(self: *CrowField, scene: Scene) void {
 
 /// after the player and the mobs, every tick
 pub fn step(self: *CrowField, scene: Scene) void {
+    self.hushed -|= 1;
     const him: Him = .of(scene);
     if (@max(@abs(him.at[0]), @abs(him.at[1])) > asleep_px) {
         if (self.phase == .drives) let_go(scene, self.south);
@@ -224,22 +242,50 @@ fn enter(self: *CrowField, scene: Scene, phase: Phase, him: Him) void {
     self.phase = phase;
     self.age = 0;
     switch (phase) {
-        .sits, .looks => {},
-        .drives => self.rise(scene, him),
+        .sits => if (was == .settles) {
+            if (him.is_dead) says(scene, "shut") else says(scene, "calm");
+        },
+        .looks => {
+            if (self.hushed == 0) says(scene, "looks");
+            self.hushed = asks_again_ticks;
+        },
+        .drives => {
+            self.rise(scene, him);
+            self.hushed = asks_again_ticks;
+            says(scene, "rises_great");
+        },
         .settles => {
-            if (was == .drives) let_go(scene, self.south);
+            if (was == .drives) {
+                let_go(scene, self.south);
+                says(scene, "lets");
+            }
+            if (self.birds[rider].is_his()) says(scene, "leaves");
             for (&self.birds, 0..) |*bird, nth| {
                 if (bird.act == .sits and bird.aside == 0) continue;
                 bird.aside = 0;
                 bird.flies(.flies_home, 18 + nth % 6, 10, nth % 5);
             }
         },
-        .parts => for (self.birds[0..on_ground], homes[0..on_ground], 0..) |*bird, home, nth| {
-            const in_his_way = 15;
-            if (@abs(home[0]) >= in_his_way or bird.aside != 0) continue;
-            goes_aside(bird, if (home[0] >= 0) 11 else -11, nth * 5 % 14);
+        .parts => {
+            says(scene, "aside");
+            for (self.birds[0..on_ground], homes[0..on_ground], 0..) |*bird, home, nth| {
+                const in_his_way = 15;
+                if (@abs(home[0]) >= in_his_way or bird.aside != 0) continue;
+                goes_aside(bird, if (home[0] >= 0) 11 else -11, nth * 5 % 14);
+            }
         },
     }
+}
+
+// where the field is, by its label in recipe/form/zombie/crow_field.zig
+fn says(scene: Scene, comptime label: []const u8) void {
+    says_from(scene, label, .{ foot[0], foot[1] });
+}
+
+fn says_from(scene: Scene, comptime label: []const u8, at: [2]f32) void {
+    const take = Rng.hash(scene.tick, take_salt) & 1;
+    const sound = arm_sound.id("crow_field_" ++ label, 0, take);
+    arm_sound.heard(scene, sound, at, scene.wander(wander_most));
 }
 
 fn goes_aside(bird: *Bird, px: f32, waits: usize) void {
@@ -300,30 +346,47 @@ fn frame(self: *CrowField, scene: Scene, him: Him) void {
     const frames = self.age / frame_ticks;
     switch (self.phase) {
         .drives => if (frames >= strike_frames) {
+            if (frames == strike_frames) says(scene, "wall");
+            if (frames == strike_frames + turns_at) says(scene, "turned");
             const at = scene.player.feet_middle();
             if (frames % 3 == 0) scene.parts.burst(.plume, at, 12, 2, 1.1, 0.8);
             if (frames % 8 == 2) scene.juice.shake = @max(scene.juice.shake, 2);
         },
-        .looks, .parts => if (him.is_dead) self.make_room(him, frames),
-        .sits, .settles => {},
+        .looks, .parts => if (him.is_dead) self.make_room(scene, him, frames),
+        .settles => {
+            if (frames == lands_at[0]) says(scene, "lands1");
+            if (frames == lands_at[1] or frames == lands_at[2]) says(scene, "lands2");
+        },
+        .sits => {},
     }
     for (&self.birds, 0..) |*bird, nth| self.fly(scene, bird, nth, him);
 }
 
 // nobody is trodden on; one comes along as long as he goes quietly
-fn make_room(self: *CrowField, him: Him, frames: usize) void {
+fn make_room(self: *CrowField, scene: Scene, him: Him, frames: usize) void {
     for (self.birds[0..on_ground]) |*bird| {
         if (bird.act != .sits) continue;
         const dx = bird.pos[0] - foot[0] - him.at[0];
         const dy = bird.pos[1] - foot[1] - him.at[1];
-        if (@abs(dx) < 12 and @abs(dy) < 9) goes_aside(bird, if (dx >= 0) 15 else -15, 0);
+        if (@abs(dx) >= 12 or @abs(dy) >= 9) continue;
+        goes_aside(bird, if (dx >= 0) 15 else -15, 0);
+        says_from(scene, "hop", .{ bird.pos[0], bird.pos[1] });
     }
     const one = &self.birds[rider];
     if (self.phase != .parts) return;
-    const rides = one.act == .rides or one.act == .flies_to_him;
-    if (rides and !him.is_calm) return one.flies(.flies_home, 20, 10, 0);
+    const rides = one.is_his();
+    if (rides and !him.is_calm) {
+        says(scene, "leaves");
+        return one.flies(.flies_home, 20, 10, 0);
+    }
+    if (one.act == .rides) {
+        one.k +|= 1;
+        if (one.k == one.n + speaks_at) says(scene, "near");
+    }
     const may = one.act == .sits and him.is_calm and him.gap <= 0;
-    if (!rides and may and frames >= part_frames) one.flies(.flies_to_him, 16, 10, 0);
+    if (rides or !may or frames < part_frames) return;
+    one.flies(.flies_to_him, 16, 10, 0);
+    says(scene, "up");
 }
 
 const Seat = struct { [3]f32, bool };
@@ -386,6 +449,7 @@ fn fly(self: *const CrowField, scene: Scene, bird: *Bird, nth: usize, him: Him) 
         bird.pos = to;
         bird.left = left;
         if (lands != .harries) bird.dip = 2.2;
+        if (lands == .rides) says(scene, "rides");
         return;
     }
     const share = @as(f32, @floatFromInt(bird.k)) / @as(f32, @floatFromInt(bird.n));

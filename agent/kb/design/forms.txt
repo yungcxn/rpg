@@ -814,6 +814,7 @@ design forms: the user's decisions on the forms (morphs)
   creak is shorter there, his stride is 0.4 s, on the page 0.6.
   By night the last door lights the grass and him, and so do the fires it leaves (the session,
   2027-01-01: the check of his six pairs found it black but for its flames).
+  The old screen lights nothing, by night too: its light is dead (the user 2027-01-01, q and a).
   The door sounds as a lid that is not empty (the user 2026-12-31, "2C"): each blow it keeps is
   answered from inside, by one knock more each time, and the burst lets all of them out. In game.
   The sword is drawn out of him as out of a sheath, longer with every blow; the shovel's digging is
@@ -853,7 +854,8 @@ design forms: the user's decisions on the forms (morphs)
   1.2 s, push him 28 px or right out of the field, and do no harm. Who walks by a crow as the
   zombie makes it hop aside; the rider leaves as he strikes or lurches, and once he is 50 px on. A
   wall from both sides, as the others: changed back behind it he changes again to leave. It never
-  closes on a mob. Mute until its sounds are picked.
+  closes on a mob. Its sounds: One Asks (the user 2027-01-01): an old crow asks, the field
+  shouts him down, the old one has the last word; to him they only chuckle.
 - form gates (2026-12-04): the werewolf runs through fire; a mist barrier only the vampire
   passes; every ability's first level a found tool item, each form's first base attack from
   the start; weapons and special right hand items human only, the left hand every form;

@@ -53,7 +53,11 @@ pub fn id(comptime name: []const u8, level: usize, nth: usize) recipe.Id {
 }
 
 fn takes_of(comptime name: []const u8) []const [levels]recipe.Id {
-    if (@hasField(recipe.Id, name)) return &.{@splat(@field(recipe.Id, name))};
+    if (@hasField(recipe.Id, name)) {
+        const same: [levels]recipe.Id = @splat(@field(recipe.Id, name));
+        if (!@hasField(recipe.Id, name ++ "_b")) return &.{same};
+        return &.{ same, @splat(@field(recipe.Id, name ++ "_b")) };
+    }
     const first = by_level(name, "");
     if (!@hasField(recipe.Id, name ++ "_3_b")) return &.{first};
     return &.{ first, by_level(name, "_b") };
@@ -76,6 +80,7 @@ test "a blow has two takes in turn, a hold one sound at every level, repeats dif
     try t.expectEqual(recipe.Id.cyborg_punch_load5_hold, id("cyborg_punch_load5_hold", 1, 0));
     try t.expectEqual(recipe.Id.flag_light_over_hit_2_b, id("flag_light_over_hit", 1, 1));
     try t.expectEqual(recipe.Id.flag_axe_big_3, id("flag_axe_big", 0, 0));
+    try t.expectEqual(recipe.Id.root_plough_heel_b, id("root_plough_heel", 2, 1));
     var sounds: Sounds = .empty;
     play(&sounds, "cyborg_staff_swing", 0, 0);
     play(&sounds, "cyborg_staff_jump", 0, 1);

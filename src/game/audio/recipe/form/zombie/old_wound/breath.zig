@@ -31,10 +31,6 @@ const opens: Mouth = .{
     .louds = .{ 1.1, 1.1, 0.7, 0.3 },
 };
 
-fn along(a: f32, b: f32, share: f32) f32 {
-    return a + (b - a) * std.math.clamp(share, 0, 1);
-}
-
 /// let out: the open mouth closes to nothing, a little voice at its start only
 /// numbers: seconds, metres of throat, voice 0 to 1, catches in it
 fn sigh(ask: Ask) Error!Samples {
@@ -61,9 +57,9 @@ fn sigh(ask: Ask) Error!Samples {
         const air = (signal.white(&rng) * 0.55 * wanders + spoken) * push * held;
         var heard: f32 = 0;
         for (&mouth, closes.from, closes.to, closes.louds) |*band, a, b, loud| {
-            heard += band.next(air, along(a, b, k * 1.15) * size, 4).band * loud;
+            heard += band.next(air, stuff.along(a, b, k * 1.15) * size, 4).band * loud;
         }
-        sample.* = dull.next(heard, along(5200, 1500, k), 0.7).low;
+        sample.* = dull.next(heard, stuff.along(5200, 1500, k), 0.7).low;
     }
     return dice.finished(out, 0.004, 0.08);
 }
@@ -91,7 +87,7 @@ fn gasp(ask: Ask) Error!Samples {
         const air = (signal.white(&rng) * 0.6 * wanders + spoken) * push;
         var heard: f32 = 0;
         for (&mouth, opens.from, opens.to, opens.louds) |*band, a, b, loud| {
-            heard += band.next(air, along(a, b, k) * size, 4.5).band * loud;
+            heard += band.next(air, stuff.along(a, b, k) * size, 4.5).band * loud;
         }
         sample.* = heard;
     }

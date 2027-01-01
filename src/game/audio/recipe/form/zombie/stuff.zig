@@ -159,6 +159,10 @@ pub const Gust = struct {
     }
 };
 
+pub fn along(a: f32, b: f32, share: f32) f32 {
+    return a + (b - a) * std.math.clamp(share, 0, 1);
+}
+
 /// a held sound lasts as long as its loop asks, another as its number says
 pub fn lasts(ask: Maker.Ask, index: usize, otherwise: f32) f32 {
     return if (ask.seconds > 0) ask.seconds else ask.number(index, otherwise);

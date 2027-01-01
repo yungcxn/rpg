@@ -35,7 +35,12 @@ fn caw(ask: Ask) Error!Samples {
     for (0..count) |k| {
         const nth: f32 = @floatFromInt(k);
         const long = says * dice.between(&rng, 0.82, 1.15);
-        const one = try crow(ask.gpa, &rng, hz * dice.between(&rng, 0.93, 1.07), harsh, long);
+        const call: Call = .{
+            .hz = hz * dice.between(&rng, 0.93, 1.07),
+            .harsh = harsh,
+            .long = long,
+        };
+        const one = try one_call(ask.gpa, &rng, plain, call);
         defer ask.gpa.free(one);
         const at = @max(0, nth * gap * dice.between(&rng, 0.93, 1.07));
         signal.add(out, one, at, dice.between(&rng, 0.75, 1));
@@ -43,8 +48,19 @@ fn caw(ask: Ask) Error!Samples {
     return dice.finished(out, 0.001, 0.02);
 }
 
-fn crow(gpa: std.mem.Allocator, rng: *Rng, hz: f32, harsh: f32, long: f32) Error!Samples {
-    const out = try signal.silence(gpa, long);
+/// how a call goes: its pitch as shares of its hz, its loudness, over its length
+pub const Saying = struct { line: Throat.Curve, loud: Throat.Curve };
+
+pub const plain: Saying = .{
+    .line = &.{ .{ 0, 0.8 }, .{ 0.16, 1.1 }, .{ 0.55, 1.03 }, .{ 1, 0.76 } },
+    .loud = &.{ .{ 0, 0 }, .{ 0.07, 1 }, .{ 0.65, 0.8 }, .{ 1, 0 } },
+};
+
+pub const Call = struct { hz: f32, harsh: f32, long: f32 };
+
+pub fn one_call(gpa: std.mem.Allocator, rng: *Rng, saying: Saying, call: Call) Error!Samples {
+    const harsh = call.harsh;
+    const out = try signal.silence(gpa, call.long);
     var phases: [2]f32 = .{ 0, 0.4 };
     var tubes: [4]signal.Filter = @splat(.{});
     var wander: signal.Filter = .{};
@@ -52,10 +68,8 @@ fn crow(gpa: std.mem.Allocator, rng: *Rng, hz: f32, harsh: f32, long: f32) Error
     var chaos: f32 = 0.37;
     var loud: f32 = 1;
     for (out, 0..) |*sample, i| {
-        const share = signal.seconds_at(i) / long;
-        const line = hz * Throat.at(&.{
-            .{ 0, 0.8 }, .{ 0.16, 1.1 }, .{ 0.55, 1.03 }, .{ 1, 0.76 },
-        }, share);
+        const share = signal.seconds_at(i) / call.long;
+        const line = call.hz * Throat.at(saying.line, share);
         const shake = 1 + (0.8 + 2.4 * harsh) * wander.next(signal.white(rng), 95, 0.7).low;
         const last = phases[0];
         // each beat of the folds closes harder or softer than the last, by no rule heard as one
@@ -76,9 +90,7 @@ fn crow(gpa: std.mem.Allocator, rng: *Rng, hz: f32, harsh: f32, long: f32) Error
         heard += tubes[1].next(source, 1480 + 420 * wide, 5).band * 1.6 * wide;
         heard += tubes[2].next(source, 2900, 4).band * 0.7 * wide;
         heard += tubes[3].next(source, 4300, 3).band * 0.25 * wide;
-        sample.* = heard * Throat.at(&.{
-            .{ 0, 0 }, .{ 0.07, 1 }, .{ 0.65, 0.8 }, .{ 1, 0 },
-        }, share);
+        sample.* = heard * Throat.at(saying.loud, share);
     }
     signal.level(out, 0.95);
     _ = signal.bent(out, 1.2 + 1.2 * harsh);

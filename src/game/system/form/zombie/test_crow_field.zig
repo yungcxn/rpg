@@ -7,6 +7,7 @@ const shambles = @import("../../../overworld/things/shambles.zig");
 const world_grid = @import("../../../world/grid.zig");
 const Game = @import("../../../Game.zig");
 const test_util = @import("../../test_util.zig");
+const test_heard = @import("../../weapon/test_heard.zig");
 const CrowField = @import("CrowField.zig");
 
 const t = std.testing;
@@ -155,4 +156,78 @@ test "there is no way round it to the butcher" {
     try t.expect(!try test_util.goes_round(&game.solid, outside, clearing));
     shambles.way.close(&game.solid, false);
     try t.expect(try test_util.goes_round(&game.solid, outside, clearing));
+}
+
+const Log = test_heard.Log("crow_field");
+
+// until he is as far down as `to`, or up
+fn walks(log: *Log, game: *Game, to: i32) !void {
+    for (0..900) |_| {
+        const off = to - down_of(game);
+        if (off == 0) return;
+        game.vitals.form_time = 60_000;
+        try log.run(game, if (off < 0) north else south, 1);
+    }
+    return error.NeverThere;
+}
+
+test "one asks who comes, they shout him down; he stands before them and is not asked again" {
+    var game = stands(.human, .{ 0, 70 });
+    var log: Log = .{};
+    try walks(&log, &game, 40);
+    try log.is(&.{"looks"});
+    for (0..60) |_| {
+        try log.run(&game, north, 1);
+        if (game.crow_field.phase == .drives) break;
+    }
+    try log.run(&game, .empty, 400);
+    try log.is(&.{
+        "looks", "rises_great", "wall", "turned", "lets", "lands1", "lands2", "lands2", "calm",
+    });
+}
+
+test "who walks to and fro before them is asked once, who comes back later again" {
+    var game = stands(.human, .{ 0, 70 });
+    var log: Log = .{};
+    for (0..4) |_| {
+        try walks(&log, &game, 42);
+        try walks(&log, &game, 62);
+    }
+    try log.is(&.{"looks"});
+    try log.run(&game, .empty, 400);
+    try walks(&log, &game, 42);
+    try log.is(&.{ "looks", "looks" });
+}
+
+test "to the zombie nobody shouts: they make room, one rides along and leaves him behind it" {
+    var game = stands(.zombie, .{ 0, 70 });
+    var log: Log = .{};
+    try walks(&log, &game, -84);
+    try log.run(&game, .empty, 90);
+    for ([_][]const u8{ "rises_great", "wall", "turned", "lets", "calm" }) |never| {
+        try t.expectEqual(0, log.count(never));
+    }
+    for ([_][]const u8{
+        "looks", "aside", "up", "rides", "near", "leaves", "lands1", "shut",
+    }) |once| {
+        errdefer std.debug.print("{s}\n", .{once});
+        try t.expectEqual(1, log.count(once));
+    }
+    try t.expect(log.count("hop") > 0);
+}
+
+test "a rider that is thrown off says so once" {
+    var game = stands(.zombie, .{ 0, 70 });
+    var log: Log = .{};
+    for (0..600) |_| {
+        game.vitals.form_time = 60_000;
+        try log.run(&game, north, 1);
+        if (game.crow_field.birds[CrowField.rider].act == .rides) break;
+    }
+    try log.run(&game, test_util.press(.attack), 1);
+    for (0..30) |_| {
+        game.vitals.form_time = 60_000;
+        try log.run(&game, .empty, 1);
+    }
+    try t.expectEqual(1, log.count("leaves"));
 }
