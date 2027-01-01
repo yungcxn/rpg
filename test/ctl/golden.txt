@@ -1155,3 +1155,33 @@ hold up
 step 146
 golden zombie_gate_opens
 release
+# his change, the Old Wound: the point out of his chest, on his knees with his chains, by night the
+# blade over his head and the light it lets back in
+fresh
+pause
+weather clear
+clock 12
+give thorn_ring
+thorn 3
+level driven 3
+tp 516 590
+hold right
+step 6
+release
+step 60
+tap morph
+step 28
+golden zombie_wound_through
+step 50
+golden zombie_wound_kneels
+step 60
+clock 23
+hold down
+step 6
+release
+step 40
+tap morph
+step 30
+golden zombie_wound_drawn
+step 40
+release

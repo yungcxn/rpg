@@ -73,8 +73,15 @@ pub const Sheet = enum {
     case,
     /// a tongue of fire by its height, for all of his that burns
     fire,
-    /// his own chains in pieces: a link lying flat, one on its edge, the iron at the end of each
+    /// his own chains in pieces: a link lying flat, one on its edge, the iron at the end of each;
+    /// r1 to r5 the same as they rust away
     chain,
+    /// his change in and back, by his body's level: him, his thorn, the man in each of his coats
+    change,
+    /// the sword in it by its own level, on the same ticks
+    changesteel,
+    /// what flies off and stays there, by the sword's level: it runs on past the change
+    changefx,
     /// the old gate that listens: wall, posts, beam, its bars a px higher each frame
     gate,
     /// the crows from three sides, the one that leads, what they tear off
@@ -98,6 +105,7 @@ pub const Sheet = enum {
             .him, .himsteel, .sword, .door, .doorslab, .shovel, .spade, .fire, .crows => false,
             .telly, .tube, .runner, .arm, .limb, .irons, .iron, .gallows, .post => false,
             .candle, .plough, .box, .case, .chain, .gate => false,
+            .change, .changesteel, .changefx => false,
         };
     }
 

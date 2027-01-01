@@ -1,0 +1,248 @@
+body 0 105 54 14 21
+body 1 448 0 17 29
+body 2 516 0 17 27
+body 3 481 0 15 28
+body 4 58 54 17 22
+body 5 550 0 16 27
+body 6 938 0 17 24
+body 7 533 0 17 27
+body 8 865 0 17 25
+body 9 465 0 16 28
+body 10 689 0 17 26
+body 11 706 0 16 26
+body 12 899 0 16 25
+body 13 0 54 15 23
+body 14 882 0 17 25
+body 15 15 54 15 23
+body 16 671 0 18 26
+body 17 75 54 15 21
+body 18 652 0 19 26
+body 19 181 54 15 20
+body 20 845 0 20 25
+body 21 90 54 15 21
+body 22 119 54 14 21
+body 23 632 0 20 26
+body 24 196 54 13 19
+body 25 566 0 22 26
+body 26 461 54 12 17
+body 27 588 0 22 26
+body 28 621 54 12 16
+body 29 433 54 14 17
+body 30 228 77 5 4
+body 31 233 77 5 4
+body 32 211 77 5 5
+body 33 1011 54 12 14
+body 34 826 54 18 14
+body 35 880 54 17 14
+body 36 931 54 16 14
+body 37 947 54 16 14
+body 38 736 54 19 15
+body 39 773 54 17 15
+body 40 676 54 20 15
+body 41 790 54 17 15
+body 42 655 54 21 15
+body 43 963 54 16 14
+body 44 696 54 20 15
+body 45 979 54 16 14
+body 46 95 77 14 13
+body 47 582 54 20 16
+body 48 34 77 16 13
+body 49 602 54 19 16
+body 50 897 54 17 14
+body 51 473 54 22 16
+body 52 914 54 17 14
+body 53 321 54 23 17
+body 54 844 54 18 14
+body 55 209 54 24 18
+body 56 862 54 18 14
+body 57 133 54 24 20
+body 58 807 54 19 14
+body 59 157 54 24 20
+body 60 0 77 17 13
+body 61 988 0 24 23
+body 62 128 77 17 12
+body 63 915 0 23 24
+body 64 145 77 16 12
+body 65 610 0 22 26
+body 66 447 54 14 17
+body 67 17 77 17 13
+body 68 344 54 23 17
+body 69 495 54 22 16
+body 70 633 54 22 15
+body 71 300 54 21 18
+body 72 367 54 22 17
+body 73 256 54 22 18
+body 74 389 54 22 17
+body 75 233 54 23 18
+body 76 411 54 22 17
+body 77 517 54 22 16
+body 78 539 54 22 16
+body 79 278 54 22 18
+body 80 561 54 21 16
+body 81 716 54 20 15
+body 82 755 54 18 15
+body 83 995 54 16 14
+body 84 50 77 15 13
+body 85 65 77 15 13
+body 86 80 77 15 13
+body 87 161 77 14 11
+body 88 175 77 13 11
+body 89 188 77 11 10
+body 90 109 77 19 12
+body 91 216 77 6 4
+body 92 222 77 6 4
+body 93 199 77 6 5
+body 94 205 77 6 5
+body 95 274 0 31 38
+body 96 137 0 32 41
+body 97 195 0 29 40
+body 98 496 0 20 27
+body 99 81 0 16 47
+body 100 423 0 25 30
+body 101 0 0 19 54
+body 102 38 0 16 50
+body 103 305 0 31 38
+body 104 241 0 33 39
+body 105 336 0 33 37
+body 106 19 0 19 54
+body 107 224 0 17 40
+body 108 54 0 27 49
+body 109 30 54 28 22
+body 110 369 0 19 37
+body 111 955 0 33 23
+body 112 806 0 39 25
+body 113 722 0 43 25
+body 114 169 0 26 41
+body 115 97 0 19 43
+body 116 765 0 41 25
+body 117 388 0 35 36
+body 118 116 0 21 42
+into down 0 ticks 8
+into down 1 ticks 6 at steel:0,95,114
+into down 2 ticks 2 at steel:1,92,113
+into down 3 ticks 2 at steel:2,92,112
+into down 4 ticks 2 at steel:3,94,111
+into down 5 ticks 2 at usteel:4,98,88 steel:5,93,110
+into down 6 ticks 2 at usteel:6,98,85 steel:7,92,109
+into down 7 ticks 4 at usteel:8,98,84 steel:9,92,109
+into down 8 ticks 2 at usteel:6,98,85 steel:10,92,109
+into down 9 ticks 2 at usteel:6,98,85 steel:11,93,109
+into down 10 ticks 2 at usteel:6,98,87 steel:12,93,111
+into down 11 ticks 2 at usteel:6,99,87 steel:13,95,111
+into down 12 ticks 2 at usteel:14,99,86 steel:15,93,110
+into down 13 ticks 2 at usteel:16,100,86 steel:17,93,111
+into down 14 ticks 2 at usteel:18,100,86 steel:19,94,110
+into down 15 ticks 2 at usteel:20,99,87 steel:21,92,110
+into down 16 ticks 2 at usteel:20,100,88 steel:22,94,111
+into down 17 ticks 2 at usteel:23,100,90 steel:24,94,114
+into down 18 ticks 2 at usteel:25,100,91 steel:26,95,115
+into down 19 ticks 2 at usteel:27,100,93 steel:28,94,117
+into down 20 ticks 2 at usteel:29,106,100 steel:30,102,119
+into down 21 ticks 2 at usteel:29,106,101 steel:30,102,120
+into down 22 ticks 22 at usteel:29,106,102 steel:31,102,121
+into down 23 ticks 2 at usteel:29,106,102 steel:30,102,121
+into down 24 ticks 10 at usteel:29,106,102 steel:32,102,120
+into down 25 ticks 2 at usteel:29,106,101 steel:32,102,119
+into down 26 ticks 4 at usteel:29,106,100 steel:32,102,118
+into down 27 ticks 4 at usteel:29,106,99 steel:32,102,117
+into down 28 ticks 4 at usteel:29,106,98 steel:32,102,116
+into up 0 ticks 8
+into up 1 ticks 6 at usteel:33,105,105
+into up 2 ticks 2 at usteel:34,105,104
+into up 3 ticks 2 at usteel:35,105,103
+into up 4 ticks 2 at usteel:36,105,102
+into up 5 ticks 2 at usteel:37,105,100 steel:38,87,103
+into up 6 ticks 2 at usteel:39,105,98 steel:40,86,102
+into up 7 ticks 2 at usteel:41,105,98 steel:42,85,102
+into up 8 ticks 2 at usteel:41,105,99 steel:42,85,103
+into up 9 ticks 2 at usteel:43,105,99 steel:44,86,102
+into up 10 ticks 2 at usteel:45,105,99 steel:44,86,102
+into up 11 ticks 2 at usteel:46,105,102 steel:47,85,104
+into up 12 ticks 2 at usteel:48,106,103 steel:49,86,103
+into up 13 ticks 2 at usteel:50,105,104 steel:51,83,102
+into up 14 ticks 2 at usteel:52,106,105 steel:53,83,99
+into up 15 ticks 2 at usteel:54,104,106 steel:55,82,96
+into up 16 ticks 2 at usteel:56,104,107 steel:57,83,94
+into up 17 ticks 2 at usteel:58,103,108 steel:59,83,94
+into up 18 ticks 2 at usteel:60,104,112 steel:61,83,94
+into up 19 ticks 2 at usteel:62,103,114 steel:63,85,93
+into up 20 ticks 2 at usteel:64,104,117 steel:65,87,93
+into up 21 ticks 2 at steel:66,88,98
+into up 22 ticks 2 at steel:66,88,99
+into up 23 ticks 24 at steel:66,88,100
+into up 24 ticks 12 at steel:66,88,101
+into up 25 ticks 4 at steel:66,88,100
+into up 26 ticks 4 at steel:66,88,99
+into up 27 ticks 4 at steel:66,88,98
+into right 0 ticks 8
+into right 1 ticks 6 at steel:67,102,110
+into right 2 ticks 2 at steel:68,102,109
+into right 3 ticks 2 at steel:69,102,108
+into right 4 ticks 2 at steel:70,102,107
+into right 5 ticks 2 at usteel:71,84,97 steel:72,102,104
+into right 6 ticks 2 at usteel:73,82,96 steel:74,101,104
+into right 7 ticks 4 at usteel:75,82,95 steel:76,103,103
+into right 8 ticks 2 at usteel:73,82,96 steel:77,101,104
+into right 9 ticks 2 at usteel:73,82,96 steel:78,101,104
+into right 10 ticks 2 at usteel:79,82,98 steel:80,101,106
+into right 11 ticks 2 at usteel:79,82,98 steel:81,101,106
+into right 12 ticks 2 at usteel:79,82,98 steel:82,101,106
+into right 13 ticks 2 at usteel:79,82,98 steel:83,101,106
+into right 14 ticks 2 at usteel:79,82,98 steel:84,101,106
+into right 15 ticks 2 at usteel:79,82,98 steel:85,101,106
+into right 16 ticks 2 at usteel:79,82,99 steel:86,101,107
+into right 17 ticks 2 at usteel:79,82,101 steel:87,101,109
+into right 18 ticks 2 at usteel:79,82,103 steel:88,101,111
+into right 19 ticks 2 at usteel:79,82,105 steel:89,102,113
+into right 20 ticks 2 at usteel:90,84,108 steel:91,108,119
+into right 21 ticks 2 at usteel:90,84,109 steel:92,108,120
+into right 22 ticks 22 at usteel:90,84,110 steel:93,108,120
+into right 23 ticks 14 at usteel:90,84,110 steel:94,108,120
+into right 24 ticks 4 at usteel:90,84,109 steel:94,108,119
+into right 25 ticks 4 at usteel:90,83,108 steel:94,107,118
+into right 26 ticks 4 at usteel:90,83,107 steel:94,107,117
+back down 0 ticks 2 at usteel:29,106,98 steel:32,102,116
+back down 1 ticks 2 at usteel:29,106,99 steel:32,102,117
+back down 2 ticks 6 at usteel:29,106,100 steel:32,102,118
+back down 3 ticks 2 at usteel:29,107,100 steel:32,103,118
+back down 4 ticks 2 at usteel:29,106,100 steel:32,102,118
+back down 5 ticks 2 at usteel:29,107,100 steel:32,103,118
+back down 6 ticks 2 at usteel:95,99,82
+back down 7 ticks 2 at usteel:96,100,79
+back down 8 ticks 6 at usteel:97,104,78
+back down 9 ticks 2 at usteel:98,97,85
+back down 10 ticks 2 at usteel:99,99,63
+back down 11 ticks 2 at steel:100,85,96
+back down 12 ticks 2 at steel:101,83,109
+back down 13 ticks 2 at steel:102,85,114
+back down 14 ticks 28
+back up 0 ticks 2 at steel:66,88,98
+back up 1 ticks 8 at steel:66,88,99
+back up 2 ticks 2 at steel:66,89,99
+back up 3 ticks 2 at steel:66,88,99
+back up 4 ticks 2 at steel:66,89,99
+back up 5 ticks 2 at steel:103,79,82
+back up 6 ticks 2 at steel:104,77,79
+back up 7 ticks 6 at steel:105,76,78
+back up 8 ticks 2 at steel:106,93,73
+back up 9 ticks 2 at steel:107,95,75
+back up 10 ticks 2 at usteel:108,100,60
+back up 11 ticks 2 at usteel:109,101,91
+back up 12 ticks 2 at usteel:110,104,93
+back up 13 ticks 28
+back right 0 ticks 2 at usteel:90,83,107 steel:94,107,117
+back right 1 ticks 8 at usteel:90,84,108 steel:94,108,118
+back right 2 ticks 2 at usteel:90,85,108 steel:94,109,118
+back right 3 ticks 2 at usteel:90,84,108 steel:94,108,118
+back right 4 ticks 2 at usteel:90,85,108 steel:94,109,118
+back right 5 ticks 2 at usteel:111,72,99
+back right 6 ticks 2 at usteel:112,65,96
+back right 7 ticks 2 at usteel:113,62,95
+back right 8 ticks 2 at usteel:113,61,94
+back right 9 ticks 2 at usteel:113,60,94
+back right 10 ticks 2 at steel:114,87,78
+back right 11 ticks 2 at steel:115,92,70
+back right 12 ticks 2 at steel:116,99,85
+back right 13 ticks 2 at steel:117,107,99
+back right 14 ticks 2 at steel:118,109,103
+back right 15 ticks 28

@@ -191,6 +191,11 @@ def cell(level, f, p, held=None, off=None, under=None, over=None):
             if (x, y) not in g and all((x + a, y + b) in g for a, b in SIDES.values()): g[x, y] = 'k'
     if abs(p.fall) > 1: g = turned(g, (0, -3), p.fall); p.down_ = min(0, 1 - max(y for _, y in g)) if getattr(p, 'keep', None) is None else p.keep; g = moved(g, 0, p.down_)
     return Cell({**(under or {}), **g, **(over or {})}, True)
+def faced(p, d):                                     # a pose told from the side, seen from the front (d 1) or behind (-1)
+    if p.seen: return p
+    q = copy.copy(p); q.seen = 'down' if d > 0 else 'up'; q.pitch = math.degrees(math.atan(p.lean)) * .8 + p.tilt * .25; q.lean = q.tilt = q.fall = 0; q.head = (0, p.head[1] * .5); q.sword = (0, p.sword[1], p.sword[2])
+    side = lambda h, m: h and (m * (7 + .15 * abs(h[0])), h[1] + d * h[0] * .35)
+    q.near, q.far = side(p.near, -d), side(p.far, d); q.feet = p.feet and tuple((m * 3, y + d * x * .3) for (x, y), m in zip(p.feet, (-1, 1))); return q
 BODY = ('trunk', 'legs', 'head', 'near', 'far', 'ring', 'cuff', 'wound')
 def parts(level, f, p):
     """him in the layers the game lays, low to high: thorn behind, steel behind, himself, steel before, thorn before. the steel is the sword in his back at rest (its tip at his chest;

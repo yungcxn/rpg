@@ -192,7 +192,10 @@ pub fn cmd_weapon(call: Control.Call) ?[]const u8 {
 pub fn cmd_form(call: Control.Call) ?[]const u8 {
     const form = std.meta.stringToEnum(fight_form.Id, call.args.next() orelse "") orelse
         return "err no such form";
-    call.game.player.form = form;
+    const player = &call.game.player;
+    // a change that runs is over: it was another form's, as long as that one's
+    if (player.mode == .morph) player.set_mode(.idle);
+    player.form = form;
     return "ok";
 }
 

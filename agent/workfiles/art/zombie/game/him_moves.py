@@ -16,11 +16,7 @@ VIEW = dict(                                         # near is the hand with the
         lies=F(62, (11, -14), (-11, -16), (0, 0), 4, ((-4, 3), (4, 2)), (0, 0, -14)), up=F(34, (9, -5), (-9, -6), (0, 2), 4, ((-4, 0), (4, 1))), up2=F(10, None, None, (0, 1), 2, ((-3, 0), (3, 0)))))
 for _v, _p in VIEW.items():
     for _q in _p.values(): _q.seen = _v
-def faced(p, d):                                     # a pose told from the side, seen from the front (d 1) or behind (-1)
-    if p.seen: return p
-    q = copy.copy(p); q.seen = 'down' if d > 0 else 'up'; q.pitch = math.degrees(math.atan(p.lean)) * .8 + p.tilt * .25; q.lean = q.tilt = q.fall = 0; q.head = (0, p.head[1] * .5); q.sword = (0, p.sword[1], p.sword[2])
-    side = lambda h, m: h and (m * (7 + .15 * abs(h[0])), h[1] + d * h[0] * .35)
-    q.near, q.far = side(p.near, -d), side(p.far, d); q.feet = p.feet and tuple((m * 3, y + d * x * .3) for (x, y), m in zip(p.feet, (-1, 1))); return q
+faced = zombie.faced
 class Him(Zombie):
     """our actor for a film: no chains, one clock for breath and thorn, his facing stays, every side pose has its front and back"""
     steel = False; lock = False; still = None; named = None; t0 = 0      # t0: frames his sway is ahead of the film

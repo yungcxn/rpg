@@ -1,0 +1,537 @@
+body 0 536 214 6 12
+body 1 691 214 8 10
+body 2 320 214 11 13
+body 3 120 214 13 14
+body 4 982 189 16 17
+body 5 796 122 20 32
+body 6 42 122 22 37
+body 7 998 0 25 43
+body 8 726 0 28 48
+body 9 580 0 30 52
+body 10 512 0 32 58
+body 11 441 0 34 61
+body 12 328 0 37 67
+body 13 288 0 40 68
+body 14 245 0 43 69
+body 15 214 0 31 70
+body 16 181 0 33 72
+body 17 36 0 34 75
+body 18 0 0 36 79
+body 19 70 0 37 73
+body 20 176 230 2 2
+body 21 144 0 37 72
+body 22 542 214 28 11
+body 23 107 0 37 73
+body 24 382 79 38 40
+body 25 342 79 40 40
+body 26 714 79 38 38
+body 27 592 79 41 38
+body 28 299 79 43 40
+body 29 955 0 43 43
+body 30 864 0 46 44
+body 31 817 0 47 44
+body 32 303 159 28 28
+body 33 875 214 5 9
+body 34 933 214 5 8
+body 35 991 214 4 7
+body 36 114 230 3 5
+body 37 152 230 3 3
+body 38 117 230 3 5
+body 39 183 230 2 1
+body 40 182 230 1 2
+body 41 953 122 28 31
+body 42 196 189 20 22
+body 43 139 230 3 4
+body 44 958 214 7 7
+body 45 833 214 9 9
+body 46 652 214 12 10
+body 47 489 214 14 12
+body 48 286 214 17 13
+body 49 971 159 22 25
+body 50 947 159 24 25
+body 51 331 159 27 28
+body 52 120 159 29 30
+body 53 738 122 32 32
+body 54 320 122 35 35
+body 55 752 79 38 38
+body 56 169 79 41 41
+body 57 126 79 43 42
+body 58 910 0 45 44
+body 59 754 0 33 47
+body 60 693 0 33 48
+body 61 635 0 35 50
+body 62 544 0 36 52
+body 63 475 0 37 58
+body 64 365 0 38 61
+body 65 445 214 29 12
+body 66 403 0 38 61
+body 67 472 122 40 34
+body 68 952 79 42 37
+body 69 633 79 41 38
+body 70 674 79 40 38
+body 71 0 122 42 37
+body 72 909 79 43 37
+body 73 255 79 44 40
+body 74 210 79 45 40
+body 75 274 159 29 28
+body 76 148 230 2 4
+body 77 158 230 2 3
+body 78 160 230 2 3
+body 79 150 230 2 4
+body 80 76 230 2 6
+body 81 155 230 3 3
+body 82 924 122 29 31
+body 83 349 189 21 21
+body 84 142 230 3 4
+body 85 918 214 8 8
+body 86 822 214 11 9
+body 87 639 214 13 10
+body 88 474 214 15 12
+body 89 303 214 17 13
+body 90 38 214 36 15
+body 91 734 189 41 17
+body 92 398 189 46 19
+body 93 104 189 51 22
+body 94 844 159 57 25
+body 95 0 159 60 30
+body 96 512 122 65 33
+body 97 355 122 70 34
+body 98 420 79 75 39
+body 99 46 79 80 42
+body 100 19 189 31 23
+body 101 884 122 40 31
+body 102 216 189 33 21
+body 103 635 122 43 33
+body 104 301 189 24 21
+body 105 425 122 47 34
+body 106 510 189 26 19
+body 107 146 122 49 36
+body 108 249 189 27 21
+body 109 544 79 48 38
+body 110 50 189 28 23
+body 111 495 79 49 39
+body 112 944 189 19 17
+body 113 0 214 25 16
+body 114 809 79 51 37
+body 115 93 122 53 36
+body 116 218 122 56 35
+body 117 577 122 58 33
+body 118 678 122 60 32
+body 119 60 159 60 30
+body 120 149 159 61 29
+body 121 705 159 62 26
+body 122 779 159 65 25
+body 123 683 189 51 17
+body 124 65 230 4 6
+body 125 106 230 4 5
+body 126 131 230 4 4
+body 127 172 230 4 2
+body 128 135 230 4 4
+body 129 162 230 5 2
+body 130 629 189 54 17
+body 131 408 214 37 12
+body 132 167 230 5 2
+body 133 120 230 3 5
+body 134 145 230 3 4
+body 135 126 230 5 4
+body 136 44 230 6 6
+body 137 8 189 11 24
+body 138 767 159 12 26
+body 139 82 122 11 37
+body 140 210 159 14 29
+body 141 787 0 7 46
+body 142 816 122 15 32
+body 143 529 214 7 12
+body 144 195 122 16 36
+body 145 358 159 11 27
+body 146 790 79 19 38
+body 147 369 159 11 27
+body 148 0 79 20 43
+body 149 380 159 11 27
+body 150 794 0 23 45
+body 151 391 159 11 27
+body 152 670 0 23 50
+body 153 402 159 11 27
+body 154 610 0 25 51
+body 155 413 159 11 27
+body 156 64 122 18 37
+body 157 424 159 11 27
+body 158 211 122 7 36
+body 159 435 159 11 27
+body 160 770 122 26 32
+body 161 446 159 11 27
+body 162 881 189 21 17
+body 163 457 159 11 27
+body 164 902 189 21 17
+body 165 468 159 11 27
+body 166 859 189 22 17
+body 167 479 159 11 27
+body 168 593 189 24 18
+body 169 490 159 11 27
+body 170 568 189 25 18
+body 171 501 159 11 27
+body 172 664 214 9 10
+body 173 512 159 11 27
+body 174 699 214 8 10
+body 175 993 159 11 25
+body 176 851 214 8 9
+body 177 1004 159 9 25
+body 178 144 214 8 14
+body 179 1013 159 9 25
+body 180 152 214 8 14
+body 181 160 214 8 14
+body 182 168 214 8 14
+body 183 331 214 10 13
+body 184 176 214 8 14
+body 185 351 214 9 13
+body 186 673 214 9 10
+body 187 570 214 8 11
+body 188 521 214 8 12
+body 189 965 214 7 7
+body 190 50 230 5 6
+body 191 178 230 2 2
+body 192 180 230 2 2
+body 193 73 230 3 6
+body 194 995 214 3 7
+body 195 986 214 5 7
+body 196 926 214 7 8
+body 197 25 214 13 16
+body 198 998 189 16 17
+body 199 104 214 16 14
+body 200 963 189 19 17
+body 201 36 79 10 43
+body 202 923 189 21 17
+body 203 0 189 8 25
+body 204 835 189 24 17
+body 205 808 189 27 17
+body 206 481 189 29 19
+body 207 536 189 32 18
+body 208 325 189 24 21
+body 209 276 189 25 21
+body 210 370 189 13 21
+body 211 133 214 11 14
+body 212 383 189 15 20
+body 213 998 214 19 6
+body 214 19 230 18 6
+body 215 880 214 19 8
+body 216 601 214 19 10
+body 217 620 214 19 10
+body 218 707 214 8 10
+body 219 715 214 8 10
+body 220 723 214 8 10
+body 221 184 214 8 14
+body 222 192 214 8 14
+body 223 200 214 8 14
+body 224 208 214 8 14
+body 225 341 214 10 13
+body 226 216 214 8 14
+body 227 360 214 9 13
+body 228 682 214 9 10
+body 229 731 214 8 10
+body 230 578 214 8 11
+body 231 972 214 7 7
+body 232 55 230 5 6
+body 233 123 230 3 5
+body 234 110 230 4 5
+body 235 60 230 5 6
+body 236 37 230 7 6
+body 237 260 214 26 13
+body 238 74 214 30 14
+body 239 78 189 26 23
+body 240 775 189 33 17
+body 241 20 79 16 43
+body 242 444 189 37 19
+body 243 617 189 12 18
+body 244 155 189 41 22
+body 245 901 159 46 25
+body 246 523 159 11 27
+body 247 224 159 50 28
+body 248 534 159 11 27
+body 249 831 122 53 31
+body 250 545 159 11 27
+body 251 274 122 46 35
+body 252 556 159 11 27
+body 253 860 79 49 37
+body 254 567 159 11 27
+body 255 224 214 36 13
+body 256 578 159 11 27
+body 257 747 214 28 9
+body 258 589 159 11 27
+body 259 78 230 28 5
+body 260 600 159 11 27
+body 261 899 214 19 8
+body 262 611 159 11 27
+body 263 0 230 19 6
+body 264 622 159 11 27
+body 265 938 214 20 7
+body 266 633 159 11 27
+body 267 799 214 23 9
+body 268 644 159 11 27
+body 269 775 214 24 9
+body 270 655 159 10 27
+body 271 859 214 8 9
+body 272 665 159 10 27
+body 273 739 214 8 10
+body 274 675 159 10 27
+body 275 867 214 8 9
+body 276 685 159 10 27
+body 277 369 214 8 13
+body 278 695 159 10 27
+body 279 401 214 7 13
+body 280 377 214 8 13
+body 281 385 214 8 13
+body 282 503 214 9 12
+body 283 393 214 8 13
+body 284 512 214 9 12
+body 285 842 214 9 9
+body 286 586 214 8 11
+body 287 594 214 7 11
+body 288 979 214 7 7
+body 289 69 230 4 6
+into down 0 ticks 8
+into down 1 ticks 6 at flies:0,99,117
+into down 2 ticks 2 at flies:1,97,117
+into down 3 ticks 2 at flies:2,95,116
+into down 4 ticks 2 at flies:3,93,116
+into down 5 ticks 2 at flies:4,91,115
+into down 6 ticks 2 at flies:5,90,101
+into down 7 ticks 2 at flies:6,88,99
+into down 8 ticks 2 at flies:7,86,95
+into down 9 ticks 2 at flies:8,84,93
+into down 10 ticks 2 at flies:9,82,91
+into down 11 ticks 2 at flies:10,80,89
+into down 12 ticks 2 at flies:11,79,88
+into down 13 ticks 2 at flies:12,77,86
+into down 14 ticks 2 at flies:13,75,85
+into down 15 ticks 2 at flies:14,73,85
+into down 16 ticks 2 at flies:15,86,84
+into down 17 ticks 2 at flies:16,85,84
+into down 18 ticks 2 at flies:17,85,84
+into down 19 ticks 2 at flies:18,84,84
+into down 20 ticks 2 at flies:19,84,90
+into down 21 ticks 2 at lies:20,109,159 flies:21,83,91
+into down 22 ticks 2 at lies:22,83,150 flies:23,83,91
+into down 23 ticks 2 at lies:22,83,150 flies:24,82,93
+into down 24 ticks 2 at lies:22,83,150 flies:25,81,94
+into down 25 ticks 2 at lies:22,83,150 flies:26,80,96
+into down 26 ticks 2 at lies:22,83,150 flies:27,78,96
+into down 27 ticks 2 at lies:22,83,150 flies:28,77,94
+into down 28 ticks 2 at lies:22,83,150 flies:29,77,92
+into down 29 ticks 2 at lies:22,83,150 flies:30,76,91
+into down 30 ticks 2 at lies:22,83,150 flies:31,75,90
+into down 31 ticks 2 at lies:32,83,133 flies:33,99,125
+into down 32 ticks 2 at lies:32,83,133 flies:34,99,126
+into down 33 ticks 2 at lies:32,83,133 flies:35,100,127
+into down 34 ticks 2 at lies:32,83,133 flies:36,100,128
+into down 35 ticks 2 at lies:32,83,133 flies:37,100,130
+into down 36 ticks 2 at lies:32,83,133 flies:38,100,129
+into down 37 ticks 6 at lies:32,83,133 flies:39,101,129
+into down 38 ticks 2 at lies:32,83,133 flies:40,102,128
+into down 39 ticks 12 at lies:41,83,130
+into down 40 ticks 2 at lies:42,83,130
+into down 41 ticks 38 at lies:43,100,130
+into up 0 ticks 8
+into up 1 ticks 6 at flies:44,105,108
+into up 2 ticks 2 at flies:45,104,105
+into up 3 ticks 2 at flies:46,103,102
+into up 4 ticks 2 at flies:47,103,100
+into up 5 ticks 2 at flies:48,102,98
+into up 6 ticks 2 at flies:49,99,95
+into up 7 ticks 2 at flies:50,99,94
+into up 8 ticks 2 at flies:51,98,92
+into up 9 ticks 2 at flies:52,97,91
+into up 10 ticks 2 at flies:53,96,90
+into up 11 ticks 2 at flies:54,95,89
+into up 12 ticks 2 at flies:55,94,88
+into up 13 ticks 2 at flies:56,93,87
+into up 14 ticks 2 at flies:57,93,87
+into up 15 ticks 2 at flies:58,92,87
+into up 16 ticks 2 at flies:59,91,87
+into up 17 ticks 2 at flies:60,92,87
+into up 18 ticks 2 at flies:61,91,88
+into up 19 ticks 2 at flies:62,90,89
+into up 20 ticks 2 at flies:63,90,87
+into up 21 ticks 2 at lies:20,100,91 flies:64,89,85
+into up 22 ticks 2 at lies:65,100,91 flies:66,88,84
+into up 23 ticks 2 at lies:65,100,91 flies:67,87,115
+into up 24 ticks 2 at lies:65,100,91 flies:68,86,116
+into up 25 ticks 2 at lies:65,100,91 flies:69,88,116
+into up 26 ticks 2 at lies:65,100,91 flies:70,88,116
+into up 27 ticks 2 at lies:65,100,91 flies:71,87,116
+into up 28 ticks 2 at lies:65,100,91 flies:72,87,116
+into up 29 ticks 2 at lies:65,100,91 flies:73,87,113
+into up 30 ticks 2 at lies:65,100,91 flies:74,87,113
+into up 31 ticks 2 at lies:75,100,91 flies:76,108,115
+into up 32 ticks 2 at lies:75,100,91 flies:77,108,116
+into up 33 ticks 2 at lies:75,100,91 flies:78,108,116
+into up 34 ticks 2 at lies:75,100,91 flies:79,108,116
+into up 35 ticks 2 at lies:75,100,91 flies:80,108,116
+into up 36 ticks 2 at lies:75,100,91 flies:81,108,118
+into up 37 ticks 6 at lies:75,100,91 flies:39,107,119
+into up 38 ticks 2 at lies:75,100,91 flies:40,108,118
+into up 39 ticks 12 at lies:82,100,91
+into up 40 ticks 2 at lies:83,108,101
+into up 41 ticks 38 at lies:84,108,118
+into right 0 ticks 8
+into right 1 ticks 6 at flies:85,108,113
+into right 2 ticks 2 at flies:86,108,111
+into right 3 ticks 2 at flies:87,109,110
+into right 4 ticks 2 at flies:88,109,109
+into right 5 ticks 2 at flies:89,110,108
+into right 6 ticks 2 at flies:90,94,107
+into right 7 ticks 2 at flies:91,92,106
+into right 8 ticks 2 at flies:92,90,105
+into right 9 ticks 2 at flies:93,88,104
+into right 10 ticks 2 at flies:94,85,102
+into right 11 ticks 2 at flies:95,84,100
+into right 12 ticks 2 at flies:96,82,100
+into right 13 ticks 2 at flies:97,80,99
+into right 14 ticks 2 at flies:98,78,97
+into right 15 ticks 2 at flies:99,76,97
+into right 16 ticks 2 at fliesb:100,128,109 flies:101,74,97
+into right 17 ticks 2 at fliesb:102,129,111 flies:103,71,96
+into right 18 ticks 2 at fliesb:104,140,112 flies:105,68,97
+into right 19 ticks 2 at fliesb:106,141,114 flies:107,66,98
+into right 20 ticks 2 at fliesb:108,142,113 flies:109,67,100
+into right 21 ticks 2 at lies:20,162,120 fliesb:110,143,113 flies:111,65,100
+into right 22 ticks 2 at lies:112,145,120 fliesb:113,147,113 flies:114,63,101
+into right 23 ticks 2 at lies:112,145,120 flies:115,61,103
+into right 24 ticks 2 at lies:112,145,120 flies:116,59,104
+into right 25 ticks 2 at lies:112,145,120 flies:117,57,106
+into right 26 ticks 2 at lies:112,145,120 flies:118,55,107
+into right 27 ticks 2 at lies:112,145,120 flies:119,54,110
+into right 28 ticks 2 at lies:112,145,120 flies:120,53,112
+into right 29 ticks 2 at lies:112,145,120 flies:121,52,115
+into right 30 ticks 2 at lies:112,145,120 flies:122,50,117
+into right 31 ticks 2 at lies:123,113,120 flies:124,110,120
+into right 32 ticks 2 at lies:123,113,120 flies:125,110,121
+into right 33 ticks 2 at lies:123,113,120 flies:126,110,122
+into right 34 ticks 2 at lies:123,113,120 flies:127,110,123
+into right 35 ticks 2 at lies:123,113,120 flies:128,110,123
+into right 36 ticks 2 at lies:123,113,120 flies:129,110,124
+into right 37 ticks 6 at lies:123,113,120 flies:39,109,124
+into right 38 ticks 2 at lies:123,113,120 flies:40,110,123
+into right 39 ticks 12 at lies:130,110,120
+into right 40 ticks 2 at lies:131,110,125
+into right 41 ticks 38 at lies:132,110,125
+back down 0 ticks 18
+back down 1 ticks 2 at flies:133,101,118
+back down 2 ticks 2 at flies:134,101,119
+back down 3 ticks 2 at flies:135,100,119
+back down 4 ticks 2 at flies:136,99,118
+back down 5 ticks 2 at flies:137,99,100
+back down 6 ticks 2 at flies:138,98,99
+back down 7 ticks 2 at air:139,88,88 flies:140,97,98
+back down 8 ticks 2 at air:141,86,110 flies:142,97,96
+back down 9 ticks 2 at air:143,85,144 flies:144,96,94
+back down 10 ticks 4 at stands:145,89,112 flies:146,95,94
+back down 11 ticks 2 at stands:147,89,112 flies:148,94,92
+back down 12 ticks 2 at stands:149,89,112 flies:150,92,92
+back down 13 ticks 2 at stands:151,89,112 flies:152,93,90
+back down 14 ticks 2 at stands:153,89,112 flies:154,92,89
+back down 15 ticks 2 at stands:155,89,112 flies:156,99,106
+back down 16 ticks 2 at stands:157,89,112 flies:158,110,108
+back down 17 ticks 2 at stands:159,89,112 flies:160,92,110
+back down 18 ticks 2 at stands:161,89,112 flies:162,92,125
+back down 19 ticks 2 at stands:163,89,112 flies:164,92,125
+back down 20 ticks 2 at stands:165,89,112 flies:166,91,125
+back down 21 ticks 2 at stands:167,89,112 flies:168,90,125
+back down 22 ticks 2 at stands:169,89,112 flies:170,89,125
+back down 23 ticks 2 at stands:171,89,112 flies:172,89,125
+back down 24 ticks 2 at stands:173,89,112 flies:174,89,125
+back down 25 ticks 2 at stands:175,89,114 flies:176,89,126
+back down 26 ticks 2 at stands:177,91,114 flies:178,89,126
+back down 27 ticks 2 at stands:179,91,114 flies:180,90,126
+back down 28 ticks 2 at flies:181,90,126
+back down 29 ticks 2 at flies:182,90,126
+back down 30 ticks 2 at flies:183,89,127
+back down 31 ticks 2 at flies:184,90,126
+back down 32 ticks 2 at flies:185,89,126
+back down 33 ticks 2 at flies:186,89,129
+back down 34 ticks 2 at flies:187,89,128
+back down 35 ticks 2 at flies:188,89,128
+back down 36 ticks 2 at flies:189,89,133
+back down 37 ticks 2 at flies:190,92,134
+back down 38 ticks 4 at flies:191,95,134
+back down 39 ticks 2 at flies:192,95,135
+back up 0 ticks 18
+back up 1 ticks 2 at flies:193,106,109
+back up 2 ticks 2 at flies:194,106,107
+back up 3 ticks 2 at flies:195,105,105
+back up 4 ticks 2 at flies:196,104,104
+back up 5 ticks 2 at flies:197,98,102
+back up 6 ticks 2 at flies:198,96,101
+back up 7 ticks 2 at air:199,109,65 flies:200,94,100
+back up 8 ticks 2 at air:201,118,65 flies:202,92,99
+back up 9 ticks 2 at air:203,120,81 flies:204,90,99
+back up 10 ticks 4 at stands:145,107,89 flies:205,88,98
+back up 11 ticks 2 at stands:147,107,89 flies:206,86,97
+back up 12 ticks 2 at stands:149,107,89 flies:207,84,98
+back up 13 ticks 2 at stands:151,107,89 flies:208,93,98
+back up 14 ticks 2 at stands:153,107,89 flies:209,92,99
+back up 15 ticks 2 at stands:155,107,89 flies:210,98,100
+back up 16 ticks 2 at stands:157,107,89 flies:211,98,109
+back up 17 ticks 2 at stands:159,107,89 flies:212,98,105
+back up 18 ticks 2 at stands:161,107,89 flies:213,97,103
+back up 19 ticks 2 at stands:163,107,89 flies:214,97,102
+back up 20 ticks 2 at stands:165,107,89 flies:215,96,102
+back up 21 ticks 2 at stands:167,107,89 flies:216,96,102
+back up 22 ticks 2 at stands:169,107,89 flies:217,96,102
+back up 23 ticks 2 at stands:171,107,89 flies:218,107,102
+back up 24 ticks 2 at stands:173,107,89 flies:219,107,102
+back up 25 ticks 2 at stands:175,107,91 flies:220,107,103
+back up 26 ticks 2 at stands:177,109,91 flies:221,107,103
+back up 27 ticks 2 at stands:179,109,91 flies:222,108,103
+back up 28 ticks 2 at flies:223,108,103
+back up 29 ticks 2 at flies:224,108,103
+back up 30 ticks 2 at flies:225,107,104
+back up 31 ticks 2 at flies:226,108,103
+back up 32 ticks 2 at flies:227,107,103
+back up 33 ticks 2 at flies:228,107,106
+back up 34 ticks 2 at flies:229,107,106
+back up 35 ticks 2 at flies:230,107,106
+back up 36 ticks 2 at flies:231,107,110
+back up 37 ticks 2 at flies:232,110,111
+back up 38 ticks 4 at flies:191,113,112
+back up 39 ticks 2 at flies:192,113,113
+back right 0 ticks 18
+back right 1 ticks 2 at flies:233,109,114
+back right 2 ticks 2 at flies:234,110,113
+back right 3 ticks 2 at flies:235,111,112
+back right 4 ticks 2 at flies:236,111,112
+back right 5 ticks 2 at flies:237,94,106
+back right 6 ticks 2 at flies:238,92,105
+back right 7 ticks 2 at air:239,113,77 flies:240,91,104
+back right 8 ticks 2 at air:241,128,84 flies:242,89,102
+back right 9 ticks 2 at air:243,133,109 flies:244,87,100
+back right 10 ticks 4 at stands:145,113,100 flies:245,84,100
+back right 11 ticks 2 at stands:246,113,100 flies:247,82,98
+back right 12 ticks 2 at stands:248,113,100 flies:249,81,97
+back right 13 ticks 2 at stands:250,113,100 flies:251,90,96
+back right 14 ticks 2 at stands:252,113,100 flies:253,89,95
+back right 15 ticks 2 at stands:254,113,100 flies:255,104,111
+back right 16 ticks 2 at stands:256,113,100 flies:257,104,113
+back right 17 ticks 2 at stands:258,113,100 flies:259,105,116
+back right 18 ticks 2 at stands:260,113,100 flies:261,115,113
+back right 19 ticks 2 at stands:262,113,100 flies:263,116,113
+back right 20 ticks 2 at stands:264,113,100 flies:265,115,113
+back right 21 ticks 2 at stands:266,113,100 flies:267,113,113
+back right 22 ticks 2 at stands:268,113,100 flies:269,113,113
+back right 23 ticks 2 at stands:270,114,100 flies:271,113,113
+back right 24 ticks 2 at stands:272,114,100 flies:273,113,113
+back right 25 ticks 2 at stands:274,114,100 flies:275,113,114
+back right 26 ticks 2 at stands:276,114,100 flies:277,113,114
+back right 27 ticks 2 at stands:278,114,100 flies:279,114,114
+back right 28 ticks 2 at flies:280,114,114
+back right 29 ticks 2 at flies:281,114,114
+back right 30 ticks 2 at flies:282,113,115
+back right 31 ticks 2 at flies:283,114,114
+back right 32 ticks 2 at flies:284,113,114
+back right 33 ticks 2 at flies:285,113,117
+back right 34 ticks 2 at flies:286,113,116
+back right 35 ticks 2 at flies:287,113,116
+back right 36 ticks 2 at flies:288,113,120
+back right 37 ticks 2 at flies:289,116,121
+back right 38 ticks 2 at flies:191,118,122
+back right 39 ticks 2 at flies:191,119,122
+back right 40 ticks 2 at flies:192,119,123

@@ -2,12 +2,19 @@
 
 const fixed = @import("engine:fixed.zig");
 const Scene = @import("../Scene.zig");
+const Player = @import("../../Player.zig");
 const player_form_zombie = @import("../../player/form/zombie.zig");
+const player_form_zombie_old_wound = @import("../../player/form/zombie/old_wound.zig");
 const zombie_pack = @import("../../art/form/zombie/pack.zig");
 
 // ticks from one petal to the next: at the first level it has no flower
 const petal_every = [zombie_pack.levels]?u16{ null, 108, 44 };
 const petals_turn = 4;
+
+/// in and back he has sounds and things of his own (zombie/OldWound.zig)
+pub fn own_change(player: *const Player) bool {
+    return player_form_zombie_old_wound.changes(player);
+}
 
 /// after the player's update
 pub fn step(scene: Scene, _: bool) void {

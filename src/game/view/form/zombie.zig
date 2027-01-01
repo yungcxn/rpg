@@ -33,6 +33,8 @@ const plough_drawn = @import("zombie/plough_drawn.zig");
 const furrow_drawn = @import("zombie/furrow_drawn.zig");
 const casket_drawn = @import("zombie/casket_drawn.zig");
 const chains_drawn = @import("zombie/chains_drawn.zig");
+const old_wound_drawn = @import("zombie/old_wound_drawn.zig");
+const player_form_zombie_old_wound = @import("../../player/form/zombie/old_wound.zig");
 const tumbled = @import("cyborg/drill/tumbled.zig");
 const key_bias = @import("../key_bias.zig");
 const blink = @import("../blink.zig");
@@ -50,12 +52,12 @@ pub const max_sprites = 2 * crow_ways.most_birds + 5 + streaks_most + Lurch.mark
     tumbled.max_sprites + irons_drawn.max_sprites + gallows_drawn.max_sprites +
     candelabra_drawn.max_sprites + candelabra_fires.max_sprites +
     plough_drawn.max_sprites + furrow_drawn.max_sprites + casket_drawn.max_sprites +
-    chains_drawn.max_sprites;
+    chains_drawn.max_sprites + old_wound_drawn.max_sprites;
 pub const max_ground = Lurch.marks_most + sword_drawn.max_ground + door_drawn.max_ground +
     shovel_drawn.max_ground + telly_out.max_ground + arm_drawn.max_ground +
     irons_drawn.max_ground + gallows_drawn.max_ground + candelabra_drawn.max_ground +
     candelabra_fires.max_ground + plough_drawn.max_ground + furrow_drawn.max_ground +
-    casket_drawn.max_ground + chains_drawn.max_ground;
+    casket_drawn.max_ground + chains_drawn.max_ground + old_wound_drawn.max_ground;
 
 /// what lies and flies apart from him
 pub fn add_field(sorted: *Sorted, game: *const Game) void {
@@ -71,6 +73,7 @@ pub fn add_field(sorted: *Sorted, game: *const Game) void {
     if (game.runs.candelabra.awake) candelabra_fires.add_marks(sorted, &game.runs.candelabra);
     if (game.runs.casket.awake) casket_drawn.add_marks(sorted, &game.runs.casket);
     add_marks(sorted, &game.lurch);
+    old_wound_drawn.add_field(sorted, &game.old_wound);
     add_crows(sorted, &game.crows, game.tick);
 }
 
@@ -83,8 +86,11 @@ pub fn add(
 ) void {
     const player = &game.player;
     if (player.drawn_id() != .zombie) return;
-    const now = player_form_zombie.shown(player);
     const at = stored.stand(player_look.sprite_at(player, draw_t));
+    if (player_form_zombie_old_wound.changes(player)) {
+        return old_wound_drawn.add_body(sorted, player, at, feet_key);
+    }
+    const now = player_form_zombie.shown(player);
     const flip = player_form_zombie.flips(player);
     for (Tables.pieces(now.frame())) |piece| {
         const nudge: f32 = switch (player_form_zombie.layer(now, piece)) {
@@ -154,6 +160,7 @@ pub fn add_blade(sorted: *Sorted, game: *const Game, draw_t: f32, cam: [2]f32) v
         .key = cull.bottom(figure),
         .cam = cam,
     });
+    if (player_form_zombie_old_wound.changes(player)) return;
     if (player.fighter() == .irons) irons_drawn.add_irons(sorted, irons);
     if (player.fighter() == .gallows) gallows_drawn.add_all(sorted, .{
         .game = game,
@@ -288,9 +295,7 @@ pub fn wears_inside(game: *const Game, i: usize) bool {
     return game.runs.casket.awake and game.runs.casket.is_in(i);
 }
 
-pub fn light(_: *const Player, _: [3]f32, _: layout.Sprite) ?layout.Light {
-    return null;
-}
+pub const light = old_wound_drawn.light;
 
 fn add_marks(sorted: *Sorted, lurch: *const Lurch) void {
     for (&lurch.marks) |*mark| {

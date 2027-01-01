@@ -24,6 +24,7 @@ const player_form_zombie_gallows = @import("zombie/gallows.zig");
 const player_form_zombie_candelabra = @import("zombie/candelabra.zig");
 const player_form_zombie_plough = @import("zombie/plough.zig");
 const player_form_zombie_casket = @import("zombie/casket.zig");
+const player_form_zombie_old_wound = @import("zombie/old_wound.zig");
 const places = @import("../../art/form/zombie/places.zig");
 const sunk_sword = @import("../../art/form/zombie/sunk_sword.zig");
 
@@ -59,7 +60,7 @@ const stand_in = blk: {
     look.steps = steps;
     break :blk look;
 };
-// shortcut: he changes as the human stands, until his change is drawn (zombie-morph)
+// his change is pictures of its own: zombie/old_wound.zig
 const levels = [1]Form.Cells{.{ .look = stand_in, .morph = art_player.look.idle.get(.down) }};
 
 const kit: Kit = .{ .roll = .{ .gain = 0 }, .cries = &cries, .gasps = &gasps };
@@ -352,6 +353,10 @@ const flash_ticks = 4;
 /// his body with his feet where the figure `placed` stands
 pub fn sprite(player: *const Player, placed: layout.Sprite) layout.Sprite {
     const at = stored.stand(placed);
+    if (player_form_zombie_old_wound.changes(player)) {
+        const himself = player_form_zombie_old_wound.himself(player).*;
+        return flashed(player, placed_piece(himself, at, player.dir == .left));
+    }
     const now = shown(player);
     for (Tables.pieces(now.frame())) |piece| {
         if (layer(now, piece) != .body) continue;
@@ -396,6 +401,7 @@ test {
     _ = player_form_zombie_candelabra;
     _ = player_form_zombie_plough;
     _ = player_form_zombie_casket;
+    _ = player_form_zombie_old_wound;
     _ = @import("../../art/form/zombie/lampstand.zig");
     _ = @import("../../art/form/zombie/lampstand_px.zig");
     _ = @import("../../art/form/zombie/ploughshare.zig");

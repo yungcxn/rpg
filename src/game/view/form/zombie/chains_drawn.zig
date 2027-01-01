@@ -22,7 +22,7 @@ pub const max_ground = 2 * max_sprites;
 /// px the second joint of a link on its edge is off its first, each way (chain_moves.py)
 const wide = 3;
 const tall = 5;
-const ends = [shackles.chains_most]Pieces.Move{ .ring, .bolt };
+const ends = [shackles.chains_most]Link{ .ring, .bolt };
 
 pub const Seen = struct {
     chains: *const Chains,
@@ -34,7 +34,9 @@ pub const Seen = struct {
 
 pub fn add(sorted: *Sorted, seen: Seen) void {
     if (seen.chains.count == 0) return;
-    const lag = [2]f64{
+    const stage = seen.chains.stage();
+    // let go of they lie where they fell, wherever he is
+    const lag: [2]f64 = if (stage > 0) .{ 0, 0 } else .{
         seen.feet[0] - seen.chains.feet[0],
         seen.feet[1] - seen.chains.feet[1],
     };
@@ -50,12 +52,13 @@ pub fn add(sorted: *Sorted, seen: Seen) void {
         for (joints[1..], 0..) |joint, i| {
             const share = 1 - @as(f64, @floatFromInt(i + 1)) / @as(f64, @floatFromInt(links));
             const to = shown(joint, lag, share);
-            add_link(sorted, pen, from, to, i % 2 == 1, row);
+            const flat = i % 2 == 1;
+            add_link(sorted, pen, from, to, flat, row, gone(stage, i));
             from = to;
         }
         const half_wide: f64 = if (end == .ring) 2 else 3;
         // the iron stands half a px over its joint
-        add_piece(sorted, end, 0, .{ from[0], from[1] - 0.5, from[2] }, from[1] + row);
+        add_piece(sorted, aged(end, stage), 0, .{ from[0], from[1] - 0.5, from[2] }, from[1] + row);
         shade(pen, from[0] - half_wide, from[0] + half_wide, from[1]);
     }
     ground.put(sorted, TellySeen.on_ground);
@@ -73,16 +76,41 @@ fn add_link(
     b: [3]f64,
     flat: bool,
     row: f64,
+    stage: usize,
 ) void {
     const middle = [3]f64{ (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2 };
     const key = middle[1] + row;
     if (flat) {
-        add_piece(sorted, .flat, 0, middle, key);
+        add_piece(sorted, aged(.flat, stage), 0, middle, key);
         return shade(pen, middle[0] - 1, middle[0] + 1, middle[1]);
     }
     const nth = edge(a, b);
-    add_piece(sorted, .edge, nth, a, key);
+    add_piece(sorted, aged(.edge, stage), nth, a, key);
     shade(pen, @min(a[0], b[0]), @max(a[0], b[0]), middle[1]);
+}
+
+// no two links beside each other rust alike
+fn gone(stage: usize, nth: usize) usize {
+    return if (stage == 0) 0 else @min(stage + nth % 3 / 2, Chains.stages);
+}
+
+const Link = enum { flat, edge, ring, bolt };
+// each as it is whole, then a stage of its rust after the other
+const rusting = blk: {
+    var out: std.EnumArray(Link, [Chains.stages + 1]Pieces.Move) = undefined;
+    for (std.enums.values(Link)) |link| {
+        const moves = out.getPtr(link);
+        moves[0] = @field(Pieces.Move, @tagName(link));
+        for (moves[1..], 1..) |*move, stage| {
+            const name = std.fmt.comptimePrint("{s}r{d}", .{ @tagName(link), stage });
+            move.* = @field(Pieces.Move, name);
+        }
+    }
+    break :blk out;
+};
+
+fn aged(link: Link, stage: usize) Pieces.Move {
+    return rusting.get(link)[stage];
 }
 
 /// which picture goes from joint to joint: by columns, as they are drawn

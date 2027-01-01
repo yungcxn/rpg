@@ -37,6 +37,7 @@ const Beast = @import("player/Beast.zig");
 const fight_form_wolf = @import("fight/form/wolf.zig");
 const Alien = @import("player/Alien.zig");
 const player_form_pirate_under = @import("player/form/pirate/under.zig");
+const player_form_zombie_old_wound = @import("player/form/zombie/old_wound.zig");
 const player_form_cyborg_change = @import("player/form/cyborg/change.zig");
 const player_form_wolf = @import("player/form/wolf.zig");
 const Zombie = @import("player/Zombie.zig");
@@ -1395,6 +1396,7 @@ pub fn morph_len(self: *const Player) u32 {
     if (self.drawn_id() == .wolf) return player_form_wolf.change_ticks(self);
     if (self.drawn_id() == .cyborg) return player_form_cyborg_change.ticks(self);
     if (self.drawn_id() == .pirate) return player_form_pirate_under.change_ticks(self);
+    if (self.drawn_id() == .zombie) return player_form_zombie_old_wound.ticks(self);
     if (self.change_beats()) |beats| return SheetStrip.ticks_of(beats);
     return if (self.morph_to == .human) morph_out_ticks else morph_in_ticks;
 }
