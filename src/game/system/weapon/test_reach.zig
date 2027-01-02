@@ -153,7 +153,7 @@ test "reach: the rounds drive the light ones out, only the last blow makes annoy
     const Rounds = reach_beats.Rounds;
     const feet = fixed.to_float(game.player.feet_middle());
     const before = game.mobs.hp[0];
-    while (game.player.mode_ticks < Rounds.windup + Rounds.blow_at) {
+    while (game.player.mode_ticks + 1 < Rounds.windup + Rounds.blow_at) {
         game.step(.empty);
         try t.expect(!game.runs.reach.flock.runs());
     }
@@ -163,7 +163,7 @@ test "reach: the rounds drive the light ones out, only the last blow makes annoy
     // who stands before him as it comes down has it
     const ahead = fixed.from_floats(.{ feet[0] + 30, feet[1] });
     game.mobs.pos[1] += ahead - game.mobs.middle(1);
-    for (0..6) |_| game.step(.empty);
+    while (game.player.move == .charged and game.player.mode == .attack) game.step(.empty);
     try t.expectEqual(@as(u3, 2), annoying(&game, 1));
     try t.expect(game.runs.reach.flock.runs());
 }
@@ -462,4 +462,21 @@ test "reach: the run stops short of a heavy body and hops back, unhurt" {
     try t.expectEqual(hp, game.vitals.health);
     const feet = game.player.feet();
     try t.expect(game.mobs.body_of(0)[0] - (feet[0] + feet[2]) > fight_weapon_reach.bump_px);
+}
+
+test "reach: whoever small the rounds drive out stands where the last blow finds it" {
+    const kinds = [_]entity_mob.Kind{ .grazer, .skeleton };
+    for ([_]Dir{ .right, .left, .down, .up }) |dir| for ([_]u2{ 1, 2, 3 }) |level| {
+        for ([_]i32{ 14, 20, 26, 32 }) |away| for (kinds) |kind| {
+            errdefer std.debug.print("{t} {d} {d} px {t}\n", .{ dir, level, away, kind });
+            var game = reach_at(kind, 26, level);
+            game.player.dir = dir;
+            const spot = game.player.feet_middle() + fixed.from_px(dir.way()) *
+                @as(@Vector(2, i32), @splat(away));
+            game.mobs.pos[0] += spot - game.mobs.middle(0);
+            hold(&game, .heavy, combat.charge_full + 4, 1);
+            while (game.player.move == .charged and game.player.mode == .attack) game.step(.empty);
+            try t.expect(annoying(&game, 0) > 0);
+        };
+    };
 }

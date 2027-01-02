@@ -2,6 +2,7 @@
 
 const Status = @import("../../entity/Status.zig");
 const Game = @import("../../Game.zig");
+const recipe = @import("recipe");
 const BladeBeat = @import("../../art/weapon/BladeBeat.zig");
 const entity_mob = @import("../../entity/mob.zig");
 const class = @import("../../fight/class.zig");
@@ -344,12 +345,18 @@ fn hauls_at(game: *Game, kind: entity_mob.Kind, away: i32, blade: u2) ?combat.Mo
 test "dreck: whoever the heavy turns to it reaches, and hauls at him; nobody near: a plain stab" {
     for ([_]entity_mob.Kind{ .crab, .ogre }) |kind| for (1..4) |blade| {
         errdefer std.debug.print("{t} level {d}\n", .{ kind, blade });
-        for ([_]i32{ 20, 28, 32 }) |away| {
+        var farthest: i32 = 0;
+        for (20..56) |away| {
             var game = Game.init_plain();
             const big = kind == .ogre;
-            const expected: combat.Move = if (big) .arm_heavy2 else .arm_heavy1;
-            try t.expectEqual(expected, hauls_at(&game, kind, away, @intCast(blade)));
+            const own: combat.Move = if (big) .arm_heavy2 else .arm_heavy1;
+            const went_on = hauls_at(&game, kind, @intCast(away), @intCast(blade));
+            errdefer std.debug.print("{d} px off\n", .{away});
+            const turned = game.runs.dreck.gutting.sought != null;
+            try t.expectEqual(if (turned) own else null, went_on);
+            if (turned) farthest = @intCast(away);
         }
+        try t.expect(farthest >= 34);
         var game = Game.init_plain();
         try t.expectEqual(null, hauls_at(&game, kind, 70, @intCast(blade)));
         try t.expect(game.runs.dreck.gutting.clean());
@@ -411,8 +418,16 @@ test "dreck: at level 3 the torn end comes down on the next one, on that side al
         game.mobs.pos[1] += feet - fixed.from_px(.{ 40, 0 }) - game.mobs.feet(1);
         game.mobs.hp[1] = 9000;
         test_util.still(&game, 1);
-        plays(&game, 60);
+        game.mobs.n = 3;
+        test_util.become(&game, 2, .skeleton);
+        game.mobs.pos[2] = game.mobs.pos[1];
+        game.mobs.hp[2] = 9000;
+        test_util.still(&game, 2);
+        const heard = test_util.heard_over(&game, .empty, 60);
         try t.expectEqual(blade == 3, game.mobs.hp[1] < 9000);
+        try t.expectEqual(blade == 3, game.mobs.hp[2] < 9000);
+        // on two it cracks once
+        try t.expectEqual(@intFromBool(blade == 3), heard.get(.dreck_wire_cracks_3));
     }
 }
 
@@ -453,5 +468,59 @@ test "dreck: the foe dead in the tick it would tear: nothing is torn out of it" 
         game.step(.{});
         try t.expect(wield.hauling(&game.player) == null);
         try t.expect(!game.runs.dreck.gutting.holds(0) and !game.runs.dreck.gutting.holds(1));
+    }
+}
+
+// every sound of a haul at a foe of `kind`, the ticks it was first heard in
+const Haul = struct {
+    first: std.enums.EnumMap(recipe.Id, u16) = .{},
+    times: std.enums.EnumArray(recipe.Id, u8) = .initFill(0),
+    gives: u16,
+
+    fn of(kind: entity_mob.Kind, blade: u2) !Haul {
+        var game = Game.init_plain();
+        _ = hauls_at(&game, kind, 20, blade) orelse return error.NoHaul;
+        const film = wield.hauling(&game.player).?;
+        var out: Haul = .{ .gives = film.gives * BladeBeat.film_ticks };
+        for (0..240) |tick| {
+            var played = game.sounds.iterator();
+            while (played.next()) |sound| {
+                if (out.times.get(sound.sound) == 0) out.first.put(sound.sound, @intCast(tick));
+                out.times.getPtr(sound.sound).* += 1;
+            }
+            game.step(.empty);
+        }
+        return out;
+    }
+};
+
+test "dreck: a haul is heard in its order, each word once, the tear as it gives, in its matter" {
+    @setEvalBranchQuota(10_000);
+    const words = [_][]const u8{ "slips", "turns", "heaves2", "gives", "slaps" };
+    inline for (.{ .ogre, .mecha }, .{ "gut", "wire" }, .{ "wire", "gut" }) |kind, own, not| {
+        inline for (1..4) |blade| {
+            errdefer std.debug.print("{t} level {d}\n", .{ kind, blade });
+            const heard = try Haul.of(kind, blade);
+            const digit = std.fmt.comptimePrint("_{d}", .{blade});
+            var last: u16 = 0;
+            inline for (words) |word| {
+                const id = @field(recipe.Id, "dreck_" ++ own ++ "_" ++ word ++ digit);
+                try t.expectEqual(1, heard.times.get(id));
+                try t.expect(heard.first.get(id).? >= last);
+                last = heard.first.get(id).?;
+                const other = @field(recipe.Id, "dreck_" ++ not ++ "_" ++ word ++ digit);
+                try t.expectEqual(0, heard.times.get(other));
+            }
+            const gives = @field(recipe.Id, "dreck_" ++ own ++ "_gives" ++ digit);
+            try t.expectApproxEqAbs(
+                @as(f32, @floatFromInt(heard.gives)),
+                @as(f32, @floatFromInt(heard.first.get(gives).? + 4)),
+                1,
+            );
+            const goes = if (kind == .ogre) "dreck_dries" else "dreck_fuse";
+            const stirs = if (kind == .ogre) "dreck_gulp" else "dreck_sparks";
+            try t.expectEqual(1, heard.times.get(@field(recipe.Id, goes ++ digit)));
+            try t.expectEqual(1, heard.times.get(@field(recipe.Id, stirs ++ digit)));
+        }
     }
 }

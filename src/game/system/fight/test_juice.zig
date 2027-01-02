@@ -90,7 +90,7 @@ test "juice: each weapon swings and hits mobs with its own sound" {
         .{ .bridge_winds_1, .bridge_hits1_1, .bridge_hits1_1_b },
         .{ .swing_glowy, .sizzle_hit, .sizzle_hit },
         .{ .moon_reaps_1, .moon_struck_1, .moon_struck_1_b },
-        .{ .fallow_reap, .fallow_hit, .fallow_hit },
+        .{ .fallow_draws1_1, .fallow_hit, .fallow_hit },
         .{ .dreck_shiv_low, .dreck_hit, .dreck_hit },
         .{ .reach_jab, .reach_stab, .reach_stab },
         .{ .shears_snip, .shears_hit, .shears_hit },

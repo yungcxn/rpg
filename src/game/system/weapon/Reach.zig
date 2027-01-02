@@ -137,11 +137,22 @@ fn struck_round(_: *Reach, context: Context, i: usize, light: bool) void {
     scene.juice.hit_stop = @min(scene.juice.hit_stop, later_stop);
     scene.juice.impact = @min(scene.juice.impact, later_stop);
     if (!light or !scene.mobs.alive(i)) return;
-    const out = fixed.unit(scene.mobs.middle(i) - scene.player.feet_middle());
-    context.knocks.hurl(scene, i, out, round_knock, harm_of(scene));
+    const off = scene.mobs.middle(i) - scene.player.feet_middle();
+    // to the rim and no farther: the last blow has to find it there
+    const gap = @max(0, rim(scene.player) - fixed.len(off));
+    const push = @min(round_knock, Mobs.push_for(gap));
+    context.knocks.hurl(scene, i, fixed.unit(off), push, harm_of(scene));
 }
 
 const round_knock = fixed.sub(1.6);
+
+// subpixels from his feet to a small one's middle where the blow that ends the rounds still has it
+fn rim(player: *const Player) i32 {
+    const long: f32 = @floatFromInt(fight_weapon_reach.round_reach[player.gain]);
+    const flat: f32 = @floatCast(Rounds.flat(.of(player.dir)));
+    const ahead = if (player.dir == .left or player.dir == .right) long else long * flat;
+    return fixed.from_float(ahead) - fight_weapon_reach.bay_short * fixed.one;
+}
 
 // the tick a blow that calls them is over
 fn is_spent(player: *const Player) bool {

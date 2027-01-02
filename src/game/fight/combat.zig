@@ -820,7 +820,7 @@ fn whirl_quarter(move_spec: Spec, ticks: u32) u32 {
 
 /// the turn of a whirl that begins on this tick, past the first (that one is the move's swing);
 /// null on every other tick
-pub fn whirl_turn(move_spec: Spec, ticks: u32) ?u32 {
+fn whirl_turn(move_spec: Spec, ticks: u32) ?u32 {
     if (!move_spec.whirling(ticks) or ticks == move_spec.windup) return null;
     const quarter = whirl_quarter(move_spec, ticks);
     const turn_starts = quarter % whirl_turn_quarters == 0 and

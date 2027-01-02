@@ -10,6 +10,7 @@ const art_weapon_hedgecutter = @import("../../art/weapon/hedgecutter.zig");
 const moonstone = @import("../../art/weapon/moonstone.zig");
 const dreckknife = @import("../../art/weapon/dreckknife.zig");
 const herdpole = @import("../../art/weapon/reach/herdpole.zig");
+const fallowscythe = @import("../../art/weapon/fallowscythe.zig");
 const flying = @import("../../art/weapon/dreck/flying.zig");
 const whetstone = @import("../../art/weapon/hedgecutter/whetstone.zig");
 const fight_weapon_dreck = @import("../../fight/weapon/dreck.zig");
@@ -29,6 +30,9 @@ const film_ticks = 2;
 const face = [2]i32{ -6, 7 };
 const hair = -22;
 const feet = [2]f32{ 8, 30 };
+// film frames a drop swells at the hemlock scythe's point, and its straw's sway starts over
+const drop_frames = 24;
+const scythe_turns = 2000;
 
 /// does he carry the weapon of his class drawn by rule now
 pub fn shown(seen: FightSeen) bool {
@@ -55,6 +59,7 @@ const Placed = struct {
     stone: @FieldType(wield.Shown, "stone") = null,
     body: ?wield.Body = null,
     pole: ?wield.Pole = null,
+    scythe: ?fallowscythe.Head = null,
 };
 
 fn placed(seen: FightSeen) Placed {
@@ -74,6 +79,7 @@ fn placed(seen: FightSeen) Placed {
             .stone = blow.stone,
             .body = blow.body,
             .pole = blow.pole,
+            .scythe = blow.scythe,
         };
     }
     const rest = wield.at_rest(player);
@@ -83,6 +89,7 @@ fn placed(seen: FightSeen) Placed {
         .behind = rest.behind,
         .bright = player.edge.share(),
         .pole = rest.pole,
+        .scythe = rest.scythe,
     };
 }
 
@@ -121,6 +128,7 @@ pub noinline fn add(sorted: *Sorted, seen: FightSeen, figure: layout.Sprite, fee
         .hangs = upright and raised,
         .beat = @floatFromInt(seen.tick / (2 * film_ticks) % 40),
     });
+    if (now.scythe) |head| fallowscythe.draw(&cutout, reaping(seen, level, head, now.hand));
     if (now.stone) |stone| whetstone.draw(&cutout, .{
         .level = level,
         .degrees = now.degrees,
@@ -135,7 +143,8 @@ pub noinline fn add(sorted: *Sorted, seen: FightSeen, figure: layout.Sprite, fee
     var pen = layer.lit_pen();
     const foot = [2]f32{ @round(figure.x) + feet[0], @round(figure.y) + feet[1] };
     if (player.dir == .left) pen.mirror = foot[0] - 0.5;
-    const hand = [2]i32{
+    // the scythe is drawn round his ground point, its head goes round him
+    const hand = if (now.scythe != null) [2]i32{ 0, 0 } else [2]i32{
         @intFromFloat(@round(now.hand[0])), @intFromFloat(@round(now.hand[1])),
     };
     const chin: i32 = if (player.dir == .down and player.mode == .attack) -5 else -10;
@@ -151,6 +160,31 @@ pub noinline fn add(sorted: *Sorted, seen: FightSeen, figure: layout.Sprite, fee
     const key = if (now.behind != draws_over(now)) key_bias.sword_behind else before;
     layer.put(sorted, feet_key + key);
     if (player.fighter() == .dreck) wet(sorted, seen, &layer, &cutout, now, foot, feet_key);
+}
+
+// the scythe in his hand: its straw trails as he goes, the green one's drop swells while he rests
+fn reaping(
+    seen: FightSeen,
+    level: u2,
+    head: fallowscythe.Head,
+    hand: [2]f64,
+) fallowscythe.Seen {
+    const player = seen.player;
+    const swells = player.mode != .attack;
+    const beat = seen.tick / film_ticks;
+    const full: f64 = @floatFromInt(beat % drop_frames);
+    return .{
+        .level = level,
+        .head = head,
+        .hand = hand,
+        .beat = @floatFromInt(beat % scythe_turns),
+        .pace = switch (player.mode) {
+            .walk => 1.7,
+            .run => 3.3,
+            .idle, .roll, .attack, .swap, .morph => 0,
+        },
+        .drop = if (swells) @max(0, (full - 6) / (drop_frames - 6)) else 0,
+    };
 }
 
 // a stab's tongue of light and filth, and at level 3 the flies that come with the knife

@@ -426,28 +426,6 @@ test "every mode of every form shows a frame its strip has, the whole dash throu
     }
 }
 
-test "Fallow's charged spin draws its whirl's ring on every turn, the spin's frames round it" {
-    const testing = std.testing;
-    var player = Player.init(fixed.from_px(.{ 100, 100 }));
-    player.mode = .attack;
-    player.weapon = .fallow;
-    player.move = .charged;
-    const move_spec = player.spec();
-    const class_index = player_look.blade_class(&player);
-    const whirl = art_player.sword.whirl(class_index).?;
-    const spin = art_player.sword.block(class_index, .spin);
-    for (0..move_spec.windup + move_spec.active + move_spec.recover) |k| {
-        player.mode_ticks = @intCast(k);
-        const want = if (move_spec.out(player.mode_ticks)) whirl else spin;
-        try testing.expectEqual(want, player_look.blade_block(&player));
-    }
-    player.move = .charge;
-    player.mode_ticks = move_spec.windup;
-    try testing.expectEqual(spin, player_look.blade_block(&player));
-    player.weapon = .hedgecutter;
-    try testing.expectEqual(null, art_player.sword.whirl(player_look.blade_class(&player)));
-}
-
 test "ebur: the bow body by level, its light over it past the first, none while flinching" {
     const testing = std.testing;
     var player = Player.init(fixed.from_px(.{ 100, 100 }));

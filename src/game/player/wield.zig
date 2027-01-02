@@ -23,6 +23,9 @@ const haul = @import("../art/weapon/dreck/haul.zig");
 const fight_weapon_reach = @import("../fight/weapon/reach.zig");
 const herdpole = @import("../art/weapon/reach/herdpole.zig");
 const reach_beats = @import("../art/weapon/reach/beats.zig");
+const fight_weapon_fallow = @import("../fight/weapon/fallow.zig");
+const fallow_beats = @import("../art/weapon/fallow/beats.zig");
+const fallowscythe = @import("../art/weapon/fallowscythe.zig");
 const SheetStrip = @import("engine:sheet/Strip.zig");
 
 pub const Body = union(enum) {
@@ -52,6 +55,8 @@ pub const Shown = struct {
     /// Dreck in the haul: how his body leans, the knife in the foe
     hauls: ?*const haul.Frame = null,
     pole: ?Pole = null,
+    /// Fallow's head, off his hand
+    scythe: ?fallowscythe.Head = null,
 };
 
 /// Shepherd's Reach as it runs through the fist: px to the point, how long it looks from here
@@ -64,7 +69,8 @@ pub const Beam = struct { pose: Film.Pose, smear: ?Film.Smear = null };
 pub fn is_drawn(player: *const Player) bool {
     const fighter = player.fighter();
     const by_rule = fighter == .hedgecutter or fighter == .bridgebreaker or
-        fighter == .moon or fighter == .dreck or fighter == .reach;
+        fighter == .moon or fighter == .dreck or fighter == .reach or
+        fighter == .fallow;
     return by_rule and player.drawn_id() == .human;
 }
 
@@ -76,6 +82,7 @@ pub fn shown(player: *const Player) ?Shown {
     if (player.fighter() == .moon) return stone(player);
     if (player.fighter() == .dreck) return knife(player);
     if (player.fighter() == .reach) return pole(player);
+    if (player.fighter() == .fallow) return reaper(player);
     if (player.move == .charge or player.move == .channel) return whets(player);
     const now = (beats(player) orelse return null).at(player.mode_ticks);
     const beat = now.beat;
@@ -369,6 +376,31 @@ fn knife_beats(player: *const Player) ?BladeBeat.Move {
     return fight_weapon_dreck.drawn(player.move, .of(player.dir), met);
 }
 
+/// the scythe's beat under way, or wound up behind him while the heavy is held
+pub fn scythed(player: *const Player) ?fallow_beats.Now {
+    if (player.mode != .attack or player.fighter() != .fallow or !is_drawn(player)) return null;
+    if (player.move == .charge) {
+        const full = class.by_weapon.getPtrConst(.fallow).charge.full;
+        const from = class.spec(.fallow, player.charge_from).windup;
+        return fallow_beats.wound(player.gain, held_for(player), full - from, player.dir);
+    }
+    const move = fight_weapon_fallow.drawn(player.move, player.gain) orelse return null;
+    return move.at(player.mode_ticks, player.gain, player.dir);
+}
+
+fn reaper(player: *const Player) ?Shown {
+    const now = scythed(player) orelse return null;
+    const full = class.by_weapon.getPtrConst(.fallow).charge.full;
+    return .{
+        .body = .{ .blow = .{ .arc = now.beat.arc, .frame = now.beat.frame } },
+        .degrees = 0,
+        .hand = now.hand,
+        .behind = now.behind(player.dir),
+        .trembles = now.beat.shakes or (player.move == .charge and player.mode_ticks >= full),
+        .scythe = now.head(),
+    };
+}
+
 fn stone_beats(player: *const Player) ?BladeBeat.Move {
     return fight_weapon_moon.drawn(player.move, .of(player.dir));
 }
@@ -377,6 +409,7 @@ fn stone_beats(player: *const Player) ?BladeBeat.Move {
 pub fn lift(player: *const Player) f64 {
     if (player.mode != .attack or !is_drawn(player)) return 0;
     if (film(player)) |runs| return runs.at(player.mode_ticks).lift;
+    if (player.fighter() == .fallow) return 0;
     return (beats_of(player) orelse return 0).at(player.mode_ticks).lift;
 }
 
@@ -412,6 +445,10 @@ pub fn step(player: *const Player) f64 {
         return (film(player) orelse return 0).step(player.mode_ticks);
     }
     if (hauling(player)) |reel| return reel.at(player.mode_ticks).ahead / BladeBeat.film_ticks;
+    if (player.fighter() == .fallow) {
+        const move = fight_weapon_fallow.drawn(player.move, player.gain) orelse return 0;
+        return move.step(player.mode_ticks);
+    }
     return (beats_of(player) orelse return 0).step(player.mode_ticks);
 }
 
@@ -515,6 +552,7 @@ pub const Hold = struct {
     behind: bool,
     beam: ?Beam = null,
     pole: ?Pole = null,
+    scythe: ?fallowscythe.Head = null,
 };
 const Held = struct { side: Hold, side_run: Hold, down: Hold, up: Hold };
 
@@ -561,6 +599,7 @@ const dreck: Held = .{
 pub fn at_rest(player: *const Player) Hold {
     if (player.fighter() == .bridgebreaker) return borne(player);
     if (player.fighter() == .reach) return as_staff(player);
+    if (player.fighter() == .fallow) return shouldered(player);
     var held = &hedgecutter[player.gain];
     if (player.fighter() == .moon) held = &moon;
     if (player.fighter() == .dreck) held = &dreck;
@@ -654,6 +693,22 @@ fn borne(player: *const Player) Hold {
         .hand = .{ pose.at[0], -pose.at[1] },
         .behind = player.dir != .down,
         .beam = .{ .pose = pose },
+    };
+}
+
+// the scythe as its level is carried: its head dips with the step
+fn shouldered(player: *const Player) Hold {
+    const held = fallow_beats.carried(player.gain, player.dir);
+    const sway = swayed(player);
+    var place = held.place;
+    place.degrees += sway;
+    var hand = held.hand;
+    hand[1] += @round(@abs(sway) * 0.6);
+    return .{
+        .degrees = 0,
+        .hand = hand,
+        .behind = held.behind,
+        .scythe = place.seen(hand),
     };
 }
 

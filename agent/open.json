@@ -155,7 +155,7 @@
         {
           "id": "weapon-dreck-game",
           "title": "weapons: Dreck in game: Wiped On You, the heavy hauls guts or cables Over The Shoulder",
-          "state": "running",
+          "state": "done",
           "notes": [
             "picks/weapon-dreck-*; the haul only with a foe in short range, no new mob frames",
             "01-02 the haul in main, gate green; its sounds and the ogre's second pull in next",
@@ -169,7 +169,7 @@
           "notes": [
             "picks/weapon-glowy-*; out it stops at the first foe, home it strikes each",
             "01-02 whole in scratch/weapons/glowy_game (glowy_report/report2.txt), 29 tests green",
-            "left: cold read, chains golden, merge; riposte, parry, sprint, struck never filmed"
+            "read cold, in staging next2; left: chains golden, seat; riposte, parry, run not filmed"
           ]
         },
         {
@@ -188,7 +188,7 @@
           "state": "running",
           "notes": [
             "picks/weapon-kittygun-*; the shadow hurts nobody, the same cat at every level",
-            "01-02 whole in weapons/kitty_game (kitty_report); left: cold read, merge BASE=kitty_base",
+            "01-02 read cold, in staging next2, tests green; left: image goldens with the cat, seat",
             "where its clips' code lies: scratch/weapons/bows_report/notes.txt"
           ]
         },
@@ -198,7 +198,7 @@
           "state": "running",
           "notes": [
             "picks/weapon-shears-*; steel sliding as it opens; no rule for the ogre",
-            "01-02 critic's ten faults mended in weapons/shears_game (report2.txt); left: merge, walk",
+            "01-02 read cold, mended, not yet in next2: merge it, BodyPx for FoePx, walk, seat",
             "settled: the shut stops small foes always; level 1, twelve killed at once: 0.197 ms"
           ]
         },
@@ -208,14 +208,14 @@
           "state": "running",
           "notes": [
             "picks/weapon-boulderhead-*; boulders in place of rock spikes, cracks stay",
-            "01-02 whole in weapons/boulder_game (boulder_report/report2.txt); left: read, merge",
+            "01-02 read cold, in staging next2, tests green; left: seat",
             "its level 3 field: 0.19 ms on a busy machine, to measure quiet; wood, tired not seen"
           ]
         },
         {
           "id": "weapon-reach-game",
           "title": "weapons: Shepherd's Reach in game: The Flock, the held heavy bare till its last hit",
-          "state": "running",
+          "state": "done",
           "notes": [
             "picks/weapon-reach-*; nobody hit, nobody comes",
             "01-02 in main, gate green; the held rounds threw foes past the last blow: mended in next",
@@ -225,7 +225,7 @@
         {
           "id": "weapon-fallow-game",
           "title": "weapons: Fallow in game: Walks Backward, The Swathe on one tap, the round that falls",
-          "state": "running",
+          "state": "done",
           "notes": [
             "picks/weapon-fallow-*; no thorns at 3: teasel heads; the dash leaves the heavy",
             "01-02 whole, sounds in, read cold, merged into scratch/weapons/next, tests run there",
@@ -238,7 +238,7 @@
           "state": "running",
           "notes": [
             "picks/weapon-wellchain-*; never the same twice in a row",
-            "01-02 whole in weapons/chain_game (chain_report/report2.txt); left: cold read, merge",
+            "01-02 read cold, in staging next2, tests green; left: two clicks, seat",
             "all 30 filmed, 0.135 ms; cast, reel, leap keep old sounds; walls, struck not seen"
           ]
         }
@@ -547,7 +547,7 @@
           "title": "alien: the Shard in game: what he learns from each mob, blows and tricks",
           "state": "ready",
           "notes": [
-            "01-02 all 24 heavies play in trees heavies_a to d, to review and merge: handoff alien",
+            "01-02 24 heavies merged (heavies_m), second pass in second_a to d: handoff alien",
             "the frame's rules and what is below the bar: scratch/alien/shard_report/report.txt",
             "with his sheets the body store holds 217130 of 262144"
           ]

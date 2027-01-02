@@ -92,7 +92,8 @@ noinline fn roped(sorted: *Sorted, seen: FightSeen, rope: *const Innards, nth: u
     // thrown it hangs on the knife as that is drawn now, a tick on
     const thrown = frame != null and frame.?.rope == .whips;
     const hook = if (thrown) Gutting.hook_at(player) else near;
-    cutout.stamp(layer.lit_pen(), .{
+    // by night only what is wet on it catches a light, else nobody sees what he hauls at
+    cutout.stamp(layer.pen().in_light(&.{ .snow, .peach }), .{
         middle[0] + @round(hook[0] - near[0]),
         middle[1] + @round(hook[1] - hook[2] - near[1] + near[2]),
     });
@@ -141,9 +142,9 @@ fn lies_on(
             while (across <= 3) : (across += 1) {
                 const x = @round(node.at[0] + across);
                 const y = @round(node.at[1] + down);
-                const wet = grain.soft(x - middle[0], y - middle[1], 21);
-                if (wet < 0.3 + 0.06 * (across * across + down * down)) continue;
-                if (grain.soft(x - middle[0], y - middle[1], 17) <= sinks) continue;
+                const dry = 0.3 + 0.06 * (across * across + down * down);
+                if (dry >= 1 or grain.soft(x - middle[0], y - middle[1], 21) < dry) continue;
+                if (sinks > 0 and grain.soft(x - middle[0], y - middle[1], 17) <= sinks) continue;
                 pen.put(x, y, .wine);
             }
         }

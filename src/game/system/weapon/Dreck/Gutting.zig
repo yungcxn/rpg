@@ -14,6 +14,7 @@ const haul = @import("../../../art/weapon/dreck/haul.zig");
 const wield = @import("../../../player/wield.zig");
 const fight_hit = @import("../../fight/hit.zig");
 const foe = @import("../foe.zig");
+const dreck_din = @import("din.zig");
 const Beat = @import("../Beat.zig");
 const Scene = @import("../../Scene.zig");
 const Player = @import("../../../Player.zig");
@@ -106,7 +107,9 @@ pub fn step(self: *Gutting, scene: Scene, splash: *Splash, news: Beat.News) void
     const led = self.leads(scene);
     for (&self.ropes, 0..) |*rope, nth| {
         if (!rope.live) continue;
+        const lay = rope.slapped;
         rope.step(if (self.holds(nth)) led else null);
+        dreck_din.lies(scene, rope, lay);
     }
 }
 
@@ -154,6 +157,7 @@ fn hauls(self: *Gutting, scene: Scene, splash: *Splash, film: *const haul.Film, 
     const frame = tick / film_ticks;
     const starts = tick % film_ticks == 0;
     if (tick == 0) self.opens(scene, splash);
+    if (self.hauled(scene)) |what| dreck_din.hauls(scene, what, film, tick);
     if (starts and frame == film.turns) player.dir = player.dir.opposite();
     const gives = starts and frame == film.gives;
     if (frame < film.gives and !self.keeps(scene, film.at(tick))) return self.slips(scene);
@@ -161,6 +165,16 @@ fn hauls(self: *Gutting, scene: Scene, splash: *Splash, film: *const haul.Film, 
     if (gives) self.tears(scene, splash);
     if (starts and film.lashes == frame) self.lashes(scene);
     if (starts and frame == film.lets_go) self.lets_go();
+}
+
+// null: nothing hangs on his hook
+fn hauled(self: *const Gutting, scene: Scene) ?dreck_din.Hauled {
+    const nth = self.on_hook orelse return null;
+    return .{
+        .level = scene.player.gain,
+        .big = !foe.light(scene.mobs, self.mob),
+        .kind = self.ropes[nth].kind,
+    };
 }
 
 // the hook bites: the first of it comes out with a splash
@@ -207,7 +221,7 @@ fn tears(self: *Gutting, scene: Scene, splash: *Splash) void {
     const big = !foe.light(scene.mobs, i);
     const harm = combat.leveled(tear_damage[@intFromBool(big)], scene.player.gain);
     const from = scene.player.feet_middle();
-    _ = fight_hit.hit_mob(scene, i, .heavy, harm, tear_poise, from, .dreck_hit);
+    _ = fight_hit.hit_mob(scene, i, .heavy, harm, tear_poise, from, null);
     fight_hit.deepen(scene, .heavy, scene.player.gain);
 }
 
@@ -228,9 +242,11 @@ fn lashes(self: *const Gutting, scene: Scene) void {
     var struck: Mobs.Set = .empty;
     if (scene.mobs.alive(self.mob)) struck.set(self.mob);
     var meets = scene.mobs.meet(box, .base, &struck);
+    var landed = false;
     while (meets.next()) |i| {
-        _ = fight_hit.hit_mob(scene, i, .heavy, harm, lash_poise, from, .dreck_hit);
+        if (fight_hit.hit_mob(scene, i, .heavy, harm, lash_poise, from, null)) landed = true;
     }
+    if (landed) if (self.hauled(scene)) |what| dreck_din.cracks(scene, what);
     fight_hit.hit_objects(scene, box, .heavy);
     fight_hit.jar(scene, .heavy);
 }

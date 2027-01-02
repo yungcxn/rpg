@@ -546,6 +546,28 @@ fn front_of(sound: recipe.Id) f32 {
     return loudness.integrated().?;
 }
 
+// Fallow: three reaps, the last the longest, then the row: nothing of the blow is as great; the
+// spin climbs turn by turn and its round is a little less than the row, its breath by far
+test "fallow: the blade is the least, the long reap more, the row most, the heads under it" {
+    var bad = false;
+    for ([_][3]recipe.Id{
+        .{ .fallow_again_1, .fallow_reaps_1, .fallow_falls_1 },
+        .{ .fallow_again_2, .fallow_reaps_2, .fallow_falls_2 },
+        .{ .fallow_low_3, .fallow_reaps_3, .fallow_falls_3 },
+        .{ .fallow_turn1_1, .fallow_turn2_1, .fallow_round_1 },
+        .{ .fallow_turn1_2, .fallow_turn3_2, .fallow_round_2 },
+        .{ .fallow_turn1_3, .fallow_turn4_3, .fallow_round_3 },
+        .{ .fallow_clings1_3, .fallow_pops4_3, .fallow_pods_3 },
+        .{ .fallow_sheds_3, .fallow_runs_3, .fallow_falls_3 },
+    }) |row| for (row[0..2], row[1..]) |less, more| {
+        const over = front_of(more) - front_of(less);
+        if (over > 1) continue;
+        std.debug.print("{t}: {d:.1} lu over {t}\n", .{ more, over, less });
+        bad = true;
+    };
+    try std.testing.expect(!bad);
+}
+
 // Ebb and Flood: the air is the least, the stones it sends out carry the blow that meets nobody,
 // the wave's fall is the greatest; which stones a take got makes it no louder
 test "the moon: its air, its flood, its wave's fall, each greater, two takes alike" {

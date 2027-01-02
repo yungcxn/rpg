@@ -216,6 +216,11 @@ PICKED on page 6 (2026-12-26), code: art/alien/shape_f.py, strips as above, all 
 - imp c Over His Shoulder: the alien's own tail, grown into him, carries the fire, over his head it
   stings | his hands hold one fast, a press a sting, three, then it is thrown burning into the rest.
   He cannot walk while he holds one; big ones are too heavy.
+Heavies (q and a 2027-01-02): the pigeonhole takes foes alone, no shot. He is hit: all that is metal
+falls to scales and swims home, out in the land too (crack, glob, bees, veil, bird, saw, head); what
+is none any more stays (pools, thrown flames). He may roll out of the mecha's swords, the imp's
+hold and the hellhound's necks at any time, what has not struck is lost. Veil and bird hold a big
+foe as long as a small one (as built).
 Held heavy (q and a 12-26): the bird while the vulture is in hand, with any other shape the row of
 all (scale.py, picked on page 2), the vulture in it as one fall. Accepted with page 6: the
 angler's case the same from every side. Lure: light with every lamp out calls one home; he stands

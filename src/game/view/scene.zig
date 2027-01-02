@@ -23,6 +23,7 @@ const fight_bridgebreaker = @import("fight/bridgebreaker.zig");
 const fight_moon = @import("fight/moon.zig");
 const fight_dreck = @import("fight/dreck.zig");
 const fight_reach = @import("fight/reach.zig");
+const fight_fallow = @import("fight/fallow.zig");
 const in_hand = @import("fight/in_hand.zig");
 const fight_hedgecutter = @import("fight/hedgecutter.zig");
 const zap = @import("fight/zap.zig");
@@ -160,6 +161,7 @@ const pirate_most = one_and_a_half(&.{
 const by_rule_most = one_and_a_half(&.{
     fight_hedgecutter.max_sprites, fight_bridgebreaker.max_sprites, fight_moon.max_sprites,
     fight_dreck.max_sprites,       fight_ebur.max_sprites,          fight_reach.max_sprites,
+    fight_fallow.max_sprites,
 });
 
 fn one_and_a_half(comptime each: []const usize) usize {

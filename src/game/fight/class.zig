@@ -119,7 +119,7 @@ pub const files = std.EnumArray(combat.Weapon, type).init(.{
 });
 
 pub const by_weapon = by_weapon: {
-    @setEvalBranchQuota(400_000);
+    @setEvalBranchQuota(1_000_000);
     var out: std.enums.EnumArray(combat.Weapon, combat.Class) = .initUndefined();
     for (std.enums.values(combat.Weapon)) |weapon| {
         const file = files.get(weapon);
@@ -165,7 +165,7 @@ comptime {
 
 // `deltas`: per move, the fields that differ from the hedgecutter's
 fn class(comptime base: combat.Class, comptime deltas: anytype) combat.Class {
-    @setEvalBranchQuota(400_000);
+    @setEvalBranchQuota(1_000_000);
     const fewest = if (base.keys != null) 1 else 2;
     const chain_fits = base.lights >= fewest and base.lights <= combat.lights.len;
     if (!chain_fits) @compileError("a light chain of 2 to 4");

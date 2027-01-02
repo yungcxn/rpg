@@ -217,6 +217,8 @@ IN GAME (weapon-game-base, begun 2026-12-26; three are in main since 12-27)
 - staging (01-02): INTO=next: the merge goes onto a copy of main (src test tool assets build.zig of
   main anew), b.sh next install and quick there; main stays as its gate saw it. Never layer --fix in
   a copy: it does not see agent/ and renames 1400 files; only in main after the copy is in.
+- --union keeps a line both sides have only once: a shared closing brace, a }); or a test's last
+  lines go missing. zig fmt --check finds them; scene.zig's by_rule_most gets fight_dreck twice.
 - a blow that ends a hold has to find whom the hold drove out (Reach's rounds threw small foes past
   its last blow, nobody came; its test put the foe back by hand, 01-02): test the whole move.
 - a weapon's own parts lie in its folder, the blade too (reach/herdpole.zig): beside it the layer

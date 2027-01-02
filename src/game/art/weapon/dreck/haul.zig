@@ -52,6 +52,8 @@ pub const Film = struct {
     gives: u16,
     lets_go: u16,
     lashes: ?u16,
+    /// what is heard of it, in the order it comes
+    cues: []const Cue,
 
     pub fn at(film: Film, tick: u32) *const Frame {
         return &film.frames[@min(film.frames.len - 1, tick / BladeBeat.film_ticks)];
@@ -60,6 +62,24 @@ pub const Film = struct {
     pub fn ticks(film: Film) u16 {
         return @intCast(film.frames.len * BladeBeat.film_ticks);
     }
+};
+
+/// a film frame something is heard in (system/weapon/Dreck/din.zig)
+pub const Cue = struct { at: u16, word: Word };
+pub const Word = enum {
+    /// the hook turns in the wound, the first of it comes out
+    hooks,
+    slips_out,
+    /// it comes down on his shoulder, his boots dig in
+    turns,
+    boots,
+    heaves,
+    heaves_again,
+    /// the pull it gives in
+    heaves_out,
+    pulled_back,
+    pulled_again,
+    swings,
 };
 
 /// what is hauled at: one that is dragged along, a big one that pulls him back; `deep`: out of the
@@ -90,10 +110,19 @@ fn cut(comptime level: u2, comptime kind: Kind, comptime view: View) Film {
     const farther: f64 = if (kind.deep) 1.2 else 1;
     if (kind.big) {
         reel.strains(4, 6);
-        reel.heaves(.{ .frames = 6, .goes = 14 });
-        reel.pulled_back(6, 14);
-        reel.strains(4, 7);
-        reel.heaves(.{ .frames = 7, .goes = 26 * farther, .gives = 2 });
+        // the third knife's hook is through him after one
+        const again = level < 2;
+        const pulls: u16 = if (again) 5 else 6;
+        reel.heaves(.{ .frames = pulls, .goes = 14 });
+        reel.pulled_back(pulls, 14);
+        if (again) {
+            reel.strains(2, 6);
+            reel.heaves(.{ .frames = 4, .goes = 11 });
+            reel.pulled_back(5, 11);
+        }
+        reel.strains(if (again) 3 else 4, 7);
+        const gives: u16 = if (level == 0) 3 else 2;
+        reel.heaves(.{ .frames = 7, .goes = 26 * farther, .gives = gives });
     } else switch (level) {
         0 => {
             reel.strains(5, 6);
@@ -121,12 +150,14 @@ fn cut(comptime level: u2, comptime kind: Kind, comptime view: View) Film {
     }
     if (level == 2) reel.lashes_out() else reel.walks_off();
     const frames = reel.frames[0..reel.n].*;
+    const cues = reel.cues[0..reel.heard].*;
     return .{
         .frames = &frames,
         .turns = bites + loops,
         .gives = reel.gives.?,
         .lets_go = reel.lets_go.?,
         .lashes = reel.lashes,
+        .cues = &cues,
     };
 }
 
@@ -173,6 +204,18 @@ const Reel = struct {
     gives: ?u16 = null,
     lets_go: ?u16 = null,
     lashes: ?u16 = null,
+    cues: [12]Cue = undefined,
+    heard: u16 = 0,
+
+    fn says(reel: *Reel, word: Word, late: u16) void {
+        reel.cues[reel.heard] = .{ .at = reel.n + late, .word = word };
+        reel.heard += 1;
+    }
+
+    fn said(reel: *const Reel, word: Word) bool {
+        for (reel.cues[0..reel.heard]) |cue| if (cue.word == word) return true;
+        return false;
+    }
 
     fn add(reel: *Reel, frame: Frame) void {
         var own = frame;
@@ -197,6 +240,8 @@ const Reel = struct {
             .down => .{ .hand = .{ 7, -9 }, .degrees = 64 },
             .up => .{ .hand = .{ 4, -14 }, .degrees = -90 },
         };
+        reel.says(.hooks, 0);
+        reel.says(.slips_out, bites);
         for (0..bites) |k| {
             const nth: f64 = @floatFromInt(k + 1);
             reel.add(.{
@@ -218,6 +263,9 @@ const Reel = struct {
 
     fn strains(reel: *Reel, n: u16, to: f64) void {
         const grip = grips.get(reel.view);
+        const first = !reel.said(.turns);
+        if (first) reel.says(.turns, 0);
+        reel.says(.boots, if (first) 2 else 0);
         for (0..n) |k| reel.add(.{
             .body = .{ .blow = .{ .arc = .drag, .frame = 1 } },
             .degrees = grip.degrees,
@@ -231,7 +279,10 @@ const Reel = struct {
 
     fn heaves(reel: *Reel, heave: Heave) void {
         const grip = grips.get(reel.view);
-        if (heave.gives) |k| reel.gives = reel.n + k;
+        if (heave.gives) |k| {
+            reel.gives = reel.n + k;
+            reel.says(.heaves_out, 0);
+        } else reel.says(if (reel.said(.heaves)) .heaves_again else .heaves, 0);
         for (0..heave.frames) |k| {
             const went = heave.share(k + 1) - heave.share(k);
             const torn = if (heave.gives) |gives| k >= gives else false;
@@ -250,6 +301,7 @@ const Reel = struct {
     // a big one heaves back and he slides with his heels in
     fn pulled_back(reel: *Reel, n: u16, px: f64) void {
         const grip = grips.get(reel.view);
+        reel.says(if (reel.said(.pulled_back)) .pulled_again else .pulled_back, 0);
         const slide: Heave = .{ .frames = n, .goes = px, .how = .both };
         for (0..n) |k| reel.add(.{
             .body = .{ .blow = .{ .arc = .drag, .frame = 0 } },
@@ -286,6 +338,7 @@ const Reel = struct {
     // he does not let go: on over his head, down on the next one
     fn lashes_out(reel: *Reel) void {
         const n = 7;
+        reel.says(.swings, 0);
         // down on the ground a frame before it strikes
         for (0..n + 1) |k| {
             const share = @min(1, @as(f64, @floatFromInt(k + 1)) / n);
