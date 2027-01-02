@@ -32,6 +32,16 @@ pub fn clear(shape: *Shape) void {
     shape.lowered = 0;
 }
 
+/// what lies there, clear: nothing
+pub fn at(shape: *const Shape, x: i32, y: i32) palette.Color {
+    const column = x + feet[0];
+    const row = y + feet[1];
+    if (column < 0 or column >= columns or row < 0 or row >= rows) return .clear;
+    const span = shape.spans[@intCast(row)];
+    if (span.from > span.to) return .clear;
+    return @fromBackingInt(@intCast(shape.cells[@intCast(row)][@intCast(column)]));
+}
+
 /// x to the right of his feet, y down; past the picture nothing
 pub fn put(shape: *Shape, x: i32, y: i32, color: palette.Color) void {
     const column = x + feet[0];
@@ -71,6 +81,24 @@ pub fn cut_below(shape: *Shape, y: f64) void {
     if (first >= shape.to) return;
     for (shape.spans[first..shape.to]) |*span| span.* = .{};
     shape.to = first;
+}
+
+/// only those px `stays` says yes to, round his feet
+pub fn keep(
+    shape: *Shape,
+    context: anytype,
+    comptime stays: fn (@TypeOf(context), x: i32, y: i32) bool,
+) void {
+    for (shape.from..@max(shape.from, shape.to)) |row| {
+        const span = shape.spans[row];
+        if (span.from > span.to) continue;
+        const y = @as(i32, @intCast(row)) - feet[1];
+        for (span.from..@as(usize, span.to) + 1) |column| {
+            if (shape.cells[row][column] == 0) continue;
+            const x = @as(i32, @intCast(column)) - feet[0];
+            if (!stays(context, x, y)) shape.cells[row][column] = 0;
+        }
+    }
 }
 
 /// a line of `color` round it; what has that color already needs none

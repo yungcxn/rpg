@@ -189,10 +189,14 @@ IN GAME (weapon-game-base, begun 2026-12-26; three are in main since 12-27)
   the streak stays 5 s, the first stab into it takes 10 more and gunks him full (was: the rip); the
   knife shines 2 s, then its filth creeps back to 0.55 0.8 1 by level; clinch and hamstring stay
   after the two stabs; reach 16 19 23. The old rip, smear and flurry are gone from it.
-- Dreck's haul, still to build, as moves arm_heavy1 (a small foe) 2 (a big one) 3 4 (out of the
-  plunge, longer): the heavy turns to the nearest foe in short range as it starts, the stab that
-  landed goes on by player.follow; system/weapon/foe.zig keeps drags it; the rope is dreck.py
-  Innards, stepped a film frame in the system; gunk full as it tears.
+- Dreck's haul (built 01-02 in dreck_new): art/weapon/dreck/haul.zig his film (a level, size, view),
+  Innards.zig the rope's nodes, entrails.zig its px, system/weapon/Dreck/Gutting.zig whom he hooks,
+  drags, tears, lashes; moves arm_heavy1 a small foe, 2 a big one, 3 4 the same out of the plunge.
+- its rules (the session's reading, his to change): the heavy turns to the nearest foe whose near
+  side is 30 34 38 px off and steps onto its line; the tear hurts 10, a big one 20, on top of the
+  stab; at 3 the torn end lashes all ahead for 20; 0.9 to 1.6 s long, rolled out of any time until
+  it is torn; a big one cannot strike while he has it; whoever's shield stops the stab is not hooked
+  (28 kinds tried: imp, butcher, hag and the gunmen hold it off). Oil gives cables, all else guts.
 - the streak (12-27): art/weapon/dreck/wiped.zig (0 of 7630 px off, port/dreck_px.sh streak), cut
   to the foe's own px by view/fight/dreck.zig add_worn; over wine or navy the mud is rust, else it
   is not seen on an ogre's coat. The wipe leaves it on a shell or a shield too (no harm, no gunk),
@@ -202,11 +206,21 @@ IN GAME (weapon-game-base, begun 2026-12-26; three are in main since 12-27)
   (bleeds, wipes_off), in_hand.zig wet the stab's tongue and the flies of level 3. A worst frame
   is 110 us and 617 sprites (one foe); a stain looks only inside its lobes' box (else 400 us).
 - level 3's tar is 95 long; who treads in it is slowed one stack, once (the session's reading).
-  The curtain is set a's, not picked. heavy2 is the heavy stab again until the haul is built.
+  The curtain is set a's, not picked.
 - a foe's own px are read by base_sheet.pixel (view/form/cyborg/drill/tumbled.zig takes);
   view/form/pirate/pressed_body.zig Bend leans a foe.
 - the moves of levels 2 and 3 (raised) never pass a class's finish: a heavy that charges says so
   itself (Dreck lost its charge there, 12-27).
+- merging a tree (01-02): merge.py --union keeps both sides' lines where they meet and names each
+  such file: read it (scene.zig by_rule_most counts a weapon once). A drawer's room grown past the
+  frame's stack stops Session.zig at compile: a weapon belongs in by_rule_most, never in the sum.
+- staging (01-02): INTO=next: the merge goes onto a copy of main (src test tool assets build.zig of
+  main anew), b.sh next install and quick there; main stays as its gate saw it. Never layer --fix in
+  a copy: it does not see agent/ and renames 1400 files; only in main after the copy is in.
+- a blow that ends a hold has to find whom the hold drove out (Reach's rounds threw small foes past
+  its last blow, nobody came; its test put the foe back by hand, 01-02): test the whole move.
+- a weapon's own parts lie in its folder, the blade too (reach/herdpole.zig): beside it the layer
+  lint finds a cycle.
 - old blades (assets/blades, tool/art/blade) go weapon by weapon as each is ported.
 
 HEDGECUTTER

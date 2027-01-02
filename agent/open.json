@@ -90,7 +90,7 @@
           "notes": [
             "traced 12-25. Glowy: smear lines of glowy_throw_*.txt name no style: add style glowy, 6",
             "Reach.zig blade(): a thin slice, hits a quarter early: strike the drawn quarter instead",
-            "Kittygun: prey sought 64 px from his feet, leap 64 from the hand: rake what it lands on"
+            "Knocks.struck throws up the screen too: mobs.feet for mobs.middle, after the merges"
           ]
         },
         {
@@ -158,72 +158,88 @@
           "state": "running",
           "notes": [
             "picks/weapon-dreck-*; the haul only with a foe in short range, no new mob frames",
-            "copy pair scratch/weapons/dreck_game, dreck_game_base (of 8de0526f)",
-            "in the copy: knife, lights, streak, filth in the air and on the ground; next the haul"
+            "01-02 the haul in main, gate green; its sounds and the ogre's second pull in next",
+            "left: into main with a gate, a shot, work done; 0.14 ms at worst; not seen: a wall"
           ]
         },
         {
           "id": "weapon-glowy-game",
           "title": "weapons: Glowy in game: Out of the Hand, each catch hotter; its throw's own smear",
-          "state": "ready",
+          "state": "running",
           "notes": [
-            "picks/weapon-glowy-*; out it stops at the first foe, home it strikes each"
+            "picks/weapon-glowy-*; out it stops at the first foe, home it strikes each",
+            "01-02 whole in scratch/weapons/glowy_game (glowy_report/report2.txt), 29 tests green",
+            "left: cold read, chains golden, merge; riposte, parry, sprint, struck never filmed"
           ]
         },
         {
           "id": "weapon-ebur-game",
           "title": "weapons: Ebur in game: High and Low, the second light falls into the fan",
-          "state": "ready",
+          "state": "done",
           "notes": [
-            "picks/weapon-ebur-*; 1, 2, 3 arrows; bow, draw, fan, heavy, charge stay"
+            "picks/weapon-ebur-*; 1, 2, 3 arrows; bow, draw, fan, heavy, charge stay",
+            "01-02 read cold, in main; left: full gate, goldens, struck, packs, cost, a shot",
+            "settled 01-02: who stands under it is hit once a volley"
           ]
         },
         {
           "id": "weapon-kittygun-game",
           "title": "weapons: Kittygun in game: Too Close, and the flash throws the plain cat's shadow",
-          "state": "ready",
+          "state": "running",
           "notes": [
-            "picks/weapon-kittygun-*; the shadow hurts nobody, the same cat at every level"
+            "picks/weapon-kittygun-*; the shadow hurts nobody, the same cat at every level",
+            "01-02 whole in weapons/kitty_game (kitty_report); left: cold read, merge BASE=kitty_base",
+            "where its clips' code lies: scratch/weapons/bows_report/notes.txt"
           ]
         },
         {
           "id": "weapon-shears-game",
           "title": "weapons: Shears in game: Open, Shut, the new look, It Falls When I Shut Them",
-          "state": "ready",
+          "state": "running",
           "notes": [
-            "picks/weapon-shears-*; steel sliding as it opens; no rule for the ogre"
+            "picks/weapon-shears-*; steel sliding as it opens; no rule for the ogre",
+            "01-02 critic's ten faults mended in weapons/shears_game (report2.txt); left: merge, walk",
+            "settled: the shut stops small foes always; level 1, twelve killed at once: 0.197 ms"
           ]
         },
         {
           "id": "weapon-boulderhead-game",
           "title": "weapons: Boulderhead in game: The Field Gives Stones, the new look, The Field Flies",
-          "state": "ready",
+          "state": "running",
           "notes": [
-            "picks/weapon-boulderhead-*; boulders in place of rock spikes, cracks stay"
+            "picks/weapon-boulderhead-*; boulders in place of rock spikes, cracks stay",
+            "01-02 whole in weapons/boulder_game (boulder_report/report2.txt); left: read, merge",
+            "its level 3 field: 0.19 ms on a busy machine, to measure quiet; wood, tired not seen"
           ]
         },
         {
           "id": "weapon-reach-game",
           "title": "weapons: Shepherd's Reach in game: The Flock, the held heavy bare till its last hit",
-          "state": "ready",
+          "state": "running",
           "notes": [
-            "picks/weapon-reach-*; nobody hit, nobody comes"
+            "picks/weapon-reach-*; nobody hit, nobody comes",
+            "01-02 in main, gate green; the held rounds threw foes past the last blow: mended in next",
+            "left out: a big foe toppling, grass; water, sand, ogre seen; struck, walls not"
           ]
         },
         {
           "id": "weapon-fallow-game",
           "title": "weapons: Fallow in game: Walks Backward, The Swathe on one tap, the round that falls",
-          "state": "ready",
+          "state": "running",
           "notes": [
-            "picks/weapon-fallow-*; no thorns at 3: teasel heads; the dash leaves the heavy"
+            "picks/weapon-fallow-*; no thorns at 3: teasel heads; the dash leaves the heavy",
+            "01-02 whole, sounds in, read cold, merged into scratch/weapons/next, tests run there",
+            "left: into main with a gate, a shot; not seen: shallow water, walls, tired"
           ]
         },
         {
           "id": "weapon-wellchain-game",
           "title": "weapons: Well Chain in game: What Lies in the Well, eighteen big things, twelve small",
-          "state": "ready",
+          "state": "running",
           "notes": [
-            "picks/weapon-wellchain-*; never the same twice in a row"
+            "picks/weapon-wellchain-*; never the same twice in a row",
+            "01-02 whole in weapons/chain_game (chain_report/report2.txt); left: cold read, merge",
+            "all 30 filmed, 0.135 ms; cast, reel, leap keep old sounds; walls, struck not seen"
           ]
         }
       ]
@@ -459,10 +475,10 @@
         {
           "id": "alien-shard-shapes-game",
           "title": "alien: Shard: the sixteen new shapes, all picked, as sheets and numbers",
-          "state": "ready",
+          "state": "done",
           "notes": [
-            "01-01: all 16 exported; the critic's 32 faults, none mended: shard_critic/faults.txt",
-            "first the cause: a blow's number is not the drawn length (ends of both reports)",
+            "01-02: both sheets mended and in main, leftovers at the ends of both reports",
+            "reach counts per side as the num.txt says (the session); reports: shard_two, shard_three",
             "redo in part: vulture, skeleton, beekeeper, berserker"
           ]
         },
@@ -499,7 +515,7 @@
         {
           "id": "alien-plumb-game",
           "title": "alien: Plumb in game: foes made weightless, the stone they fall to, thrown out",
-          "state": "running",
+          "state": "done",
           "notes": [
             "01-01 merged on main in scratch/alien/merged, tests written; nothing run or seen yet",
             "how it goes in: agent/handoff/alien.txt; the rest: plumb_report/report.txt",
@@ -509,10 +525,11 @@
         {
           "id": "alien-nerve-game",
           "title": "alien: the Nerve in game: one chain from foe to foe, a tug, the current",
-          "state": "running",
+          "state": "done",
           "notes": [
-            "01-01 written in scratch/alien/nerve_tree; one film seen; builds",
-            "two red tests: pen 9 px off, fire tongue 453; no night light: nerve_report/report.txt"
+            "01-02 01:00 in main with its tests; left: its goldens, the full gate, sounds are stand-ins",
+            "its charge runs home along it: the nearest stays the most shocked (taste/alien.txt)",
+            "the code seat with weapons: order and load in agent/scratch/seat.txt (01-02 01:00)"
           ]
         },
         {
@@ -530,9 +547,9 @@
           "title": "alien: the Shard in game: what he learns from each mob, blows and tricks",
           "state": "ready",
           "notes": [
-            "01-01 only groundwork in scratch/alien/shard_tree, nothing plays; pen tests red",
-            "first the frame, then shapes: shard_report/report.txt, rules: brief14-shardgame.txt",
-            "with his sheets the body store holds 197271 of 262144"
+            "01-02 all 24 heavies play in trees heavies_a to d, to review and merge: handoff alien",
+            "the frame's rules and what is below the bar: scratch/alien/shard_report/report.txt",
+            "with his sheets the body store holds 217130 of 262144"
           ]
         },
         {
@@ -594,7 +611,7 @@
         {
           "id": "alien-wet-ground",
           "title": "alien: burnt turf, bent grass and his shadow lie on water as on grass",
-          "state": "ready",
+          "state": "done",
           "notes": [
             "read in the code 12-26, not seen: view/form/alien/on_ground.zig never asks for water",
             "the way: cell.of_earth on each piece that lies there, as view/form/zombie/dug.zig"
@@ -614,7 +631,7 @@
           "title": "forms: cyborg, alien and zombie shade the ground in a fixed green, wrong off light grass",
           "state": "ready",
           "notes": [
-            "the way is there: Layer.zig shade, cyborg_ink.in_shade, as the pirate's weapons do it",
+            "alien done 01-02 (pen: Layer shade; a stored body: cell.shading); cyborg, zombie left",
             "from pirate-form (the user 12-27): once alien and cyborg are merged, same views"
           ]
         }
@@ -743,8 +760,8 @@
         "alien-form"
       ],
       "notes": [
-        "the user 01-01: perf and tooling in one job, earlier; agent/ cleaned up with it",
-        "the whole text: plans/refactor.txt; agents are his wish for scan, fix and second look",
+        "the user 01-02: one place per kind and mechanic, far less scattered (plan: one place)",
+        "plans/refactor.txt: the whole text, his 01-01 words; agents for scan, fix, second look",
         "main green after every step, no feature beside it; order and lanes: plans/refactor.txt"
       ],
       "subs": [
@@ -856,7 +873,7 @@
           "state": "idea",
           "notes": [
             "plans/refactor.txt C1: every scene, one long run in a window, sizes, copies, places",
-            "suspects: red combat_full, debug 3 times slower, 16 faults; debt.json; windows",
+            "every kind and mechanic: how many files name it; he sets the targets",
             "every agent knows kb/perf.txt: levers, and the FIXMEs dropped before stay dropped"
           ]
         },
@@ -866,7 +883,7 @@
           "state": "idea",
           "notes": [
             "extremely important (the user 12-30): the code is way too complex for so simple a game",
-            "plans/refactor.txt C2, C4 the tag; comments only, a commit an area, goldens unchanged",
+            "plans/refactor.txt C2, C4; lens s: what lies away from its kind's place (FIXME scattered)",
             "left alone: ui, facing switches, bodies on the sheet: later jobs replace them"
           ]
         },
@@ -912,8 +929,8 @@
           "state": "idea",
           "notes": [
             "plans/refactor.txt B, D1: Game, Player, mobs, shots, weapon and form state, folders",
-            "his biggest complaint: a new weapon touches 100 places",
-            "each design with its sizes, a measured tick and what a new weapon, form, mob must touch"
+            "the user 01-02: one place per kind and mechanic; past 10 code files is a fault",
+            "each design: a weapon, mob and status as they would lie, sizes, a measured tick"
           ]
         },
         {
@@ -929,7 +946,8 @@
           "title": "one interface each for weapon, form and mob; shared moves and effects; a set in one folder",
           "state": "idea",
           "notes": [
-            "plans/refactor.txt D3; ready for eight facings; first to use it: dragon and fighter"
+            "plans/refactor.txt D3; ready for eight facings; first to use it: dragon and fighter",
+            "every kind in game moved into its one place, not the interface alone"
           ]
         },
         {
@@ -1058,7 +1076,7 @@
         },
         {
           "id": "refactor-guards",
-          "title": "the gate measures size, copies, places a weapon touches, worst frame: it cannot grow back",
+          "title": "the gate measures size, copies, files naming a kind, worst frame: it cannot grow back",
           "state": "idea",
           "notes": [
             "plans/refactor.txt before H: limits that only go down; past one the user is asked"

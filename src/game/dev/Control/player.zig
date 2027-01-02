@@ -10,6 +10,7 @@ const system_form_cyborg = @import("../../system/form/cyborg.zig");
 const fight_form_wolf = @import("../../fight/form/wolf.zig");
 const fight_form_alien = @import("../../fight/form/alien.zig");
 const BeadLine = @import("../../fight/form/alien/BeadLine.zig");
+const fight_form_alien_shard = @import("../../fight/form/alien/shard.zig");
 const fight_form_pirate = @import("../../fight/form/pirate.zig");
 const weapon_set = @import("../../fight/form/vampire/weapon_set.zig");
 const combat = @import("../../fight/combat.zig");
@@ -115,6 +116,18 @@ pub fn cmd_beads(call: Control.Call) ?[]const u8 {
         if (kind == .sting) return "err it has its sting";
         if (line.n == BeadLine.holds[level - 1]) return "err the line is full";
         _ = line.takes(kind, level);
+    }
+    return "ok";
+}
+
+pub fn cmd_shapes(call: Control.Call) ?[]const u8 {
+    const alien = &call.game.player.alien;
+    const level = alien.held_level();
+    alien.shard = .{};
+    while (call.args.next()) |named| {
+        const shape = std.meta.stringToEnum(fight_form_alien_shard.Shape, named) orelse
+            return "err no such shape";
+        alien.shard.takes(shape, level);
     }
     return "ok";
 }

@@ -154,6 +154,10 @@ pub fn lift(game: *const Game, i: usize, sprite: *layout.Sprite) void {
         runs.mantis.height(i, game.tick),
         runs.lure.height(i, game.tick),
         runs.colony.height(i, game.tick),
+        runs.plumb.height(i, game.tick),
+        runs.shard.height(i, game.tick),
+        game.statuses.lift.height(.mob(i)),
+        runs.nerve.height(i, game.tick),
     ));
 }
 

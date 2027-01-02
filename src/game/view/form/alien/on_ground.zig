@@ -4,7 +4,6 @@ const AlienRig = @import("../../../art/form/alien/Rig.zig");
 const Fires = @import("../../../system/weapon/RedArms/Fires.zig");
 const Sorted = @import("engine:Sorted.zig");
 const Layer = @import("../../fight/Layer.zig");
-const bare_ground = @import("../pirate/bare_ground.zig");
 const cell = @import("engine:sheet/cell.zig");
 const stored = @import("../../../art/base/stored.zig");
 const alien_pack = @import("../../../art/form/alien/pack.zig");
@@ -43,7 +42,7 @@ fn lay(sorted: *Sorted, move: Fire.Move, frame: usize, at: [2]f32) void {
     const drawn = &alien_pack.Tables.frames[strip.first + frame];
     for (alien_pack.Tables.pieces(drawn)) |piece| {
         const lying = stored.standing(at, @intCast(piece.body), piece.foot, false);
-        sorted.add_ground(cell.flat(lying));
+        sorted.add_ground(cell.of_earth(cell.flat(lying)));
     }
 }
 
@@ -53,11 +52,11 @@ pub fn add_shadows(layer: *Layer, feet: [2]f32, ends: []const [2]f64) void {
         // his own shadow is there already
         if (@abs(end[0]) <= his_own) continue;
         const at = [2]f64{ feet[0] + end[0], feet[1] + end[1] };
-        const pen = bare_ground.on(layer.lit_pen(), at);
+        const pen = layer.pen();
         for ([_]struct { f64, i32 }{ .{ -1, 2 }, .{ 0, 4 }, .{ 1, 2 } }) |row| {
             var x = -row[1];
             while (x <= row[1]) : (x += 1) {
-                pen.put(at[0] + @as(f64, @floatFromInt(x)), at[1] + row[0], .green);
+                pen.shade(at[0] + @as(f64, @floatFromInt(x)), at[1] + row[0]);
             }
         }
     }

@@ -1,0 +1,54 @@
+# perf scene: the alien's Shard at level 3 by night: its own three cuts, a shape learnt, two in
+# reserve round him, each light and heavy through a crowd, the row of all he holds
+pause
+tree bare
+fx impact off
+weather clear
+clock 0
+form alien
+level shard 3
+weapon shard
+tp 516 590
+shapes
+tap down
+step 2
+spawn crab 519 592 0
+spawn crab 514 592 1
+spawn grazer 517 593 2
+spawn ogre 516 594 3
+step 30
+expect form=alien
+perf open
+tap attack
+step 27
+tap attack
+step 27
+tap attack
+step 27
+tap attack
+step 27
+step 30
+hold attack
+step 90
+release attack
+step 20
+shapes ogre grazer crab
+step 40
+tap attack
+step 70
+tap heavy
+step 150
+hold heavy
+step 70
+release heavy
+step 330
+shapes ogre crab collie
+tap attack
+step 70
+hold left run
+step 60
+release left run
+step 30
+tap roll
+step 60
+perf close

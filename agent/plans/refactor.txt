@@ -18,6 +18,22 @@ content". Not a list of single fixes. Agents are his wish for the scan, the fix 
 (it stands above the rule that agents are never the standard); what each gets:
 playbooks/agent-brief.txt.
 
+one place for a thing (the user 2027-01-02; an aim of the whole job, beside his words above): "i
+want simplicity and extensibility drastically improved by reducing scatteredness of game content and
+mechanics and whatnot to - if possible - a single place - within reasonable code elegance ofc. it
+might be more places, but weapons, mobs etc being at more than 10-20 different code files is
+horribly designed."
+- it holds for every kind of content and every mechanic: weapon, form, mob, item, sound, card, tree
+  node, thing on the map, status, rule.
+- the aim is one place (a file, or one folder for a big kind). More only where elegance or speed
+  asks for it, each extra place named with its why. Past 10 code files is a fault to report.
+- one place, not one huge file: rules, drawing, sounds, words and tests of a kind lie side by side.
+- counted by name in src, tool and build.zig, tests apart, on 2027-01-02: hedgecutter in 61 files,
+  candelabra 40, glowy 39, shears 35 (a rough count by grep; C1 counts properly).
+- it reopens his answer of 2026-12-15 (kb/design/code.txt kind rosters: a file a kind in each layer
+  folder, combining per thing breaks the layer ranks, module walls and bake caching). The newer
+  wish is the aim; D1 shows what each of those three costs and how it is kept or given up, his pick.
+
 when it starts (2027-01-01)
 - before it: what is built or picked and replaces old code. The weapon overhaul whole: nine weapons
   are picked, their old code would be scanned and mended only to be thrown away. The whole alien
@@ -36,9 +52,9 @@ the rules of the whole job
 - the picture, the sound and the feel stay as they are, goldens byte for byte, unless he answered
   otherwise in the talk; such a change is made in refactor-cut alone, never mixed into a fix.
 - what matters most, in this order (looked over whole 2027-01-01): less and simpler code, clear
-  owners, no stutter, then speed. The cpu part of a frame is small already (field_noon fast 0.02 ms,
-  the vampire's worst frame 0.27, of 16.6 at 60 a second), the code is not: src/game zig grew from
-  2.7 mb on 12-20 to 14 mb on 01-01, tests counted.
+  owners, one place for a thing, no stutter, then speed. The cpu part of a frame is small already
+  (field_noon fast 0.02 ms, the vampire's worst frame 0.27, of 16.6 at 60 a second), the code is
+  not: src/game zig grew from 2.7 mb on 12-20 to 14 mb on 01-01, tests counted.
 - no feature is built while C to F run: a rebuild beneath it loses fixes. Sessions and agents of
   this job work side by side, each in its own worktree (part 0).
 - small commits by the session, never thousands of lines at once (part 0, commits).
@@ -327,8 +343,9 @@ C1 before the first agent (refactor-prep, the session alone, quiet machine)
 - the numbers of what he complains about most, they are the goal as much as the time of a frame: kb
   and lines by area, files past 1000 lines, sizes of Game, Player, Mobs and Shots, copies (dupes
   01-01: 688 runs, 84385 tokens), stored fields only one weapon or form uses, build times, and in
-  how many files one weapon, form and mob is named (the zombie's candelabra: 50, 33 without
-  its name in their path). He sets a target for each, part H holds against it.
+  how many files each weapon, form, mob and other kind, and each mechanic, is named (all of them,
+  not one sample; the zombie's candelabra: 50, 33 without its name in their path). He sets a target
+  for each, part H holds against it.
 - stutter as he has it, not only scenes: one long scripted run in a real window, fast build, no
   other load: across the whole land, day to night, fights, a change of form, menus, music. Count
   frames past 16.6 ms and say what each late one did. Scenes offscreen do not show this.
@@ -374,6 +391,9 @@ y, the same thing twice: code that a weapon, morph, mob or part of the world
   The tag names every copy, the best of them, what differs, and whether that difference is wanted.
   Also: one Target type for what can be struck (fight/hit.zig has one) and for what can be used,
   never built.
+s, scattered: a kind or a mechanic whose rule, numbers, drawing, sound or words lie away from its
+  own place: a switch or table elsewhere that names it, a field for it on Game or Player, a branch
+  on its name in shared code. The tag names every such place and where it would go.
 z, complexity that can be talked about, the most important one: rules, states and special cases that
   cost much code or time for something a player hardly notices. Never changed by an agent: a
   mechanic may hang on it that the user wants or does not need. The tag says what the player sees of
@@ -417,11 +437,10 @@ takes, the first is found by grep:
   // also: every other file and function that belongs to it, by name: lines move before the fix
   // holds: the test or golden that guards the behaviour, or "none, write one first"
   // size: small, medium, large; and what must not change
-The word after FIXME is slow, shared, complex, data, stutter, stale or test. Only comments are
-written in the scan, so tests and goldens stay as they are: a full gate proves that.
-An agent has its area in a worktree, its tags are one commit. The session reads every tag cold,
-throws out what kb/perf.txt has dropped before, joins the double ones and counts them by word and
-area.
+The word after FIXME is slow, shared, scattered, complex, data, stutter, stale or test. Only
+comments are written in the scan, so tests and goldens stay as they are: a full gate proves that. An
+agent has its area in a worktree, its tags are one commit. The session reads every tag cold, throws
+out what kb/perf.txt has dropped before, joins the double ones and counts them by word and area.
 
 C5 the talk (refactor-talk): every complex tag goes to the user in rounds of Q and A, a mechanic at
 a time, as he sees it in play: keep, simplify or drop, the recommendation first, with what each
@@ -444,13 +463,17 @@ D1 the shape first (refactor-shape, the session alone, his pick)
   Session.zig and overworld.zig as in B).
 - two or three whole designs, the interfaces of D3 drawn in each, with what a new weapon, form and
   mob must touch, the sizes, and a tick measured on a small part built for real; he picks, then it
-  is built in steps, main green after each. All later steps stand on it, so nothing shared is
-  written before.
+  is built in steps, main green after each.
+- measured first by one place for a thing (above): each design shows a whole real weapon and mob as
+  they would lie, every file they touch listed, and the same for one mechanic (a status). All later
+  steps stand on it, so nothing shared is written before.
 D2 the rules (refactor-rules): B's list, mechanical, over the whole code in one go, before agents
   hold files.
 D3 one interface each for weapon, form and mob (refactor-faces, from the preview tooling)
 - forms and mobs need one as much: dragon, fighter, king, spider and nightmare are what comes next.
   As a weapon: one place says what it is, a missing part does not compile, nothing else is touched.
+- not the interface alone: every weapon, form and mob in game is moved behind it, into its place,
+  until the count of C1 meets his target. Items, cards and the other kinds the same way.
 - what comes later fits in without another rebuild: eight facings (face-rework.txt: a facing is data
   in a table, no new switch over it), blood, card perks, class rules.
 - a weapon:
@@ -516,7 +539,8 @@ E2 one way in for all content (tooling-one-way)
 - each form came with its own packer or reader: in tool/derive arm_bodies, crew, cyborg,
   form_packer, mob, pirate, player, vampire; in tool/ door_places, spade_places, sword_places,
   tube_places, limbs, flights. One packer, one marks format, one set of names for moves and facings;
-  a new form or weapon is files in a folder, no new tool and no new lines in build.zig.
+  a new form or weapon is files in a folder, no new tool and no new lines in build.zig. That folder
+  and the code's one place for the kind are named alike, one folder if D1 picked it.
 - D may have joined some of them already: start from what it left.
 - the three old packers that put bodies on the sheet stay for the facings job, which moves those
   bodies into the store and makes the three one.
@@ -615,9 +639,10 @@ stands
 
 - the test: somebody who knows zig and not this repo adds a weapon, a mob, a sound, an item, a thing
   on the map, each in an hour, from the guide alone. Every place where they must ask is a fault.
-- today a kind lives in many folders (art, fight, system, view, audio, ui text, tree) and the
-  compiler names the missing ones one after the other. Wanted: one command that makes the files of a
-  new weapon or mob from a template that already runs, and says what is left to draw and decide.
+- D left each kind in its place; today it lives in many folders (art, fight, system, view, audio, ui
+  text, tree) and the compiler names the missing ones one after the other. Wanted: one command that
+  makes the files of a new weapon or mob from a template that already runs, and says what is left to
+  draw and decide.
 - README.md says how to build and nothing else; agent/ is written for sessions. A guide for people:
   the map of the code on one page, how to run, see a change, test and pass the gate, a page a kind
   of content with a real example, which tool does what in one table. It lives apart from agent/ and
@@ -626,9 +651,9 @@ stands
 
 SO THAT IT DOES NOT GROW BACK (refactor-guards)
 - the numbers of C1 that count become lines the gate measures, each with a limit that only goes
-  down: size of a file, of Game and Player, copies, files a weapon touches, the worst frame. Past it
-  the gate is red and the session asks him, as picked in A0 (the look in between), never lifts the
-  limit itself.
+  down: size of a file, of Game and Player, copies, code files that name a kind (every kind, mobs
+  too), the worst frame. Past it the gate is red and the session asks him, as picked in A0 (the look
+  in between), never lifts the limit itself.
 - proven on a real one: the next weapon or form is made by G's guide and the numbers are read again.
 
 H. THE SECOND LOOK

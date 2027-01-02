@@ -105,22 +105,22 @@
       "note": "clear it at a commit when no build runs, instead of when no session is open"
     },
     {
-      "at": "2027-01-01 22:53",
-      "secs": 51.355483947,
+      "at": "2027-01-02 03:05",
+      "secs": 95.814123667,
       "budget": 45,
       "cmd": "zig run agent/tool/decl.zig",
       "note": ""
     },
     {
-      "at": "2027-01-01 22:47",
-      "secs": 168.415169732,
+      "at": "2027-01-02 03:06",
+      "secs": 235.25274714,
       "budget": 150,
       "cmd": "zig run agent/tool/hot.zig",
       "note": ""
     },
     {
-      "at": "2027-01-01 22:46",
-      "secs": 63.430119904,
+      "at": "2027-01-02 03:05",
+      "secs": 76.85241606,
       "budget": 60,
       "cmd": "zig run agent/tool/release.zig",
       "note": ""
@@ -130,6 +130,13 @@
       "secs": 600.086,
       "budget": 150,
       "cmd": "zig build test",
+      "note": ""
+    },
+    {
+      "at": "2027-01-01 23:42",
+      "secs": 71.286,
+      "budget": 30,
+      "cmd": "agent/scratch/alien/tp.sh \"plumb,lift,alien,palette,ahead,things,riposte\" 20",
       "note": ""
     }
   ]

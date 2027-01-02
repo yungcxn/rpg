@@ -60,6 +60,9 @@ pub const Weapon = enum(u8) {
     mantis,
     lure,
     colony,
+    plumb,
+    shard,
+    nerve,
     // the zombie's (fight/form/zombie.zig)
     driven,
     door,

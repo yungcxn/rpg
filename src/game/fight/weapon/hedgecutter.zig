@@ -6,7 +6,6 @@ const combat = @import("../combat.zig");
 const Sounds = @import("../Sounds.zig");
 const Spray = @import("../../fx/Spray.zig");
 const BranchRow = @import("../BranchRow.zig");
-const fight_weapon_dreck = @import("dreck.zig");
 const branch_move = @import("../branch_move.zig");
 const BladeBeat = @import("../../art/weapon/BladeBeat.zig");
 const hedgecutter_beats = @import("../../art/weapon/hedgecutter/beats.zig");
@@ -459,7 +458,7 @@ pub const base_moves = combat.Table.init(.{
         .reach = 14,
         .sweep = 16,
         .step = fixed.sub(0.2),
-        .stamina = fight_weapon_dreck.flurry_stamina,
+        .stamina = 1,
         .chain_from = 5,
         .cancel_from = 5,
         .niche = .{ .held = .flurry },

@@ -571,3 +571,44 @@ test "the moon: its air, its flood, its wave's fall, each greater, two takes ali
     }
     try std.testing.expect(!bad);
 }
+
+// The Flock: the loved bells stay over what they call, who answers is the least, each level more
+test "the flock: under its bell at every level, the greater call the greater run" {
+    var bad = false;
+    for ([3][5]recipe.Id{
+        .{ .reach_bell_1, .reach_answers1_1, .reach_comes_1, .reach_flock_1, .reach_thunder_1 },
+        .{ .reach_bell_2, .reach_answers1_2, .reach_comes_2, .reach_flock_2, .reach_thunder_2 },
+        .{ .reach_bell_3, .reach_answers1_3, .reach_comes_3, .reach_flock_3, .reach_thunder_3 },
+    }) |row| {
+        for (row[1..4], row[2..]) |less, more| {
+            const over = moment_of(more) - moment_of(less);
+            if (over > 0) continue;
+            std.debug.print("{t}: {d:.1} lu over {t}\n", .{ more, over, less });
+            bad = true;
+        }
+        const over = moment_of(row[3]) + set_lu - moment_of(row[0]);
+        if (over < 0) continue;
+        std.debug.print("{t}: {d:.1} lu over its bell\n", .{ row[3], over });
+        bad = true;
+    }
+    try std.testing.expect(!bad);
+}
+// a run swells: its loudest 0.4 s, looked for every 0.1 s
+fn moment_of(sound: recipe.Id) f32 {
+    const block = audio_synth.rate * 2 / 5;
+    const samples = audio_sfx.bank.decoded(sound);
+    const silence: [block]i16 = @splat(0);
+    var most: f32 = -100;
+    var from: usize = 0;
+    while (from < samples.len) : (from += block / 4) {
+        const part = samples[from..@min(samples.len, from + block)];
+        var loudness: Meter.Loudness = .init(audio_synth.rate, 1);
+        loudness.add(part);
+        loudness.add(silence[0 .. block - part.len]);
+        most = @max(most, loudness.integrated() orelse continue);
+    }
+    return most;
+}
+
+// what a set of words stands at (system/weapon/arm_sound.zig set_gain)
+const set_lu = -3.7;

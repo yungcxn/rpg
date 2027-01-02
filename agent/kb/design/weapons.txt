@@ -507,3 +507,11 @@ new weapons (the user 2026-12-07): base player weapons have 3 levels.
     middle of the fan; 1, 2, 3 arrows. Bow, draw, fan, heavy and charge stay.
   Kittygun: Too Close, and with it the muzzle flash throws the cat's shadow behind him:
     only the plain cat, at every level, never the lynx or the beast. A look, it hurts nobody.
+  Settled while building (the user 2027-01-02, q and a): Ebur: who stands under the high volley
+    is hit once a volley. Reach: the longer reach stays (thrusts 32 35 39). Boulderhead: knocks
+    go straight away from the blow, the lights' sideways knock of 12-10 is gone. Shears: a run
+    broken off before the shut harms nobody; the shut throws every small foe he ran through a
+    few px along its cut and stops its blow whatever its poise, a big one's poise decides. Well
+    Chain: the charge lies on the heavy held (was light held, 12-13), its landing's wave is only
+    a look. Fallow: a tread into the stalks gives one poison stack, no harm of its own. Glowy:
+    no finisher after the third light, his hand is empty then.

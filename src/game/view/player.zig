@@ -14,6 +14,7 @@ const fight = @import("fight.zig");
 const FightSeen = @import("fight/Seen.zig");
 const fight_blade = @import("fight/blade.zig");
 const in_hand = @import("fight/in_hand.zig");
+const fight_dreck = @import("fight/dreck.zig");
 const view_fight_status = @import("fight/status.zig");
 const lantern = @import("../system/world/lantern.zig");
 const player_carry = @import("player/carry.zig");
@@ -75,7 +76,9 @@ pub fn add(sorted: *Sorted, game: *const Game, look: GameView, seen: FightSeen) 
             view_form_pirate_under.body(sorted, game, figure, feet_key, seen.cam);
         const bodied = !gone and mist_step.whole(&game.player);
         const tinted = view_fight_status.tinted(&game.statuses, game.tick, .player, .none, body);
-        if (bodied) sorted.add_keyed(tinted, feet_key);
+        if (bodied and !fight_dreck.add_leaned(sorted, &game.player, figure, feet_key)) {
+            sorted.add_keyed(tinted, feet_key);
+        }
         if (bodied and carried == null) {
             const shown_cell = player_look.shown_cell(&game.player);
             furnace.add(sorted, game, shown_cell, figure, feet_key + key_bias.lit);

@@ -164,7 +164,7 @@ fn add_hole(sorted: *Sorted, hole: *const Mantis.Holes.Hole) void {
         const drawn = stored.standing(at, @intCast(own.body), own.foot, hole.flip);
         const part: Fx.Layer = @fromBackingInt(@intCast(piece.layer));
         if (part == .ushade) {
-            sorted.add_ground(cell.flat(drawn));
+            sorted.add_ground(cell.flat(cell.shading(drawn)));
         } else sorted.add_keyed(cell.unlit(drawn), key);
     }
 }
@@ -230,7 +230,8 @@ fn add_frame(
 fn lay(sorted: *Sorted, frame: *const Tables.Frame, at: [2]f32, flip: bool) void {
     for (Tables.pieces(frame)) |piece| {
         const own = grown(piece, at);
-        sorted.add_ground(cell.flat(stored.standing(at, @intCast(own.body), own.foot, flip)));
+        const drawn = stored.standing(at, @intCast(own.body), own.foot, flip);
+        sorted.add_ground(cell.of_earth(cell.flat(drawn)));
     }
 }
 

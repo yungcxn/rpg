@@ -108,7 +108,8 @@ Decided 2026-12-02 to 2026-12-15.
   folder names the layer and the import name (art_form_wolf) tells them apart; combining per
   thing would break the folder ranks, module walls and bake caching. Two names that still
   clash at one importer are renamed for what each holds (engine draw.zig, view/world rain.zig
-  and leaf.zig beside world/weather.zig).
+  and leaf.zig beside world/weather.zig). Reopened by the user 2027-01-02 (one place a kind):
+  holds until refactor-shape is picked, plans/refactor.txt one place for a thing.
 - switches (the user 2026-12-15, a rule for good): a switch over an enum names every tag, a
   shared prong lists its tags; never else, never inline else as a fallback, so a new tag fails
   to compile wherever it must be decided. inline else only as roster dispatch. else stays for

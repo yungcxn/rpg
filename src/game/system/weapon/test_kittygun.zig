@@ -330,3 +330,21 @@ test "kittygun: the blast's spit rides on its report, a burst's rounds report ba
     try t.expect(burst.get(.kitty_bullet) >= 3);
     try t.expectEqual(0, burst.get(.kitty_hiss_1));
 }
+
+test "kittygun: a mob past the seek but under the leap's end is raked: it rakes what it lands on" {
+    for ([_]i32{ 68, 76 }) |away| {
+        var game = kitty_game(away);
+        game.mobs.pos[0][0] += game.player.feet_middle()[0] + fixed.from_px(.{ away, 0 })[0] -
+            game.mobs.feet(0)[0];
+        const held = test_util.press(.heavy);
+        for (0..90) |_| {
+            game.mobs.state[0] = .recover;
+            game.mobs.timer[0] = 900;
+            game.step(held);
+        }
+        try t.expectEqual(0, taken(&game));
+        for (0..200) |_| game.step(.empty);
+        try t.expect(taken(&game) > 0);
+        try t.expectEqual(Kittygun.Leap.home, game.runs.kittygun.leap);
+    }
+}

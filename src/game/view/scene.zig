@@ -21,6 +21,8 @@ const reach_ring = @import("fight/reach_ring.zig");
 const fight_glove = @import("fight/glove.zig");
 const fight_bridgebreaker = @import("fight/bridgebreaker.zig");
 const fight_moon = @import("fight/moon.zig");
+const fight_dreck = @import("fight/dreck.zig");
+const fight_reach = @import("fight/reach.zig");
 const in_hand = @import("fight/in_hand.zig");
 const fight_hedgecutter = @import("fight/hedgecutter.zig");
 const zap = @import("fight/zap.zig");
@@ -127,7 +129,7 @@ const most_sorted = 256 + game_fx_particle.max + game_fx_particle.line_dots_most
     view_player_boot_fire.max_sprites +
     rise.max_sprites + burning.max_sprites + focus.max_sprites + zap.max_sprites +
     chain_links.max_sprites + fight_glove.max_sprites + fight_numbers.max_sprites +
-    fight_ebur.max_sprites + in_hand.max_sprites + by_rule_most +
+    in_hand.max_sprites + by_rule_most +
     view_mob_loose.max_sprites +
     entity_mob.max * view_mob.most_skins +
     view_mob_butcher.max_sprites + view_mob_sackman.max_sprites +
@@ -157,6 +159,7 @@ const pirate_most = one_and_a_half(&.{
 // so do the marks of the weapons drawn by rule
 const by_rule_most = one_and_a_half(&.{
     fight_hedgecutter.max_sprites, fight_bridgebreaker.max_sprites, fight_moon.max_sprites,
+    fight_dreck.max_sprites,       fight_ebur.max_sprites,          fight_reach.max_sprites,
 });
 
 fn one_and_a_half(comptime each: []const usize) usize {
@@ -345,6 +348,7 @@ fn add_mobs(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) void 
                 );
                 sagged.y += sag;
                 sorted.add_keyed(sagged, key + key_bias.tripod_head);
+                fight_dreck.add_worn(sorted, &game.runs.dreck, i, sagged, key);
             }
             if (drawn.lens) |lens| {
                 var sagged = lens;
@@ -390,6 +394,7 @@ fn add_mobs(sorted: *Sorted, game: *const Game, cam: [2]f32, view: [2]f32) void 
             worn.y += sprite.y - plain.y;
             sorted.add_keyed(worn, key + key_bias.lit);
         }
+        if (!by_px) fight_dreck.add_worn(sorted, &game.runs.dreck, i, sprite, key);
         const marks_from = sorted.n;
         view_mob.poise_bar(sorted, &game.mobs, i, key);
         fight_shield.add(sorted, &game.mobs, i, key, game.tick);

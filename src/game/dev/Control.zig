@@ -923,6 +923,13 @@ pub const commands = [_]Command{
         .run = control_player.cmd_beads,
     },
     .{
+        .name = "shapes",
+        .usage = "shapes [shape].. what the Shard has learnt (fight/form/alien/shard/shapes.zig " ++
+            "Shape tags), the last one in his hand",
+        .sim = true,
+        .run = control_player.cmd_shapes,
+    },
+    .{
         .name = "status",
         .usage = "status <i|player> <kind> [count] put count stacks (1 by default) of a " ++
             "status on mob i or the player, its rule's ticks and max; breathless: count " ++

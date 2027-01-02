@@ -1,0 +1,82 @@
+body 0 789 0 8 7
+body 1 706 0 11 10
+body 2 717 0 11 10
+body 3 665 0 11 11
+body 4 728 0 11 10
+body 5 584 0 15 14
+body 6 552 0 16 14
+body 7 599 0 15 14
+body 8 874 0 2 4
+body 9 694 0 12 10
+body 10 518 0 17 16
+body 11 535 0 17 16
+body 12 568 0 16 14
+body 13 879 0 2 3
+body 14 676 0 18 10
+body 15 614 0 27 13
+body 16 483 0 35 16
+body 17 407 0 40 19
+body 18 363 0 44 20
+body 19 228 0 45 22
+body 20 318 0 45 21
+body 21 827 0 22 5
+body 22 641 0 24 13
+body 23 447 0 36 18
+body 24 273 0 45 22
+body 25 176 0 52 25
+body 26 119 0 57 27
+body 27 0 0 59 29
+body 28 59 0 60 28
+body 29 739 0 30 8
+body 30 769 0 10 7
+body 31 779 0 10 7
+body 32 797 0 10 6
+body 33 807 0 10 6
+body 34 817 0 10 6
+body 35 849 0 6 5
+body 36 855 0 5 5
+body 37 860 0 5 4
+body 38 865 0 5 4
+body 39 870 0 4 4
+body 40 876 0 3 3
+clang1 right 0 ticks 2 at body:0,101,121
+clang1 right 1 ticks 2 at body:1,100,119
+clang1 right 2 ticks 2 at body:2,100,119
+clang1 right 3 ticks 2 at body:3,100,119
+clang2 right 0 ticks 2 at body:4,100,119
+clang2 right 1 ticks 2 at body:5,99,117
+clang2 right 2 ticks 2 at body:6,98,117
+clang2 right 3 ticks 2 at body:7,98,117
+clang2 right 4 ticks 2 at body:8,109,124
+clang3 right 0 ticks 2 at body:9,100,119
+clang3 right 1 ticks 2 at body:10,98,116
+clang3 right 2 ticks 2 at body:11,98,116
+clang3 right 3 ticks 2 at body:12,98,117
+clang3 right 4 ticks 2 at body:13,110,125
+torn1 right 0 ticks 2 at body:14,97,118
+torn1 right 1 ticks 2 at body:15,93,116
+torn1 right 2 ticks 2 at body:16,90,114
+torn1 right 3 ticks 2 at body:17,88,112
+torn1 right 4 ticks 2 at body:18,86,111
+torn1 right 5 ticks 2 at body:19,86,110
+torn1 right 6 ticks 2 at body:20,86,110
+torn1 right 7 ticks 2 at body:21,100,111
+torn2 right 0 ticks 2 at body:22,94,116
+torn2 right 1 ticks 2 at body:23,89,113
+torn2 right 2 ticks 2 at body:24,86,110
+torn2 right 3 ticks 2 at body:25,83,108
+torn2 right 4 ticks 2 at body:26,81,106
+torn2 right 5 ticks 2 at body:27,80,105
+torn2 right 6 ticks 2 at body:28,80,105
+torn2 right 7 ticks 2 at body:29,99,106
+scar right 0 ticks 32 at body:30,98,121
+scar right 1 ticks 2 at body:31,98,121
+scar right 2 ticks 2 at body:32,98,121
+scar right 3 ticks 2 at body:33,98,121
+scar right 4 ticks 2 at body:34,98,121
+scar right 5 ticks 2 at body:35,102,121
+scar right 6 ticks 2 at body:36,103,121
+scar right 7 ticks 2 at body:37,103,121
+scar right 8 ticks 2 at body:38,103,121
+scar right 9 ticks 2 at body:39,104,121
+scar right 10 ticks 2 at body:40,105,121

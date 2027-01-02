@@ -36,6 +36,17 @@ pub fn is_bare(at: [2]f64) bool {
     };
 }
 
+/// grass stands there, world px: no water over it
+pub fn grows(at: [2]f64) bool {
+    return !is_wet(at) and !is_bare(at);
+}
+
+pub fn is_wet(at: [2]f64) bool {
+    const grids = game_overworld.grids;
+    const tile = game_overworld.tile_index(.{ @intFromFloat(at[0]), @intFromFloat(at[1]) });
+    return grids.shallow.isSet(tile) or grids.water.isSet(tile);
+}
+
 test "earth: torn grass is green on grass alone, all other colors stay" {
     const t = @import("std").testing;
     const world_ground = @import("../../../world/ground.zig");

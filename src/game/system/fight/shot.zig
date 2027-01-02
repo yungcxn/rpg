@@ -241,7 +241,8 @@ fn strike_player(scene: Scene, i: usize, spec: *const Shots.Spec) bool {
     return true;
 }
 
-fn inflict(scene: Scene, mob: usize, spec: *const Shots.Spec) void {
+/// the status a shot of `spec` leaves on a mob it struck
+pub fn inflict(scene: Scene, mob: usize, spec: *const Shots.Spec) void {
     const status = spec.status orelse return;
     if (!scene.mobs.alive(mob)) return;
     const most = Status.max_of(scene.mobs.kind[mob], status.kind, status.max);

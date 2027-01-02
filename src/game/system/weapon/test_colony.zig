@@ -236,8 +236,7 @@ test "colony: struck before the throw the bead stays his first; after it, it goe
         var game = facing(2, 44, &.{.wolf});
         hold(&game, .attack, 1);
         waits(&game, if (thrown) 12 else 2);
-        game.player.reeled = 1;
-        game.player.mode = .idle;
+        test_util.strike_him(&game);
         waits(&game, 1);
         try t.expectEqual(@as(usize, @intFromBool(thrown)), out(&game));
         const first: BeadLine.Kind = if (thrown) .wolf else .sting;

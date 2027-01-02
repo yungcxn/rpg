@@ -517,7 +517,7 @@ test "ebur: the wind up draws nock, half, full; off a held draw the release star
     try testing.expectEqual(@as(u32, 2), last);
     player.mode_ticks = windup;
     try testing.expectEqual(@as(u32, 3), player_look.frame(&player));
-    player.move = .light2;
+    player.move = .arm_light1;
     player.mode_ticks = 0;
     try testing.expectEqual(@as(u32, 2), player_look.frame(&player));
 }

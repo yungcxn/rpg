@@ -180,7 +180,7 @@ pub fn tinted(s: layout.Sprite, tint: u4) layout.Sprite {
 pub fn shading(s: layout.Sprite) layout.Sprite {
     var out = tinted(s, 1);
     var whole: layout.Cell = @bitCast(s.cell);
-    std.debug.assert(whole.frames_minus1 == 0);
+    std.debug.assert(whole.frames_minus1 == 0 or layout.body_of(s) != null);
     whole.shimmer = true;
     whole.ticks = layout.mix_whole;
     out.cell = @bitCast(whole);

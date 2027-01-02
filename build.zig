@@ -103,6 +103,7 @@ pub fn build(b: *std.Build) void {
         twin(b, bakers.sword_places, optimize),
         twin(b, bakers.door_places, optimize),
         twin(b, bakers.spade_places, optimize),
+        twin(b, bakers.plumb_places, optimize),
         twin(b, bakers.tube_places, optimize),
         twin(b, bakers.limb_places, optimize),
         twin(b, bakers.gibbet_places, optimize),
@@ -520,6 +521,8 @@ const Blobs = struct {
     alien_clips: std.Build.LazyPath,
     alien_frames: std.Build.LazyPath,
     alien_limbs: std.Build.LazyPath,
+    alien_plumb_places: std.Build.LazyPath,
+    shard_numbers: std.Build.LazyPath,
     zombie_clips: std.Build.LazyPath,
     zombie_frames: std.Build.LazyPath,
     dragon_clips: std.Build.LazyPath,
@@ -557,6 +560,7 @@ const Bakers = struct {
     sword_places: *std.Build.Module,
     door_places: *std.Build.Module,
     spade_places: *std.Build.Module,
+    plumb_places: *std.Build.Module,
     tube_places: *std.Build.Module,
     limb_places: *std.Build.Module,
     gibbet_places: *std.Build.Module,
@@ -748,8 +752,36 @@ fn bake(b: *std.Build, libs: Libs, engine: tools_engine.Table, pngs: Pngs) Baker
     });
     const run_limbs = run_tool(b, "limbs", limbs_tool);
     const limbs_bin = run_limbs.addOutputFileArg("alien_limbs.bin");
+    for (1..4) |level| {
+        run_limbs.addFileArg(b.path(b.fmt("assets/alien/arms_{d}.num.txt", .{level})));
+    }
+
+    // where Plumb's stone and splinters are (src/game/art/form/alien/plumb_places.zig)
+    const plumb_tool = host_module(b, "tool/plumb_places.zig", .debug, &.{
+        .{ .name = "blob", .module = libs.blob },
+        .{ .name = "alien_plumb", .module = b.createModule(.{
+            .root_source_file = b.path("src/game/art/form/alien/plumb_places.zig"),
+            .imports = &.{.{ .name = "blob", .module = libs.blob }},
+        }) },
+    });
+    const run_plumb = run_tool(b, "plumb_places", plumb_tool);
+    const plumb_bin = run_plumb.addOutputFileArg("alien_plumb_places.bin");
+    for (1..4) |level| {
+        run_plumb.addFileArg(b.path(b.fmt("assets/alien/plumb_{d}.num.txt", .{level})));
+    }
+
+    // and those of what the Shard holds (src/game/art/form/alien/shard_numbers.zig)
+    const held_tool = host_module(b, "tool/shard_numbers.zig", .debug, &.{
+        .{ .name = "blob", .module = libs.blob },
+        .{ .name = "shard_rows", .module = b.createModule(.{
+            .root_source_file = b.path("src/game/art/form/alien/shard_rows.zig"),
+        }) },
+    });
+    const run_held = run_tool(b, "shard_numbers", held_tool);
+    const held_bin = run_held.addOutputFileArg("shard_numbers.bin");
     for (names_in(b, "assets/alien", ".num.txt")) |set| {
-        run_limbs.addFileArg(b.path(b.fmt("assets/alien/{s}.num.txt", .{set})));
+        if (!std.mem.startsWith(u8, set, "shard")) continue;
+        run_held.addFileArg(b.path(b.fmt("assets/alien/{s}.num.txt", .{set})));
     }
 
     return .{
@@ -774,6 +806,8 @@ fn bake(b: *std.Build, libs: Libs, engine: tools_engine.Table, pngs: Pngs) Baker
             .alien_clips = bodies.alien_clips,
             .alien_frames = bodies.alien_frames,
             .alien_limbs = limbs_bin,
+            .alien_plumb_places = plumb_bin,
+            .shard_numbers = held_bin,
             .zombie_clips = bodies.zombie_clips,
             .zombie_frames = bodies.zombie_frames,
             .dragon_clips = bodies.dragon_clips,
@@ -800,6 +834,7 @@ fn bake(b: *std.Build, libs: Libs, engine: tools_engine.Table, pngs: Pngs) Baker
         .sword_places = places_tool,
         .door_places = door_tool,
         .spade_places = spade_tool,
+        .plumb_places = plumb_tool,
         .tube_places = tube_tool,
         .limb_places = limb_tool,
         .gibbet_places = gibbet_tool,

@@ -1,5 +1,8 @@
 //! Shepherd's Reach, the spear: thrusts, levelled run, bell strike, rake (kb/design/weapons.txt)
 
+const std = @import("std");
+const BladeBeat = @import("../../art/weapon/BladeBeat.zig");
+const reach_beats = @import("../../art/weapon/reach/beats.zig");
 const fixed = @import("engine:fixed.zig");
 const combat = @import("../combat.zig");
 const Sounds = @import("../Sounds.zig");
@@ -16,17 +19,52 @@ pub const aside_ahead = 40;
 // hop back
 const hop = fixed.sub(30);
 pub const bump_px = 4;
-// the rake: px it reaches round the feet by blade level, px out its catch is heaped ahead, px
-// apart in the heap across and behind
-pub const rake_reach = [3]i32{ 34, 48, 48 };
-// the rake turns this many rounds of `rake_round` ticks each (the user 2026-12-14: "a bit faster
-// and a lot more rounds, one turn is too boring"; was one round of 32)
-pub const rake_rounds = 4;
-pub const rake_round = 24;
-const rake_windup = 8;
-pub const heap_px = 24;
-pub const heap_across = 10;
-pub const heap_behind = 8;
+const Rounds = reach_beats.Rounds;
+/// px from between his feet its point goes round in, by blade level
+pub const round_reach = [3]i32{ 36, 39, 43 };
+
+/// the beats `move` is drawn and strikes by, null: it has none
+pub fn drawn(move: combat.Move, view: reach_beats.View) ?BladeBeat.Move {
+    return reach_beats.of(beats_of(move) orelse return null, view);
+}
+
+pub fn beats_of(move: combat.Move) ?reach_beats.Id {
+    return drawn_by.get(move);
+}
+
+pub const rake_rounds = Rounds.count;
+
+const drawn_by: std.enums.EnumArray(combat.Move, ?reach_beats.Id) = blk: {
+    var out: std.enums.EnumArray(combat.Move, ?reach_beats.Id) = .initFill(null);
+    out.set(.light1, .low);
+    out.set(.light2, .rising);
+    out.set(.light3, .long);
+    out.set(.heavy, .heavy);
+    out.set(.heavy2, .spring);
+    out.set(.roll_attack, .low);
+    out.set(.sprint_attack, .run_out);
+    out.set(.riposte, .long);
+    break :blk out;
+};
+const low = ticks_of(.low);
+const rising = ticks_of(.rising);
+const long = ticks_of(.long);
+const heavy = ticks_of(.heavy);
+const spring = ticks_of(.spring);
+
+const Ticks = struct { windup: u16, active: u16, recover: u16 };
+
+// what is drawn strikes, the same ticks from every side
+fn ticks_of(id: reach_beats.Id) Ticks {
+    const beats = reach_beats.of(id, .side);
+    const strikes = beats.strikes();
+    return .{
+        .windup = strikes.from,
+        .active = strikes.ticks,
+        .recover = beats.ticks() - strikes.from - strikes.ticks,
+    };
+}
+
 // stamina each stride of the held run
 const ram_stamina = 1;
 
@@ -59,129 +97,144 @@ pub const hit_sprays: [3][]const Spray = .{
     &.{Spray.of(.spark, 3, 1.4, 1.0, 1.2)},
     &.{ Spray.of(.spark, 3, 0.6, 1.8, 1.0), Spray.of(.paint, 3, 1.2, 1.0, 1.2) },
 };
-pub const moves = .{
-    .light1 = .{
-        .windup = 6,
-        .active = 5,
-        .recover = 13,
-        .motion = .reach_jab,
-        .reach = 28,
-        .sweep = 12,
-        .step = fixed.sub(0.5),
-        .stamina = 5,
-        .chain_from = 13,
-        .cancel_from = 16,
-        .niche = .{ .stance = .reach_level },
-    },
-    .light2 = .{
-        .windup = 6,
-        .active = 5,
-        .recover = 13,
-        .motion = .reach_jab,
-        .reach = 28,
-        .sweep = 12,
-        .step = fixed.sub(0.5),
-        .stamina = 5,
-        .chain_from = 12,
-        .cancel_from = 16,
-        .niche = .{ .stance = .reach_level },
-    },
-    .light3 = .{
-        .windup = 9,
-        .active = 6,
-        .recover = 18,
-        .motion = .reach_thrust,
-        .reach = 34,
-        .sweep = 14,
-        .step = fixed.sub(1.6),
-        .stamina = 6,
-        .chain_from = 18,
-        .cancel_from = 22,
-        .niche = .{ .stance = .reach_level },
-    },
-    // the stance a held light comes level in, until the run starts (Player.leveling)
-    .reach_level = .{
-        .windup = combat.charge_min,
-        .active = 0,
-        .recover = 0,
-        .motion = .reach_level,
-    },
-    .reach_run = .{
-        .windup = 1,
-        .active = 9,
-        .recover = 2,
-        .motion = .reach_level,
-        .damage = 10,
-        .poise = 1,
-        .reach = 22,
-        .sweep = 18,
-        .step = 0,
-        .stamina = ram_stamina,
-        .chain_from = 10,
-        .cancel_from = 10,
-        .niche = .{
-            .walk = fixed.sub(1.6),
-            .steers = true,
-            .held = .reach_run,
-            .let_go = .sprint_attack,
-        },
-    },
-    .heavy = .{
-        .windup = 14,
-        .active = 6,
-        .recover = 24,
-        .motion = .reach_hook,
-        .reach = 32,
-        .sweep = 20,
-        .step = fixed.sub(0.8),
-        .stamina = 8,
-        .charges = true,
-        .chain_from = 36,
-        .cancel_from = 24,
-        .niche = .{ .back_hop = hop },
-    },
-    // pressed again it springs back in over the ground the hop gave
-    .heavy2 = .{
-        .windup = 12,
-        .active = 6,
-        .recover = 24,
-        .motion = .reach_hook,
-        .reach = 32,
-        .sweep = 20,
-        .step = fixed.sub(0.8),
-        .stamina = 8,
-        .chain_from = 34,
-        .cancel_from = 22,
-        .niche = .{ .back_hop = hop, .spring = fixed.sub(3.0) },
-    },
-    .charge = .{ .motion = .reach_rake },
-    // `area` is the widest level's ring; the rake itself strikes by `rake_reach`, lightly: at no
-    // level may it fell the light herd it heaps to fight itself
-    .charged = .{
-        .windup = rake_windup,
-        .active = rake_rounds * rake_round,
-        .recover = 26,
-        .motion = .reach_rake,
-        .damage = 10,
-        .reach = 0,
-        .step = 0,
-        .stamina = 18,
-        .cancel_from = rake_windup + rake_rounds * rake_round + 4,
-        .niche = .{ .area = rake_reach[2], .back_hop = hop },
-    },
-    // the run stopped short of a heavy body: the level spear held, a hop back out of its reach
-    .run_hop = .{
-        .windup = 1,
-        .active = 1,
-        .recover = combat.hop_wait + combat.back_hop_ticks + 2,
-        .motion = .reach_level,
-        .damage = 0,
-        .reach = 0,
-        .step = 0,
-        .stamina = 0,
-        .niche = .{ .back_hop = hop },
-    },
-    .roll_attack = .{ .motion = .reach_jab, .reach = 28, .sweep = 12 },
-    .sprint_attack = .{ .motion = .reach_thrust, .reach = 32, .sweep = 14 },
-    .riposte = .{ .motion = .reach_thrust, .reach = 24 },
+// px from his feet's edge to where its point is drawn, by blade level
+const Point = struct { thrust: i32, long: i32, run: i32, fall: i32 };
+const points = [3]Point{
+    .{ .thrust = 32, .long = 35, .run = 29, .fall = 33 },
+    .{ .thrust = 35, .long = 38, .run = 32, .fall = 36 },
+    .{ .thrust = 39, .long = 42, .run = 36, .fall = 40 },
 };
+
+pub const moves = Leveled(0).table;
+pub const raised = .{ Leveled(1).table, Leveled(2).table };
+
+fn Leveled(comptime gain: u2) type {
+    const point = points[gain];
+    return struct {
+        const table = .{
+            .light1 = .{
+                .windup = low.windup,
+                .active = low.active,
+                .recover = low.recover,
+                .motion = .reach_jab,
+                .reach = point.thrust,
+                .sweep = 12,
+                .step = fixed.sub(0.5),
+                .stamina = 5,
+                .chain_from = 13,
+                .cancel_from = 16,
+                .niche = .{ .stance = .reach_level },
+            },
+            .light2 = .{
+                .windup = rising.windup,
+                .active = rising.active,
+                .recover = rising.recover,
+                .motion = .reach_jab,
+                .reach = point.thrust,
+                .sweep = 12,
+                .step = fixed.sub(0.5),
+                .stamina = 5,
+                .chain_from = 12,
+                .cancel_from = 16,
+                .niche = .{ .stance = .reach_level },
+            },
+            .light3 = .{
+                .windup = long.windup,
+                .active = long.active,
+                .recover = long.recover,
+                .motion = .reach_thrust,
+                .reach = point.long,
+                .sweep = 14,
+                .step = fixed.sub(1.6),
+                .stamina = 6,
+                .chain_from = 18,
+                .cancel_from = 22,
+                .niche = .{ .stance = .reach_level },
+            },
+            // the stance a held light comes level in, until the run starts (Player.leveling)
+            .reach_level = .{
+                .windup = combat.charge_min,
+                .active = 0,
+                .recover = 0,
+                .motion = .reach_level,
+            },
+            .reach_run = .{
+                .windup = 1,
+                .active = 9,
+                .recover = 2,
+                .motion = .reach_level,
+                .damage = 10,
+                .poise = 1,
+                .reach = point.run,
+                .sweep = 18,
+                .step = 0,
+                .stamina = ram_stamina,
+                .chain_from = 10,
+                .cancel_from = 10,
+                .niche = .{
+                    .walk = fixed.sub(1.6),
+                    .steers = true,
+                    .held = .reach_run,
+                    .let_go = .sprint_attack,
+                },
+            },
+            .heavy = .{
+                .windup = heavy.windup,
+                .active = heavy.active,
+                .recover = heavy.recover,
+                .motion = .reach_hook,
+                .reach = point.fall,
+                .sweep = 20,
+                .step = fixed.sub(0.8),
+                .stamina = 8,
+                .charges = true,
+                .chain_from = 36,
+                .cancel_from = 24,
+                .niche = .{ .back_hop = hop },
+            },
+            // pressed again it springs back in over the ground the hop gave
+            .heavy2 = .{
+                .windup = spring.windup,
+                .active = spring.active,
+                .recover = spring.recover,
+                .motion = .reach_hook,
+                .reach = point.fall,
+                .sweep = 20,
+                .step = fixed.sub(0.8),
+                .stamina = 8,
+                .chain_from = 34,
+                .cancel_from = 22,
+                .niche = .{ .back_hop = hop, .spring = fixed.sub(3.0) },
+            },
+            .charge = .{ .motion = .reach_rake },
+            // `area` is the widest level's round; the pole itself strikes where it is drawn
+            .charged = .{
+                .windup = Rounds.windup,
+                .active = Rounds.active,
+                .recover = Rounds.recover,
+                .motion = .reach_rake,
+                .damage = 30,
+                .reach = 0,
+                .step = 0,
+                .stamina = 18,
+                .cancel_from = Rounds.windup + Rounds.active + 8,
+                .niche = .{ .area = round_reach[gain], .back_hop = hop },
+            },
+            // the run stopped short of a heavy body: the level spear held, a hop back
+            .run_hop = .{
+                .windup = 1,
+                .active = 1,
+                .recover = combat.hop_wait + combat.back_hop_ticks + 2,
+                .motion = .reach_level,
+                .damage = 0,
+                .reach = 0,
+                .step = 0,
+                .stamina = 0,
+                .niche = .{ .back_hop = hop },
+            },
+            .roll_attack = .{ .motion = .reach_jab, .reach = point.thrust, .sweep = 12 },
+            .sprint_attack = .{ .motion = .reach_thrust, .reach = point.long, .sweep = 14 },
+            .riposte = .{ .motion = .reach_thrust, .reach = 24 },
+        };
+    };
+}

@@ -1,0 +1,4902 @@
+hold_skeleton down 0 shape 0 0 248 20.5 0 1
+hold_skeleton down 1 shape 0 0 248 20.5 0 1
+hold_skeleton down 2 shape 0 0 248 20.5 0 1
+hold_skeleton down 3 shape 0 0 248 20.5 0 1
+hold_skeleton down 4 shape 0 0 248 20.5 0 1
+hold_skeleton up 0 shape 0 0 292 20.5 0 1
+hold_skeleton up 1 shape 0 0 292 20.5 0 1
+hold_skeleton up 2 shape 0 0 292 20.5 0 1
+hold_skeleton up 3 shape 0 0 292 20.5 0 1
+hold_skeleton up 4 shape 0 0 292 20.5 0 1
+hold_skeleton right 0 shape 0 0 346 20.5 0 1
+hold_skeleton right 1 shape 0 0 346 20.5 0 1
+hold_skeleton right 2 shape 0 0 346 20.5 0 1
+hold_skeleton right 3 shape 0 0 346 20.5 0 1
+hold_skeleton right 4 shape 0 0 346 20.5 0 1
+light_skeleton down 0 shape -11 -7 207 25.0 0 1.00
+light_skeleton down 0 px 24 20
+light_skeleton down 0 reach -1 14
+light_skeleton down 1 shape -10 -7 216 25.1 0 1.00
+light_skeleton down 1 px 26 21
+light_skeleton down 1 reach -2 14
+light_skeleton down 2 shape -10 -8 195 27.4 0 1.00
+light_skeleton down 2 px 21 17
+light_skeleton down 2 reach 1 14
+light_skeleton down 3 shape -9 -8 175 27.2 0 1.00
+light_skeleton down 3 px 17 17
+light_skeleton down 3 reach 7 14
+light_skeleton down 4 shape -8 -8 150 29.2 1 1.00
+light_skeleton down 4 px 352 222
+light_skeleton down 4 reach 17 14
+light_skeleton down 5 shape -8 -6 130 31.7 1 1.00
+light_skeleton down 5 px 406 255
+light_skeleton down 5 reach 24 14
+light_skeleton down 6 shape -6 -1 92 33.1 1 1.00
+light_skeleton down 6 px 752 400
+light_skeleton down 6 reach 34 14
+light_skeleton down 7 shape -6 -1 89 29.1 0 1.00
+light_skeleton down 7 px 413 279
+light_skeleton down 7 reach 30 14
+light_skeleton down 8 shape -6 -1 89 29.1 0 1.00
+light_skeleton down 8 px 258 188
+light_skeleton down 8 reach 30 14
+light_skeleton down 9 shape -6 -1 89 29.1 0 1.00
+light_skeleton down 9 px 94 72
+light_skeleton down 9 reach 30 14
+light_skeleton down 10 shape -7 -2 105 29.1 0 1.00
+light_skeleton down 10 px 29 29
+light_skeleton down 10 reach 28 14
+light_skeleton down 11 shape -8 -4 118 29.5 0 1.00
+light_skeleton down 11 px 17 17
+light_skeleton down 11 reach 25 14
+light_skeleton down 12 shape -9 -6 156 25.7 0 1.00
+light_skeleton down 12 px 24 20
+light_skeleton down 12 reach 15 14
+light_skeleton down 13 shape -10 -7 195 25.0 0 1.00
+light_skeleton down 13 px 26 21
+light_skeleton down 13 reach 2 14
+light_skeleton down 14 shape -11 -6 206 25.9 0 1.00
+light_skeleton down 14 px 12 10
+light_skeleton down 14 reach 0 14
+light_skeleton down 15 shape -11 -6 213 26.1 0 1.00
+light_skeleton down 15 px 12 10
+light_skeleton down 15 reach -2 14
+light_skeleton up 0 shape 11 -10 325 25.8 0 1.00
+light_skeleton up 0 px 24 20
+light_skeleton up 0 reach 31 14
+light_skeleton up 1 shape 10 -12 297 25.9 0 1.00
+light_skeleton up 1 px 26 21
+light_skeleton up 1 reach 38 14
+light_skeleton up 2 shape 10 -16 316 28.3 0 1.00
+light_skeleton up 2 px 24 20
+light_skeleton up 2 reach 41 14
+light_skeleton up 3 shape 9 -20 349 26.9 0 1.00
+light_skeleton up 3 px 17 17
+light_skeleton up 3 reach 36 14
+light_skeleton up 4 shape 8 -20 345 27.7 1 1.00
+light_skeleton up 4 px 119 68
+light_skeleton up 4 reach 39 14
+light_skeleton up 5 shape 8 -20 337 27.9 1 1.00
+light_skeleton up 5 px 214 128
+light_skeleton up 5 reach 41 14
+light_skeleton up 6 shape 6 -21 303 28.3 1 1.00
+light_skeleton up 6 px 531 298
+light_skeleton up 6 reach 49 14
+light_skeleton up 7 shape 6 -21 304 28.0 0 1.00
+light_skeleton up 7 px 366 240
+light_skeleton up 7 reach 48 14
+light_skeleton up 8 shape 6 -21 307 28.6 0 1.00
+light_skeleton up 8 px 256 184
+light_skeleton up 8 reach 48 14
+light_skeleton up 9 shape 6 -21 302 28.8 0 1.00
+light_skeleton up 9 px 33 28
+light_skeleton up 9 reach 49 14
+light_skeleton up 10 shape 7 -19 299 28.3 0 1.00
+light_skeleton up 10 px 26 25
+light_skeleton up 10 reach 47 14
+light_skeleton up 11 shape 8 -17 295 28.6 0 1.00
+light_skeleton up 11 px 17 17
+light_skeleton up 11 reach 46 14
+light_skeleton up 12 shape 9 -14 288 28.8 0 1.00
+light_skeleton up 12 px 24 20
+light_skeleton up 12 reach 44 14
+light_skeleton up 13 shape 10 -11 290 26.2 0 1.00
+light_skeleton up 13 px 26 21
+light_skeleton up 13 reach 38 14
+light_skeleton up 14 shape 11 -7 325 25.8 0 1.00
+light_skeleton up 14 px 20 19
+light_skeleton up 14 reach 28 14
+light_skeleton up 15 shape 11 -7 325 25.8 0 1.00
+light_skeleton up 15 px 12 10
+light_skeleton up 15 reach 28 14
+light_skeleton right 0 shape 12 -16 350 25.0 0 1.00
+light_skeleton right 0 px 24 20
+light_skeleton right 0 reach 38 14
+light_skeleton right 1 shape 12 -16 347 25.7 0 1.00
+light_skeleton right 1 px 26 21
+light_skeleton right 1 reach 39 14
+light_skeleton right 2 shape 12 -17 338 26.0 0 1.00
+light_skeleton right 2 px 24 20
+light_skeleton right 2 reach 38 14
+light_skeleton right 3 shape 12 -17 330 25.6 0 1.00
+light_skeleton right 3 px 17 17
+light_skeleton right 3 reach 37 14
+light_skeleton right 4 shape 13 -17 333 25.5 1 1.00
+light_skeleton right 4 px 144 77
+light_skeleton right 4 reach 40 14
+light_skeleton right 5 shape 15 -16 336 25.9 1 1.00
+light_skeleton right 5 px 235 118
+light_skeleton right 5 reach 42 14
+light_skeleton right 6 shape 20 -14 355 26.3 1 1.00
+light_skeleton right 6 px 515 256
+light_skeleton right 6 reach 48 14
+light_skeleton right 7 shape 20 -14 353 26.3 0 1.00
+light_skeleton right 7 px 436 234
+light_skeleton right 7 reach 48 14
+light_skeleton right 8 shape 20 -14 354 26.2 0 1.00
+light_skeleton right 8 px 335 201
+light_skeleton right 8 reach 48 14
+light_skeleton right 9 shape 20 -14 357 26.1 0 1.00
+light_skeleton right 9 px 158 108
+light_skeleton right 9 reach 48 14
+light_skeleton right 10 shape 19 -14 0 26.0 0 1.00
+light_skeleton right 10 px 66 50
+light_skeleton right 10 reach 47 14
+light_skeleton right 11 shape 18 -15 1 26.0 0 1.00
+light_skeleton right 11 px 17 17
+light_skeleton right 11 reach 46 14
+light_skeleton right 12 shape 14 -15 0 26.0 0 1.00
+light_skeleton right 12 px 12 10
+light_skeleton right 12 reach 42 14
+light_skeleton right 13 shape 12 -16 355 26.2 0 1.00
+light_skeleton right 13 px 12 10
+light_skeleton right 13 reach 40 14
+light_skeleton right 14 shape 12 -15 351 26.5 0 1.00
+light_skeleton right 14 px 19 9
+light_skeleton right 14 reach 40 14
+light_skeleton right 15 shape 12 -15 350 25.8 0 1.00
+light_skeleton right 15 px 20 11
+light_skeleton right 15 reach 39 14
+hold_berserker down 0 shape 0 0 248 27.0 0 1
+hold_berserker down 1 shape 0 0 248 27.0 0 1
+hold_berserker down 2 shape 0 0 248 27.0 0 1
+hold_berserker down 3 shape 0 0 248 27.0 0 1
+hold_berserker down 4 shape 0 0 248 27.0 0 1
+hold_berserker down 5 shape 0 0 248 27.0 0 1
+hold_berserker down 6 shape 0 0 248 27.0 0 1
+hold_berserker up 0 shape 0 0 292 27.0 0 1
+hold_berserker up 1 shape 0 0 292 27.0 0 1
+hold_berserker up 2 shape 0 0 292 27.0 0 1
+hold_berserker up 3 shape 0 0 292 27.0 0 1
+hold_berserker up 4 shape 0 0 292 27.0 0 1
+hold_berserker up 5 shape 0 0 292 27.0 0 1
+hold_berserker up 6 shape 0 0 292 27.0 0 1
+hold_berserker right 0 shape 0 0 346 27.0 0 1
+hold_berserker right 1 shape 0 0 346 27.0 0 1
+hold_berserker right 2 shape 0 0 346 27.0 0 1
+hold_berserker right 3 shape 0 0 346 27.0 0 1
+hold_berserker right 4 shape 0 0 346 27.0 0 1
+hold_berserker right 5 shape 0 0 346 27.0 0 1
+hold_berserker right 6 shape 0 0 346 27.0 0 1
+light_berserker down 0 shape -11 -7 223 27.0 0 1.00
+light_berserker down 0 px 0 0
+light_berserker down 0 reach 43 14
+light_berserker down 1 shape -10 -7 194 27.0 0 1.00
+light_berserker down 1 px 0 0
+light_berserker down 1 reach 43 14
+light_berserker down 2 shape -10 -6 159 27.0 0 1.00
+light_berserker down 2 px 0 0
+light_berserker down 2 reach 43 14
+light_berserker down 3 shape -9 -4 119 27.0 0 1.00
+light_berserker down 3 px 0 0
+light_berserker down 3 reach 43 14
+light_berserker down 4 shape -9 -2 74 27.0 0 1.00
+light_berserker down 4 px 0 0
+light_berserker down 4 reach 43 14
+light_berserker down 5 shape -8 0 32 27.0 0 1.00
+light_berserker down 5 px 0 0
+light_berserker down 5 reach 43 14
+light_berserker down 6 shape -8 0 28 27.0 0 1.00
+light_berserker down 6 px 0 0
+light_berserker down 6 reach 43 14
+light_berserker down 7 shape -7 -2 104 27.0 0 1.00
+light_berserker down 7 px 0 0
+light_berserker down 7 reach 43 14
+light_berserker down 8 shape -6 -3 132 27.0 0 1.00
+light_berserker down 8 px 0 0
+light_berserker down 8 reach 43 14
+light_berserker down 9 shape -6 -3 136 27.0 0 1.00
+light_berserker down 9 px 0 0
+light_berserker down 9 reach 43 14
+light_berserker down 10 shape -6 -3 142 27.0 0 1.00
+light_berserker down 10 px 0 0
+light_berserker down 10 reach 43 14
+light_berserker down 11 shape -6 -3 145 27.0 0 1.00
+light_berserker down 11 px 0 0
+light_berserker down 11 reach 43 14
+light_berserker down 12 shape -6 -3 146 27.0 0 1.00
+light_berserker down 12 px 0 0
+light_berserker down 12 reach 43 14
+light_berserker down 13 shape -7 -3 158 27.0 0 1.00
+light_berserker down 13 px 0 0
+light_berserker down 13 reach 43 14
+light_berserker down 14 shape -8 -5 179 27.0 0 1.00
+light_berserker down 14 px 0 0
+light_berserker down 14 reach 43 14
+light_berserker down 15 shape -10 -6 199 27.0 0 1.00
+light_berserker down 15 px 0 0
+light_berserker down 15 reach 43 14
+light_berserker down 16 shape -11 -6 226 27.0 0 1.00
+light_berserker down 16 px 0 0
+light_berserker down 16 reach 43 14
+light_berserker down 17 shape -11 -6 248 27.0 0 1.00
+light_berserker down 17 px 0 0
+light_berserker down 17 reach 43 14
+light_berserker down 18 shape -11 -6 248 27.0 0 1.00
+light_berserker down 18 px 0 0
+light_berserker down 18 reach 43 14
+light_berserker down 19 shape -11 -6 248 27.0 0 1.00
+light_berserker down 19 px 0 0
+light_berserker down 19 reach 43 14
+light_berserker up 0 shape 11 -10 290 27.0 0 1.00
+light_berserker up 0 px 0 0
+light_berserker up 0 reach 43 14
+light_berserker up 1 shape 10 -11 284 27.0 0 1.00
+light_berserker up 1 px 0 0
+light_berserker up 1 reach 43 14
+light_berserker up 2 shape 9 -13 255 27.0 0 1.00
+light_berserker up 2 px 0 0
+light_berserker up 2 reach 43 14
+light_berserker up 3 shape 8 -13 212 27.0 0 1.00
+light_berserker up 3 px 0 0
+light_berserker up 3 reach 43 14
+light_berserker up 4 shape 8 -12 208 27.0 0 1.00
+light_berserker up 4 px 0 0
+light_berserker up 4 reach 43 14
+light_berserker up 5 shape 7 -20 284 27.0 0 1.00
+light_berserker up 5 px 0 0
+light_berserker up 5 reach 43 14
+light_berserker up 6 shape 6 -23 312 27.0 0 1.00
+light_berserker up 6 px 0 0
+light_berserker up 6 reach 43 14
+light_berserker up 7 shape 6 -23 316 27.0 0 1.00
+light_berserker up 7 px 0 0
+light_berserker up 7 reach 43 14
+light_berserker up 8 shape 6 -23 322 27.0 0 1.00
+light_berserker up 8 px 0 0
+light_berserker up 8 reach 43 14
+light_berserker up 9 shape 6 -23 325 27.0 0 1.00
+light_berserker up 9 px 0 0
+light_berserker up 9 reach 43 14
+light_berserker up 10 shape 6 -23 326 27.0 0 1.00
+light_berserker up 10 px 0 0
+light_berserker up 10 reach 43 14
+light_berserker up 11 shape 7 -21 322 27.0 0 1.00
+light_berserker up 11 px 0 0
+light_berserker up 11 reach 43 14
+light_berserker up 12 shape 8 -17 310 27.0 0 1.00
+light_berserker up 12 px 0 0
+light_berserker up 12 reach 43 14
+light_berserker up 13 shape 10 -13 297 27.0 0 1.00
+light_berserker up 13 px 0 0
+light_berserker up 13 reach 43 14
+light_berserker up 14 shape 11 -10 292 27.0 0 1.00
+light_berserker up 14 px 0 0
+light_berserker up 14 reach 43 14
+light_berserker up 15 shape 11 -7 292 27.0 0 1.00
+light_berserker up 15 px 0 0
+light_berserker up 15 reach 43 14
+light_berserker up 16 shape 11 -7 292 27.0 0 1.00
+light_berserker up 16 px 0 0
+light_berserker up 16 reach 43 14
+light_berserker up 17 shape 11 -7 292 27.0 0 1.00
+light_berserker up 17 px 0 0
+light_berserker up 17 reach 43 14
+light_berserker right 0 shape 12 -16 350 27.0 0 1.00
+light_berserker right 0 px 0 0
+light_berserker right 0 reach 43 14
+light_berserker right 1 shape 12 -15 1 27.0 0 1.00
+light_berserker right 1 px 0 0
+light_berserker right 1 reach 43 14
+light_berserker right 2 shape 13 -12 32 27.0 0 1.00
+light_berserker right 2 px 0 0
+light_berserker right 2 reach 43 14
+light_berserker right 3 shape 13 -9 58 27.0 0 1.00
+light_berserker right 3 px 0 0
+light_berserker right 3 reach 43 14
+light_berserker right 4 shape 13 -9 62 27.0 0 1.00
+light_berserker right 4 px 0 0
+light_berserker right 4 reach 43 14
+light_berserker right 5 shape 18 -14 350 27.0 0 1.00
+light_berserker right 5 px 0 0
+light_berserker right 5 reach 43 14
+light_berserker right 6 shape 20 -16 320 27.0 0 1.00
+light_berserker right 6 px 0 0
+light_berserker right 6 reach 43 14
+light_berserker right 7 shape 20 -16 314 27.0 0 1.00
+light_berserker right 7 px 0 0
+light_berserker right 7 reach 43 14
+light_berserker right 8 shape 20 -16 308 27.0 0 1.00
+light_berserker right 8 px 0 0
+light_berserker right 8 reach 43 14
+light_berserker right 9 shape 20 -16 305 27.0 0 1.00
+light_berserker right 9 px 0 0
+light_berserker right 9 reach 43 14
+light_berserker right 10 shape 20 -16 304 27.0 0 1.00
+light_berserker right 10 px 0 0
+light_berserker right 10 reach 43 14
+light_berserker right 11 shape 20 -16 304 27.0 0 1.00
+light_berserker right 11 px 0 0
+light_berserker right 11 reach 43 14
+light_berserker right 12 shape 19 -16 311 27.0 0 1.00
+light_berserker right 12 px 0 0
+light_berserker right 12 reach 43 14
+light_berserker right 13 shape 16 -16 325 27.0 0 1.00
+light_berserker right 13 px 0 0
+light_berserker right 13 reach 43 14
+light_berserker right 14 shape 13 -16 339 27.0 0 1.00
+light_berserker right 14 px 0 0
+light_berserker right 14 reach 43 14
+light_berserker right 15 shape 12 -15 346 27.0 0 1.00
+light_berserker right 15 px 0 0
+light_berserker right 15 reach 43 14
+light_berserker right 16 shape 12 -15 346 27.0 0 1.00
+light_berserker right 16 px 0 0
+light_berserker right 16 reach 43 14
+light_berserker right 17 shape 12 -15 346 27.0 0 1.00
+light_berserker right 17 px 0 0
+light_berserker right 17 reach 43 14
+hold_headless down 0 shape 0 0 248 20.5 0 1
+hold_headless down 1 shape 0 0 248 20.5 0 1
+hold_headless down 2 shape 0 0 248 20.5 0 1
+hold_headless down 3 shape 0 0 248 20.5 0 1
+hold_headless down 4 shape 0 0 248 20.5 0 1
+hold_headless down 5 shape 0 0 248 20.5 0 1
+hold_headless down 6 shape 0 0 248 20.5 0 1
+hold_headless down 7 shape 0 0 248 20.5 0 1
+hold_headless down 8 shape 0 0 248 20.5 0 1
+hold_headless down 9 shape 0 0 248 20.5 0 1
+hold_headless down 10 shape 0 0 248 20.5 0 1
+hold_headless down 11 shape 0 0 248 20.5 0 1
+hold_headless down 12 shape 0 0 248 20.5 0 1
+hold_headless down 13 shape 0 0 248 20.5 0 1
+hold_headless down 14 shape 0 0 248 20.5 0 1
+hold_headless down 15 shape 0 0 248 20.5 0 1
+hold_headless down 16 shape 0 0 248 20.5 0 1
+hold_headless down 17 shape 0 0 248 20.5 0 1
+hold_headless down 18 shape 0 0 248 20.5 0 1
+hold_headless down 19 shape 0 0 248 20.5 0 1
+hold_headless up 0 shape 0 0 292 20.5 0 1
+hold_headless up 1 shape 0 0 292 20.5 0 1
+hold_headless up 2 shape 0 0 292 20.5 0 1
+hold_headless up 3 shape 0 0 292 20.5 0 1
+hold_headless up 4 shape 0 0 292 20.5 0 1
+hold_headless up 5 shape 0 0 292 20.5 0 1
+hold_headless up 6 shape 0 0 292 20.5 0 1
+hold_headless up 7 shape 0 0 292 20.5 0 1
+hold_headless up 8 shape 0 0 292 20.5 0 1
+hold_headless up 9 shape 0 0 292 20.5 0 1
+hold_headless up 10 shape 0 0 292 20.5 0 1
+hold_headless up 11 shape 0 0 292 20.5 0 1
+hold_headless up 12 shape 0 0 292 20.5 0 1
+hold_headless up 13 shape 0 0 292 20.5 0 1
+hold_headless up 14 shape 0 0 292 20.5 0 1
+hold_headless up 15 shape 0 0 292 20.5 0 1
+hold_headless up 16 shape 0 0 292 20.5 0 1
+hold_headless up 17 shape 0 0 292 20.5 0 1
+hold_headless up 18 shape 0 0 292 20.5 0 1
+hold_headless up 19 shape 0 0 292 20.5 0 1
+hold_headless right 0 shape 0 0 346 20.5 0 1
+hold_headless right 1 shape 0 0 346 20.5 0 1
+hold_headless right 2 shape 0 0 346 20.5 0 1
+hold_headless right 3 shape 0 0 346 20.5 0 1
+hold_headless right 4 shape 0 0 346 20.5 0 1
+hold_headless right 5 shape 0 0 346 20.5 0 1
+hold_headless right 6 shape 0 0 346 20.5 0 1
+hold_headless right 7 shape 0 0 346 20.5 0 1
+hold_headless right 8 shape 0 0 346 20.5 0 1
+hold_headless right 9 shape 0 0 346 20.5 0 1
+hold_headless right 10 shape 0 0 346 20.5 0 1
+hold_headless right 11 shape 0 0 346 20.5 0 1
+hold_headless right 12 shape 0 0 346 20.5 0 1
+hold_headless right 13 shape 0 0 346 20.5 0 1
+hold_headless right 14 shape 0 0 346 20.5 0 1
+hold_headless right 15 shape 0 0 346 20.5 0 1
+hold_headless right 16 shape 0 0 346 20.5 0 1
+hold_headless right 17 shape 0 0 346 20.5 0 1
+hold_headless right 18 shape 0 0 346 20.5 0 1
+hold_headless right 19 shape 0 0 346 20.5 0 1
+light_headless down 0 shape -11 -7 226 27.6 0 1.00
+light_headless down 0 px 24 20
+light_headless down 0 reach -3 14
+light_headless down 1 shape -10 -7 207 27.3 0 1.00
+light_headless down 1 px 26 21
+light_headless down 1 reach 1 14
+light_headless down 2 shape -10 -8 188 27.2 0 1.00
+light_headless down 2 px 23 19
+light_headless down 2 reach 5 14
+light_headless down 3 shape -9 -8 178 26.9 0 1.00
+light_headless down 3 px 17 17
+light_headless down 3 reach 8 14
+light_headless down 4 shape -9 -8 176 26.8 0 1.00
+light_headless down 4 px 23 18
+light_headless down 4 reach 9 14
+light_headless down 5 shape -9 -8 166 27.6 1 1.00
+light_headless down 5 px 179 93
+light_headless down 5 reach 10 14
+light_headless down 6 shape -8 -7 156 27.0 1 1.00
+light_headless down 6 px 305 192
+light_headless down 6 reach 14 14
+light_headless down 7 shape -8 -5 138 28.6 1 1.00
+light_headless down 7 px 372 233
+light_headless down 7 reach 22 14
+light_headless down 8 shape -6 -1 88 38.1 1 1.00
+light_headless down 8 px 624 293
+light_headless down 8 reach 39 14
+light_headless down 9 shape -6 -1 90 41.0 0 1.00
+light_headless down 9 px 172 133
+light_headless down 9 reach 42 14
+light_headless down 10 shape -6 -1 88 41.1 0 1.00
+light_headless down 10 px 77 61
+light_headless down 10 reach 42 14
+light_headless down 11 shape -6 -1 98 42.7 0 1.00
+light_headless down 11 px 71 54
+light_headless down 11 reach 43 14
+light_headless down 12 shape -7 -2 92 40.8 0 1.00
+light_headless down 12 px 55 46
+light_headless down 12 reach 41 14
+light_headless down 13 shape -8 -4 115 35.6 0 1.00
+light_headless down 13 px 26 21
+light_headless down 13 reach 35 14
+light_headless down 14 shape -10 -6 157 27.0 0 1.00
+light_headless down 14 px 12 10
+light_headless down 14 reach 18 14
+light_headless down 15 shape -11 -6 200 27.9 0 1.00
+light_headless down 15 px 12 10
+light_headless down 15 reach 4 14
+light_headless down 16 shape -11 -6 233 27.2 0 1.00
+light_headless down 16 px 26 19
+light_headless down 16 reach -3 14
+light_headless down 17 shape -11 -6 250 27.9 0 1.00
+light_headless down 17 px 23 13
+light_headless down 17 reach -4 14
+light_headless up 0 shape 11 -10 288 27.5 0 1.00
+light_headless up 0 px 24 20
+light_headless up 0 reach 38 14
+light_headless up 1 shape 10 -12 291 27.9 0 1.00
+light_headless up 1 px 26 21
+light_headless up 1 reach 40 14
+light_headless up 2 shape 10 -16 314 27.6 0 1.00
+light_headless up 2 px 24 20
+light_headless up 2 reach 40 14
+light_headless up 3 shape 9 -19 4 26.8 0 1.00
+light_headless up 3 px 17 17
+light_headless up 3 reach 30 14
+light_headless up 4 shape 9 -20 24 27.0 0 1.00
+light_headless up 4 px 23 18
+light_headless up 4 reach 24 14
+light_headless up 5 shape 9 -20 21 27.7 1 1.00
+light_headless up 5 px 120 61
+light_headless up 5 reach 25 14
+light_headless up 6 shape 8 -20 18 27.6 1 1.00
+light_headless up 6 px 78 41
+light_headless up 6 reach 26 14
+light_headless up 7 shape 8 -20 8 27.7 1 1.00
+light_headless up 7 px 266 154
+light_headless up 7 reach 29 14
+light_headless up 8 shape 6 -21 315 27.6 1 1.00
+light_headless up 8 px 734 407
+light_headless up 8 reach 44 14
+light_headless up 9 shape 6 -21 314 27.6 0 1.00
+light_headless up 9 px 575 398
+light_headless up 9 reach 45 14
+light_headless up 10 shape 6 -21 309 27.8 0 1.00
+light_headless up 10 px 361 268
+light_headless up 10 reach 46 14
+light_headless up 11 shape 6 -21 302 27.5 0 1.00
+light_headless up 11 px 158 130
+light_headless up 11 reach 47 14
+light_headless up 12 shape 7 -19 294 27.3 0 1.00
+light_headless up 12 px 33 28
+light_headless up 12 reach 46 14
+light_headless up 13 shape 8 -16 281 27.9 0 1.00
+light_headless up 13 px 26 21
+light_headless up 13 reach 45 14
+light_headless up 14 shape 10 -12 281 27.9 0 1.00
+light_headless up 14 px 20 19
+light_headless up 14 reach 41 14
+light_headless up 15 shape 11 -10 288 27.5 0 1.00
+light_headless up 15 px 12 10
+light_headless up 15 reach 38 14
+light_headless up 16 shape 11 -7 291 27.9 0 1.00
+light_headless up 16 px 12 10
+light_headless up 16 reach 35 14
+light_headless up 17 shape 11 -7 290 27.9 0 1.00
+light_headless up 17 px 26 14
+light_headless up 17 reach 35 14
+light_headless right 0 shape 12 -16 6 25.8 0 1.00
+light_headless right 0 px 0 0
+light_headless right 0 reach 40 14
+light_headless right 1 shape 10 -15 23 23.5 0 1.00
+light_headless right 1 px 0 0
+light_headless right 1 reach 36 14
+light_headless right 2 shape 7 -14 71 29.6 0 1.00
+light_headless right 2 px 0 0
+light_headless right 2 reach 24 14
+light_headless right 3 shape 4 -13 92 33.9 0 1.00
+light_headless right 3 px 0 0
+light_headless right 3 reach 16 14
+light_headless right 4 shape 2 -12 112 28.4 0 1.00
+light_headless right 4 px 0 0
+light_headless right 4 reach 7 14
+light_headless right 5 shape 4 -12 105 28.8 0 1.00
+light_headless right 5 px 0 0
+light_headless right 5 reach 14 14
+light_headless right 6 shape 9 -13 90 34.0 0 1.00
+light_headless right 6 px 0 0
+light_headless right 6 reach 24 14
+light_headless right 7 shape 20 -14 38 26.3 0 1.00
+light_headless right 7 px 0 0
+light_headless right 7 reach 47 14
+light_headless right 8 shape 20 -14 32 27.9 0 1.00
+light_headless right 8 px 0 0
+light_headless right 8 reach 49 14
+light_headless right 9 shape 20 -14 29 27.6 0 1.00
+light_headless right 9 px 0 0
+light_headless right 9 reach 49 14
+light_headless right 10 shape 20 -14 24 27.0 0 1.00
+light_headless right 10 px 0 0
+light_headless right 10 reach 49 14
+light_headless right 11 shape 20 -14 17 27.6 0 1.00
+light_headless right 11 px 0 0
+light_headless right 11 reach 50 14
+light_headless right 12 shape 18 -15 4 26.8 0 1.00
+light_headless right 12 px 0 0
+light_headless right 12 reach 47 14
+light_headless right 13 shape 14 -15 1 27.0 0 1.00
+light_headless right 13 px 0 0
+light_headless right 13 reach 43 14
+light_headless right 14 shape 12 -15 3 26.9 0 1.00
+light_headless right 14 px 0 0
+light_headless right 14 reach 41 14
+light_headless right 15 shape 12 -15 3 26.8 0 1.00
+light_headless right 15 px 0 0
+light_headless right 15 reach 41 14
+light_headless right 16 shape 12 -15 360 27.0 0 1.00
+light_headless right 16 px 0 0
+light_headless right 16 reach 41 14
+hold_beekeeper down 0 shape 0 0 248 22.7 0 1
+hold_beekeeper down 1 shape 0 0 248 22.7 0 1
+hold_beekeeper down 2 shape 0 0 248 22.7 0 1
+hold_beekeeper down 3 shape 0 0 248 22.7 0 1
+hold_beekeeper down 4 shape 0 0 248 22.7 0 1
+hold_beekeeper down 5 shape 0 0 248 22.7 0 1
+hold_beekeeper down 6 shape 0 0 248 22.7 0 1
+hold_beekeeper down 7 shape 0 0 248 22.7 0 1
+hold_beekeeper down 8 shape 0 0 248 22.7 0 1
+hold_beekeeper down 9 shape 0 0 248 22.7 0 1
+hold_beekeeper down 10 shape 0 0 248 22.7 0 1
+hold_beekeeper down 11 shape 0 0 248 22.7 0 1
+hold_beekeeper up 0 shape 0 0 292 22.7 0 1
+hold_beekeeper up 1 shape 0 0 292 22.7 0 1
+hold_beekeeper up 2 shape 0 0 292 22.7 0 1
+hold_beekeeper up 3 shape 0 0 292 22.7 0 1
+hold_beekeeper up 4 shape 0 0 292 22.7 0 1
+hold_beekeeper up 5 shape 0 0 292 22.7 0 1
+hold_beekeeper up 6 shape 0 0 292 22.7 0 1
+hold_beekeeper up 7 shape 0 0 292 22.7 0 1
+hold_beekeeper up 8 shape 0 0 292 22.7 0 1
+hold_beekeeper up 9 shape 0 0 292 22.7 0 1
+hold_beekeeper up 10 shape 0 0 292 22.7 0 1
+hold_beekeeper right 0 shape 0 0 346 22.7 0 1
+hold_beekeeper right 1 shape 0 0 346 22.7 0 1
+hold_beekeeper right 2 shape 0 0 346 22.7 0 1
+hold_beekeeper right 3 shape 0 0 346 22.7 0 1
+hold_beekeeper right 4 shape 0 0 346 22.7 0 1
+hold_beekeeper right 5 shape 0 0 346 22.7 0 1
+hold_beekeeper right 6 shape 0 0 346 22.7 0 1
+hold_beekeeper right 7 shape 0 0 346 22.7 0 1
+hold_beekeeper right 8 shape 0 0 346 22.7 0 1
+hold_beekeeper right 9 shape 0 0 346 22.7 0 1
+hold_beekeeper right 10 shape 0 0 346 22.7 0 1
+light_beekeeper down 0 shape -11 -7 137 31.9 0 1.00
+light_beekeeper down 0 px 12 10
+light_beekeeper down 0 reach 19 14
+light_beekeeper down 1 shape -10 -7 137 31.9 0 1.00
+light_beekeeper down 1 px 24 12
+light_beekeeper down 1 reach 19 14
+light_beekeeper down 2 shape -10 -8 150 32.2 0 1.00
+light_beekeeper down 2 px 26 12
+light_beekeeper down 2 reach 14 14
+light_beekeeper down 3 shape -9 -8 163 32.3 0 1.00
+light_beekeeper down 3 px 22 12
+light_beekeeper down 3 reach 9 14
+light_beekeeper down 4 shape -9 -8 183 32.1 0 1.00
+light_beekeeper down 4 px 17 5
+light_beekeeper down 4 reach 3 14
+light_beekeeper down 5 shape -9 -8 201 32.0 0 1.00
+light_beekeeper down 5 px 22 12
+light_beekeeper down 5 reach -2 14
+light_beekeeper down 6 shape -9 -8 195 32.0 1 1.00
+light_beekeeper down 6 px 150 80
+light_beekeeper down 6 reach -1 14
+light_beekeeper down 7 shape -8 -7 189 32.4 1 1.00
+light_beekeeper down 7 px 250 135
+light_beekeeper down 7 reach 2 14
+light_beekeeper down 8 shape -8 -5 171 32.4 1 1.00
+light_beekeeper down 8 px 420 254
+light_beekeeper down 8 reach 9 14
+light_beekeeper down 9 shape -6 -1 103 32.0 1 1.00
+light_beekeeper down 9 px 1096 579
+light_beekeeper down 9 reach 32 14
+light_beekeeper down 10 shape -6 -1 98 32.4 0 1.00
+light_beekeeper down 10 px 701 481
+light_beekeeper down 10 reach 33 14
+light_beekeeper down 11 shape -6 -1 95 32.1 0 1.00
+light_beekeeper down 11 px 464 321
+light_beekeeper down 11 reach 33 14
+light_beekeeper down 12 shape -6 -1 88 32.0 0 1.00
+light_beekeeper down 12 px 203 146
+light_beekeeper down 12 reach 33 14
+light_beekeeper down 13 shape -7 -2 87 32.1 0 1.00
+light_beekeeper down 13 px 36 29
+light_beekeeper down 13 reach 32 14
+light_beekeeper down 14 shape -8 -4 89 32.0 0 1.00
+light_beekeeper down 14 px 0 0
+light_beekeeper down 14 reach 30 14
+light_beekeeper down 15 shape -10 -6 108 32.3 0 1.00
+light_beekeeper down 15 px 0 0
+light_beekeeper down 15 reach 27 14
+light_beekeeper down 16 shape -11 -6 126 31.6 0 1.00
+light_beekeeper down 16 px 0 0
+light_beekeeper down 16 reach 23 14
+light_beekeeper down 17 shape -11 -6 140 32.0 0 1.00
+light_beekeeper down 17 px 0 0
+light_beekeeper down 17 reach 19 14
+light_beekeeper down 18 shape -11 -6 145 31.6 0 1.00
+light_beekeeper down 18 px 0 0
+light_beekeeper down 18 reach 17 14
+light_beekeeper up 0 shape 11 -10 11 32.6 0 1.00
+light_beekeeper up 0 px 12 10
+light_beekeeper up 0 reach 19 14
+light_beekeeper up 1 shape 10 -12 6 32.2 0 1.00
+light_beekeeper up 1 px 24 12
+light_beekeeper up 1 reach 22 14
+light_beekeeper up 2 shape 10 -16 10 32.6 0 1.00
+light_beekeeper up 2 px 24 12
+light_beekeeper up 2 reach 25 14
+light_beekeeper up 3 shape 9 -19 29 31.8 0 1.00
+light_beekeeper up 3 px 17 5
+light_beekeeper up 3 reach 23 14
+light_beekeeper up 4 shape 9 -20 47 31.9 0 1.00
+light_beekeeper up 4 px 23 13
+light_beekeeper up 4 reach 23 14
+light_beekeeper up 5 shape 9 -20 40 32.0 1 1.00
+light_beekeeper up 5 px 128 73
+light_beekeeper up 5 reach 24 14
+light_beekeeper up 6 shape 8 -20 32 31.9 1 1.00
+light_beekeeper up 6 px 209 116
+light_beekeeper up 6 reach 24 14
+light_beekeeper up 7 shape 8 -20 11 32.6 1 1.00
+light_beekeeper up 7 px 439 244
+light_beekeeper up 7 reach 29 14
+light_beekeeper up 8 shape 6 -21 295 32.2 1 1.00
+light_beekeeper up 8 px 1309 702
+light_beekeeper up 8 reach 52 14
+light_beekeeper up 9 shape 6 -21 290 32.0 0 1.00
+light_beekeeper up 9 px 1029 665
+light_beekeeper up 9 reach 53 14
+light_beekeeper up 10 shape 6 -21 287 32.3 0 1.00
+light_beekeeper up 10 px 618 431
+light_beekeeper up 10 reach 54 14
+light_beekeeper up 11 shape 6 -21 282 31.8 0 1.00
+light_beekeeper up 11 px 169 124
+light_beekeeper up 11 reach 54 14
+light_beekeeper up 12 shape 7 -19 284 32.0 0 1.00
+light_beekeeper up 12 px 34 28
+light_beekeeper up 12 reach 52 14
+light_beekeeper up 13 shape 8 -16 298 31.8 0 1.00
+light_beekeeper up 13 px 0 0
+light_beekeeper up 13 reach 46 14
+light_beekeeper up 14 shape 9 -14 314 31.8 0 1.00
+light_beekeeper up 14 px 0 0
+light_beekeeper up 14 reach 40 14
+light_beekeeper up 15 shape 10 -12 328 31.9 0 1.00
+light_beekeeper up 15 px 0 0
+light_beekeeper up 15 reach 34 14
+light_beekeeper up 16 shape 11 -10 351 32.4 0 1.00
+light_beekeeper up 16 px 0 0
+light_beekeeper up 16 reach 25 14
+light_beekeeper up 17 shape 11 -7 11 32.6 0 1.00
+light_beekeeper up 17 px 0 0
+light_beekeeper up 17 reach 16 14
+light_beekeeper up 18 shape 11 -7 21 32.3 0 1.00
+light_beekeeper up 18 px 0 0
+light_beekeeper up 18 reach 13 14
+light_beekeeper right 0 shape 11 -16 50 32.0 0 1.00
+light_beekeeper right 0 px 0 0
+light_beekeeper right 0 reach 35 14
+light_beekeeper right 1 shape 10 -16 63 32.2 0 1.00
+light_beekeeper right 1 px 0 0
+light_beekeeper right 1 reach 30 14
+light_beekeeper right 2 shape 8 -15 79 31.8 0 1.00
+light_beekeeper right 2 px 0 0
+light_beekeeper right 2 reach 23 14
+light_beekeeper right 3 shape 5 -15 104 32.0 0 1.00
+light_beekeeper right 3 px 0 0
+light_beekeeper right 3 reach 13 14
+light_beekeeper right 4 shape 3 -14 126 31.8 0 1.00
+light_beekeeper right 4 px 0 0
+light_beekeeper right 4 reach 7 14
+light_beekeeper right 5 shape 2 -14 144 32.2 0 1.00
+light_beekeeper right 5 px 0 0
+light_beekeeper right 5 reach 5 14
+light_beekeeper right 6 shape 1 -14 157 32.3 0 1.00
+light_beekeeper right 6 px 0 0
+light_beekeeper right 6 reach 4 14
+light_beekeeper right 7 shape 7 -14 127 31.6 0 1.00
+light_beekeeper right 7 px 0 0
+light_beekeeper right 7 reach 11 14
+light_beekeeper right 8 shape 15 -14 78 31.8 0 1.00
+light_beekeeper right 8 px 0 0
+light_beekeeper right 8 reach 30 14
+light_beekeeper right 9 shape 20 -14 55 32.4 0 1.00
+light_beekeeper right 9 px 0 0
+light_beekeeper right 9 reach 43 14
+light_beekeeper right 10 shape 20 -14 51 32.0 0 1.00
+light_beekeeper right 10 px 0 0
+light_beekeeper right 10 reach 44 14
+light_beekeeper right 11 shape 20 -14 49 32.0 0 1.00
+light_beekeeper right 11 px 0 0
+light_beekeeper right 11 reach 44 14
+light_beekeeper right 12 shape 20 -14 44 31.9 0 1.00
+light_beekeeper right 12 px 0 0
+light_beekeeper right 12 reach 46 14
+light_beekeeper right 13 shape 19 -14 38 32.2 0 1.00
+light_beekeeper right 13 px 0 0
+light_beekeeper right 13 reach 47 14
+light_beekeeper right 14 shape 18 -15 33 31.9 0 1.00
+light_beekeeper right 14 px 0 0
+light_beekeeper right 14 reach 47 14
+light_beekeeper right 15 shape 14 -15 31 32.2 0 1.00
+light_beekeeper right 15 px 0 0
+light_beekeeper right 15 reach 44 14
+light_beekeeper right 16 shape 12 -15 36 32.2 0 1.00
+light_beekeeper right 16 px 0 0
+light_beekeeper right 16 reach 40 14
+light_beekeeper right 17 shape 12 -15 39 31.2 0 1.00
+light_beekeeper right 17 px 0 0
+light_beekeeper right 17 reach 39 14
+light_beekeeper right 18 shape 12 -15 40 31.2 0 1.00
+light_beekeeper right 18 px 0 0
+light_beekeeper right 18 reach 39 14
+hold_mecha down 0 shape 0 0 248 34.0 0 1
+hold_mecha down 1 shape 0 0 248 34.0 0 1
+hold_mecha down 2 shape 0 0 248 34.0 0 1
+hold_mecha down 3 shape 0 0 248 34.0 0 1
+hold_mecha down 4 shape 0 0 248 34.0 0 1
+hold_mecha down 5 shape 0 0 248 34.0 0 1
+hold_mecha down 6 shape 0 0 248 34.0 0 1
+hold_mecha down 7 shape 0 0 248 34.0 0 1
+hold_mecha up 0 shape 0 0 292 34.0 0 1
+hold_mecha up 1 shape 0 0 292 34.0 0 1
+hold_mecha up 2 shape 0 0 292 34.0 0 1
+hold_mecha up 3 shape 0 0 292 34.0 0 1
+hold_mecha up 4 shape 0 0 292 34.0 0 1
+hold_mecha up 5 shape 0 0 292 34.0 0 1
+hold_mecha up 6 shape 0 0 292 34.0 0 1
+hold_mecha up 7 shape 0 0 292 34.0 0 1
+hold_mecha right 0 shape 0 0 346 34.0 0 1
+hold_mecha right 1 shape 0 0 346 34.0 0 1
+hold_mecha right 2 shape 0 0 346 34.0 0 1
+hold_mecha right 3 shape 0 0 346 34.0 0 1
+hold_mecha right 4 shape 0 0 346 34.0 0 1
+hold_mecha right 5 shape 0 0 346 34.0 0 1
+hold_mecha right 6 shape 0 0 346 34.0 0 1
+hold_mecha right 7 shape 0 0 346 34.0 0 1
+light_mecha down 0 shape -11 -7 224 34.0 0 1.00
+light_mecha down 0 px 24 20
+light_mecha down 0 reach 50 14
+light_mecha down 1 shape -10 -7 204 34.0 0 1.00
+light_mecha down 1 px 26 21
+light_mecha down 1 reach 50 14
+light_mecha down 2 shape -10 -8 183 34.0 0 1.00
+light_mecha down 2 px 24 20
+light_mecha down 2 reach 50 14
+light_mecha down 3 shape -9 -8 187 34.0 0 1.00
+light_mecha down 3 px 17 17
+light_mecha down 3 reach 50 14
+light_mecha down 4 shape -9 -8 202 34.0 0 1.00
+light_mecha down 4 px 23 18
+light_mecha down 4 reach 50 14
+light_mecha down 5 shape -9 -8 196 34.0 1 1.00
+light_mecha down 5 px 254 129
+light_mecha down 5 reach 50 14
+light_mecha down 6 shape -8 -7 183 34.0 1 1.00
+light_mecha down 6 px 344 210
+light_mecha down 6 reach 50 14
+light_mecha down 7 shape -8 -5 156 34.0 1 1.00
+light_mecha down 7 px 508 317
+light_mecha down 7 reach 50 14
+light_mecha down 8 shape -6 -1 86 34.0 1 1.00
+light_mecha down 8 px 1094 586
+light_mecha down 8 reach 50 14
+light_mecha down 9 shape -6 -1 82 34.0 0 1.00
+light_mecha down 9 px 657 443
+light_mecha down 9 reach 50 14
+light_mecha down 10 shape -6 -1 80 34.0 0 1.00
+light_mecha down 10 px 444 316
+light_mecha down 10 reach 50 14
+light_mecha down 11 shape -6 -1 79 34.0 0 1.00
+light_mecha down 11 px 205 150
+light_mecha down 11 reach 50 14
+light_mecha down 12 shape -7 -2 99 34.0 0 1.00
+light_mecha down 12 px 58 49
+light_mecha down 12 reach 50 14
+light_mecha down 13 shape -8 -4 144 34.0 0 1.00
+light_mecha down 13 px 26 21
+light_mecha down 13 reach 50 14
+light_mecha down 14 shape -10 -6 188 34.0 0 1.00
+light_mecha down 14 px 20 19
+light_mecha down 14 reach 50 14
+light_mecha down 15 shape -11 -6 225 34.0 0 1.00
+light_mecha down 15 px 17 17
+light_mecha down 15 reach 50 14
+light_mecha down 16 shape -11 -6 248 34.0 0 1.00
+light_mecha down 16 px 26 19
+light_mecha down 16 reach 50 14
+light_mecha down 17 shape -11 -6 248 34.0 0 1.00
+light_mecha down 17 px 26 19
+light_mecha down 17 reach 50 14
+light_mecha up 0 shape 11 -10 291 34.0 0 1.00
+light_mecha up 0 px 24 20
+light_mecha up 0 reach 50 14
+light_mecha up 1 shape 10 -12 294 34.0 0 1.00
+light_mecha up 1 px 26 21
+light_mecha up 1 reach 50 14
+light_mecha up 2 shape 10 -16 320 34.0 0 1.00
+light_mecha up 2 px 24 20
+light_mecha up 2 reach 50 14
+light_mecha up 3 shape 9 -19 7 34.0 0 1.00
+light_mecha up 3 px 17 17
+light_mecha up 3 reach 50 14
+light_mecha up 4 shape 9 -20 22 34.0 0 1.00
+light_mecha up 4 px 23 18
+light_mecha up 4 reach 50 14
+light_mecha up 5 shape 9 -20 16 34.0 1 1.00
+light_mecha up 5 px 156 81
+light_mecha up 5 reach 50 14
+light_mecha up 6 shape 8 -20 3 34.0 1 1.00
+light_mecha up 6 px 234 126
+light_mecha up 6 reach 50 14
+light_mecha up 7 shape 8 -20 336 34.0 1 1.00
+light_mecha up 7 px 379 209
+light_mecha up 7 reach 50 14
+light_mecha up 8 shape 6 -21 266 34.0 1 1.00
+light_mecha up 8 px 1112 566
+light_mecha up 8 reach 50 14
+light_mecha up 9 shape 6 -21 262 34.0 0 1.00
+light_mecha up 9 px 801 499
+light_mecha up 9 reach 50 14
+light_mecha up 10 shape 6 -21 260 34.0 0 1.00
+light_mecha up 10 px 493 327
+light_mecha up 10 reach 50 14
+light_mecha up 11 shape 6 -21 259 34.0 0 1.00
+light_mecha up 11 px 163 109
+light_mecha up 11 reach 50 14
+light_mecha up 12 shape 7 -19 263 34.0 0 1.00
+light_mecha up 12 px 33 28
+light_mecha up 12 reach 50 14
+light_mecha up 13 shape 8 -16 275 34.0 0 1.00
+light_mecha up 13 px 26 21
+light_mecha up 13 reach 50 14
+light_mecha up 14 shape 10 -12 286 34.0 0 1.00
+light_mecha up 14 px 20 19
+light_mecha up 14 reach 50 14
+light_mecha up 15 shape 11 -10 291 34.0 0 1.00
+light_mecha up 15 px 17 17
+light_mecha up 15 reach 50 14
+light_mecha up 16 shape 11 -7 292 34.0 0 1.00
+light_mecha up 16 px 26 19
+light_mecha up 16 reach 50 14
+light_mecha up 17 shape 11 -7 292 34.0 0 1.00
+light_mecha up 17 px 26 19
+light_mecha up 17 reach 50 14
+light_mecha right 0 shape 12 -16 355 34.0 0 1.00
+light_mecha right 0 px 24 20
+light_mecha right 0 reach 50 14
+light_mecha right 1 shape 11 -14 18 34.0 0 1.00
+light_mecha right 1 px 26 21
+light_mecha right 1 reach 50 14
+light_mecha right 2 shape 10 -12 49 34.0 0 1.00
+light_mecha right 2 px 26 21
+light_mecha right 2 reach 50 14
+light_mecha right 3 shape 8 -11 83 34.0 0 1.00
+light_mecha right 3 px 24 20
+light_mecha right 3 reach 50 14
+light_mecha right 4 shape 7 -9 114 34.0 0 1.00
+light_mecha right 4 px 19 19
+light_mecha right 4 reach 50 14
+light_mecha right 5 shape 6 -7 137 34.0 0 1.00
+light_mecha right 5 px 17 17
+light_mecha right 5 reach 50 14
+light_mecha right 6 shape 6 -7 146 34.0 0 1.00
+light_mecha right 6 px 17 17
+light_mecha right 6 reach 50 14
+light_mecha right 7 shape 13 -9 42 26.4 1 1.00
+light_mecha right 7 px 23 18
+light_mecha right 7 reach 42 14
+light_mecha right 8 shape 19 -10 5 33.6 1 1.00
+light_mecha right 8 px 75 41
+light_mecha right 8 reach 50 14
+light_mecha right 9 shape 21 -11 341 30.4 1 1.00
+light_mecha right 9 px 59 37
+light_mecha right 9 reach 46 14
+light_mecha right 10 shape 21 -11 339 34.0 0 1.00
+light_mecha right 10 px 55 33
+light_mecha right 10 reach 50 14
+light_mecha right 11 shape 21 -11 338 34.0 0 1.00
+light_mecha right 11 px 53 36
+light_mecha right 11 reach 50 14
+light_mecha right 12 shape 21 -11 338 34.0 0 1.00
+light_mecha right 12 px 42 27
+light_mecha right 12 reach 50 14
+light_mecha right 13 shape 21 -11 338 34.0 0 1.00
+light_mecha right 13 px 17 17
+light_mecha right 13 reach 50 14
+light_mecha right 14 shape 21 -11 338 34.0 0 1.00
+light_mecha right 14 px 19 19
+light_mecha right 14 reach 50 14
+light_mecha right 15 shape 20 -12 339 34.0 0 1.00
+light_mecha right 15 px 26 21
+light_mecha right 15 reach 50 14
+light_mecha right 16 shape 16 -14 342 34.0 0 1.00
+light_mecha right 16 px 12 10
+light_mecha right 16 reach 50 14
+light_mecha right 17 shape 13 -15 345 34.0 0 1.00
+light_mecha right 17 px 12 10
+light_mecha right 17 reach 50 14
+light_mecha right 18 shape 12 -15 346 34.0 0 1.00
+light_mecha right 18 px 19 16
+light_mecha right 18 reach 50 14
+light_mecha right 19 shape 12 -15 346 34.0 0 1.00
+light_mecha right 19 px 24 14
+light_mecha right 19 reach 50 14
+light_mecha right 20 shape 12 -15 346 34.0 0 1.00
+light_mecha right 20 px 24 13
+light_mecha right 20 reach 50 14
+hold_hellhound down 0 shape 0 0 248 20.5 0 1
+hold_hellhound down 1 shape 0 0 248 20.5 0 1
+hold_hellhound down 2 shape 0 0 248 20.5 0 1
+hold_hellhound down 3 shape 0 0 248 20.5 0 1
+hold_hellhound down 4 shape 0 0 248 20.5 0 1
+hold_hellhound down 5 shape 0 0 248 20.5 0 1
+hold_hellhound down 6 shape 0 0 248 20.5 0 1
+hold_hellhound down 7 shape 0 0 248 20.5 0 1
+hold_hellhound down 8 shape 0 0 248 20.5 0 1
+hold_hellhound down 9 shape 0 0 248 20.5 0 1
+hold_hellhound down 10 shape 0 0 248 20.5 0 1
+hold_hellhound down 11 shape 0 0 248 20.5 0 1
+hold_hellhound up 0 shape 0 0 292 20.5 0 1
+hold_hellhound up 1 shape 0 0 292 20.5 0 1
+hold_hellhound up 2 shape 0 0 292 20.5 0 1
+hold_hellhound up 3 shape 0 0 292 20.5 0 1
+hold_hellhound up 4 shape 0 0 292 20.5 0 1
+hold_hellhound up 5 shape 0 0 292 20.5 0 1
+hold_hellhound up 6 shape 0 0 292 20.5 0 1
+hold_hellhound up 7 shape 0 0 292 20.5 0 1
+hold_hellhound up 8 shape 0 0 292 20.5 0 1
+hold_hellhound up 9 shape 0 0 292 20.5 0 1
+hold_hellhound up 10 shape 0 0 292 20.5 0 1
+hold_hellhound up 11 shape 0 0 292 20.5 0 1
+hold_hellhound right 0 shape 0 0 346 20.5 0 1
+hold_hellhound right 1 shape 0 0 346 20.5 0 1
+hold_hellhound right 2 shape 0 0 346 20.5 0 1
+hold_hellhound right 3 shape 0 0 346 20.5 0 1
+hold_hellhound right 4 shape 0 0 346 20.5 0 1
+hold_hellhound right 5 shape 0 0 346 20.5 0 1
+hold_hellhound right 6 shape 0 0 346 20.5 0 1
+hold_hellhound right 7 shape 0 0 346 20.5 0 1
+hold_hellhound right 8 shape 0 0 346 20.5 0 1
+hold_hellhound right 9 shape 0 0 346 20.5 0 1
+hold_hellhound right 10 shape 0 0 346 20.5 0 1
+light_hellhound down 0 shape -11 -7 223 20.5 0 1.00
+light_hellhound down 0 px 24 20
+light_hellhound down 0 reach 36 14
+light_hellhound down 1 shape -10 -7 195 20.5 0 1.00
+light_hellhound down 1 px 24 19
+light_hellhound down 1 reach 36 14
+light_hellhound down 2 shape -11 -6 162 20.5 0 1.00
+light_hellhound down 2 px 23 18
+light_hellhound down 2 reach 36 14
+light_hellhound down 3 shape -11 -5 125 20.5 0 1.00
+light_hellhound down 3 px 24 20
+light_hellhound down 3 reach 36 14
+light_hellhound down 4 shape -11 -5 86 20.5 0 1.00
+light_hellhound down 4 px 18 18
+light_hellhound down 4 reach 36 14
+light_hellhound down 5 shape -12 -4 54 20.5 0 1.00
+light_hellhound down 5 px 17 17
+light_hellhound down 5 reach 36 14
+light_hellhound down 6 shape -11 -3 58 20.5 1 1.00
+light_hellhound down 6 px 135 86
+light_hellhound down 6 reach 36 14
+light_hellhound down 7 shape -10 -3 67 20.5 1 1.00
+light_hellhound down 7 px 77 56
+light_hellhound down 7 reach 36 14
+light_hellhound down 8 shape -6 -1 88 20.5 1 1.00
+light_hellhound down 8 px 155 119
+light_hellhound down 8 reach 36 14
+light_hellhound down 9 shape -6 -1 90 20.5 0 1.00
+light_hellhound down 9 px 136 101
+light_hellhound down 9 reach 36 14
+light_hellhound down 10 shape -6 -1 88 20.5 0 1.00
+light_hellhound down 10 px 107 82
+light_hellhound down 10 reach 36 14
+light_hellhound down 11 shape -6 1 63 20.5 0 1.00
+light_hellhound down 11 px 23 18
+light_hellhound down 11 reach 36 14
+light_hellhound down 12 shape -6 1 72 20.5 0 1.00
+light_hellhound down 12 px 17 17
+light_hellhound down 12 reach 36 14
+light_hellhound down 13 shape -6 -1 103 20.5 0 1.00
+light_hellhound down 13 px 17 17
+light_hellhound down 13 reach 36 14
+light_hellhound down 14 shape -6 -2 113 20.5 0 1.00
+light_hellhound down 14 px 19 19
+light_hellhound down 14 reach 36 14
+light_hellhound down 15 shape -6 -1 89 20.5 0 1.00
+light_hellhound down 15 px 24 20
+light_hellhound down 15 reach 36 14
+light_hellhound down 16 shape -6 0 64 20.5 0 1.00
+light_hellhound down 16 px 26 21
+light_hellhound down 16 reach 36 14
+light_hellhound down 17 shape -6 1 72 20.5 0 1.00
+light_hellhound down 17 px 26 21
+light_hellhound down 17 reach 36 14
+light_hellhound down 18 shape -6 -1 102 20.5 0 1.00
+light_hellhound down 18 px 24 20
+light_hellhound down 18 reach 36 14
+light_hellhound down 19 shape -6 -2 113 20.5 0 1.00
+light_hellhound down 19 px 12 10
+light_hellhound down 19 reach 36 14
+light_hellhound down 20 shape -6 -1 90 20.5 0 1.00
+light_hellhound down 20 px 12 10
+light_hellhound down 20 reach 36 14
+light_hellhound down 21 shape -6 0 64 20.5 0 1.00
+light_hellhound down 21 px 12 10
+light_hellhound down 21 reach 36 14
+light_hellhound down 22 shape -7 -1 89 20.5 0 1.00
+light_hellhound down 22 px 12 10
+light_hellhound down 22 reach 36 14
+light_hellhound down 23 shape -8 -3 116 20.5 0 1.00
+light_hellhound down 23 px 26 19
+light_hellhound down 23 reach 36 14
+light_hellhound down 24 shape -9 -5 143 20.5 0 1.00
+light_hellhound down 24 px 25 17
+light_hellhound down 24 reach 36 14
+light_hellhound down 25 shape -10 -6 168 20.5 0 1.00
+light_hellhound down 25 px 26 14
+light_hellhound down 25 reach 36 14
+light_hellhound down 26 shape -10 -7 208 20.5 0 1.00
+light_hellhound down 26 px 4 4
+light_hellhound down 26 reach 36 14
+light_hellhound down 27 shape -11 -6 242 20.5 0 1.00
+light_hellhound down 27 px 0 0
+light_hellhound down 27 reach 36 14
+light_hellhound down 28 shape -11 -6 248 20.5 0 1.00
+light_hellhound down 28 px 0 0
+light_hellhound down 28 reach 36 14
+light_hellhound up 0 shape 11 -10 290 20.5 0 1.00
+light_hellhound up 0 px 24 20
+light_hellhound up 0 reach 36 14
+light_hellhound up 1 shape 10 -11 285 20.5 0 1.00
+light_hellhound up 1 px 26 21
+light_hellhound up 1 reach 36 14
+light_hellhound up 2 shape 11 -9 261 20.5 0 1.00
+light_hellhound up 2 px 24 20
+light_hellhound up 2 reach 36 14
+light_hellhound up 3 shape 12 -6 234 20.5 0 1.00
+light_hellhound up 3 px 17 17
+light_hellhound up 3 reach 36 14
+light_hellhound up 4 shape 11 -8 238 20.5 1 1.00
+light_hellhound up 4 px 96 80
+light_hellhound up 4 reach 36 14
+light_hellhound up 5 shape 10 -12 247 20.5 1 1.00
+light_hellhound up 5 px 70 53
+light_hellhound up 5 reach 36 14
+light_hellhound up 6 shape 6 -21 268 20.5 1 1.00
+light_hellhound up 6 px 148 112
+light_hellhound up 6 reach 36 14
+light_hellhound up 7 shape 6 -21 270 20.5 0 1.00
+light_hellhound up 7 px 118 97
+light_hellhound up 7 reach 36 14
+light_hellhound up 8 shape 6 -20 268 20.5 0 1.00
+light_hellhound up 8 px 112 83
+light_hellhound up 8 reach 36 14
+light_hellhound up 9 shape 6 -19 243 20.5 0 1.00
+light_hellhound up 9 px 64 52
+light_hellhound up 9 reach 36 14
+light_hellhound up 10 shape 6 -18 252 20.5 0 1.00
+light_hellhound up 10 px 45 33
+light_hellhound up 10 reach 36 14
+light_hellhound up 11 shape 6 -20 283 20.5 0 1.00
+light_hellhound up 11 px 17 17
+light_hellhound up 11 reach 36 14
+light_hellhound up 12 shape 6 -21 293 20.5 0 1.00
+light_hellhound up 12 px 19 19
+light_hellhound up 12 reach 36 14
+light_hellhound up 13 shape 6 -20 269 20.5 0 1.00
+light_hellhound up 13 px 24 20
+light_hellhound up 13 reach 36 14
+light_hellhound up 14 shape 6 -19 244 20.5 0 1.00
+light_hellhound up 14 px 26 21
+light_hellhound up 14 reach 36 14
+light_hellhound up 15 shape 6 -18 252 20.5 0 1.00
+light_hellhound up 15 px 26 21
+light_hellhound up 15 reach 36 14
+light_hellhound up 16 shape 6 -20 282 20.5 0 1.00
+light_hellhound up 16 px 24 20
+light_hellhound up 16 reach 36 14
+light_hellhound up 17 shape 6 -21 293 20.5 0 1.00
+light_hellhound up 17 px 20 19
+light_hellhound up 17 reach 36 14
+light_hellhound up 18 shape 6 -20 270 20.5 0 1.00
+light_hellhound up 18 px 12 10
+light_hellhound up 18 reach 36 14
+light_hellhound up 19 shape 6 -19 244 20.5 0 1.00
+light_hellhound up 19 px 12 10
+light_hellhound up 19 reach 36 14
+light_hellhound up 20 shape 7 -17 252 20.5 0 1.00
+light_hellhound up 20 px 12 10
+light_hellhound up 20 reach 36 14
+light_hellhound up 21 shape 8 -16 263 20.5 0 1.00
+light_hellhound up 21 px 12 10
+light_hellhound up 21 reach 36 14
+light_hellhound up 22 shape 9 -15 274 20.5 0 1.00
+light_hellhound up 22 px 26 20
+light_hellhound up 22 reach 36 14
+light_hellhound up 23 shape 10 -14 282 20.5 0 1.00
+light_hellhound up 23 px 26 14
+light_hellhound up 23 reach 36 14
+light_hellhound up 24 shape 10 -11 290 20.5 0 1.00
+light_hellhound up 24 px 17 5
+light_hellhound up 24 reach 36 14
+light_hellhound up 25 shape 11 -7 292 20.5 0 1.00
+light_hellhound up 25 px 18 9
+light_hellhound up 25 reach 36 14
+light_hellhound up 26 shape 11 -7 292 20.5 0 1.00
+light_hellhound up 26 px 15 10
+light_hellhound up 26 reach 36 14
+light_hellhound right 0 shape 11 -15 350 20.5 0 1.00
+light_hellhound right 0 px 24 20
+light_hellhound right 0 reach 36 14
+light_hellhound right 1 shape 10 -14 359 20.5 0 1.00
+light_hellhound right 1 px 26 21
+light_hellhound right 1 reach 36 14
+light_hellhound right 2 shape 6 -10 23 20.5 0 1.00
+light_hellhound right 2 px 24 20
+light_hellhound right 2 reach 36 14
+light_hellhound right 3 shape 4 -8 36 20.5 0 1.00
+light_hellhound right 3 px 17 17
+light_hellhound right 3 reach 36 14
+light_hellhound right 4 shape 6 -9 32 20.5 1 1.00
+light_hellhound right 4 px 114 63
+light_hellhound right 4 reach 36 14
+light_hellhound right 5 shape 10 -10 23 20.5 1 1.00
+light_hellhound right 5 px 182 94
+light_hellhound right 5 reach 36 14
+light_hellhound right 6 shape 20 -14 2 20.5 1 1.00
+light_hellhound right 6 px 383 192
+light_hellhound right 6 reach 36 14
+light_hellhound right 7 shape 20 -14 360 20.5 0 1.00
+light_hellhound right 7 px 286 139
+light_hellhound right 7 reach 36 14
+light_hellhound right 8 shape 19 -13 2 20.5 0 1.00
+light_hellhound right 8 px 187 102
+light_hellhound right 8 reach 36 14
+light_hellhound right 9 shape 19 -12 14 20.5 0 1.00
+light_hellhound right 9 px 107 64
+light_hellhound right 9 reach 36 14
+light_hellhound right 10 shape 19 -12 10 20.5 0 1.00
+light_hellhound right 10 px 48 39
+light_hellhound right 10 reach 36 14
+light_hellhound right 11 shape 19 -13 355 20.5 0 1.00
+light_hellhound right 11 px 17 17
+light_hellhound right 11 reach 36 14
+light_hellhound right 12 shape 19 -14 350 20.5 0 1.00
+light_hellhound right 12 px 19 19
+light_hellhound right 12 reach 36 14
+light_hellhound right 13 shape 19 -14 2 20.5 0 1.00
+light_hellhound right 13 px 12 10
+light_hellhound right 13 reach 36 14
+light_hellhound right 14 shape 19 -12 14 20.5 0 1.00
+light_hellhound right 14 px 12 10
+light_hellhound right 14 reach 36 14
+light_hellhound right 15 shape 19 -12 10 20.5 0 1.00
+light_hellhound right 15 px 12 10
+light_hellhound right 15 reach 36 14
+light_hellhound right 16 shape 19 -13 355 20.5 0 1.00
+light_hellhound right 16 px 12 10
+light_hellhound right 16 reach 36 14
+light_hellhound right 17 shape 19 -14 349 20.5 0 1.00
+light_hellhound right 17 px 19 9
+light_hellhound right 17 reach 36 14
+light_hellhound right 18 shape 19 -14 1 20.5 0 1.00
+light_hellhound right 18 px 17 8
+light_hellhound right 18 reach 36 14
+light_hellhound right 19 shape 19 -12 14 20.5 0 1.00
+light_hellhound right 19 px 20 11
+light_hellhound right 19 reach 36 14
+light_hellhound right 20 shape 18 -12 12 20.5 0 1.00
+light_hellhound right 20 px 22 13
+light_hellhound right 20 reach 36 14
+light_hellhound right 21 shape 17 -13 7 20.5 0 1.00
+light_hellhound right 21 px 22 12
+light_hellhound right 21 reach 36 14
+light_hellhound right 22 shape 16 -14 0 20.5 0 1.00
+light_hellhound right 22 px 18 10
+light_hellhound right 22 reach 36 14
+light_hellhound right 23 shape 14 -15 353 20.5 0 1.00
+light_hellhound right 23 px 13 7
+light_hellhound right 23 reach 36 14
+light_hellhound right 24 shape 12 -15 346 20.5 0 1.00
+light_hellhound right 24 px 7 5
+light_hellhound right 24 reach 36 14
+light_hellhound right 25 shape 12 -15 346 20.5 0 1.00
+light_hellhound right 25 px 0 0
+light_hellhound right 25 reach 36 14
+light_hellhound right 26 shape 12 -15 346 20.5 0 1.00
+light_hellhound right 26 px 0 0
+light_hellhound right 26 reach 36 14
+hold_hag down 0 shape 0 0 248 21.2 0 1
+hold_hag down 1 shape 0 0 248 21.2 0 1
+hold_hag down 2 shape 0 0 248 21.2 0 1
+hold_hag down 3 shape 0 0 248 21.2 0 1
+hold_hag down 4 shape 0 0 248 21.2 0 1
+hold_hag down 5 shape 0 0 248 21.2 0 1
+hold_hag down 6 shape 0 0 248 21.2 0 1
+hold_hag down 7 shape 0 0 248 21.2 0 1
+hold_hag down 8 shape 0 0 248 21.2 0 1
+hold_hag down 9 shape 0 0 248 21.2 0 1
+hold_hag down 10 shape 0 0 248 21.2 0 1
+hold_hag down 11 shape 0 0 248 21.2 0 1
+hold_hag down 12 shape 0 0 248 21.2 0 1
+hold_hag down 13 shape 0 0 248 21.2 0 1
+hold_hag down 14 shape 0 0 248 21.2 0 1
+hold_hag down 15 shape 0 0 248 21.2 0 1
+hold_hag down 16 shape 0 0 248 21.2 0 1
+hold_hag down 17 shape 0 0 248 21.2 0 1
+hold_hag down 18 shape 0 0 248 21.2 0 1
+hold_hag down 19 shape 0 0 248 21.2 0 1
+hold_hag up 0 shape 0 0 292 21.2 0 1
+hold_hag up 1 shape 0 0 292 21.2 0 1
+hold_hag up 2 shape 0 0 292 21.2 0 1
+hold_hag up 3 shape 0 0 292 21.2 0 1
+hold_hag up 4 shape 0 0 292 21.2 0 1
+hold_hag up 5 shape 0 0 292 21.2 0 1
+hold_hag up 6 shape 0 0 292 21.2 0 1
+hold_hag up 7 shape 0 0 292 21.2 0 1
+hold_hag up 8 shape 0 0 292 21.2 0 1
+hold_hag up 9 shape 0 0 292 21.2 0 1
+hold_hag up 10 shape 0 0 292 21.2 0 1
+hold_hag up 11 shape 0 0 292 21.2 0 1
+hold_hag up 12 shape 0 0 292 21.2 0 1
+hold_hag up 13 shape 0 0 292 21.2 0 1
+hold_hag up 14 shape 0 0 292 21.2 0 1
+hold_hag up 15 shape 0 0 292 21.2 0 1
+hold_hag up 16 shape 0 0 292 21.2 0 1
+hold_hag up 17 shape 0 0 292 21.2 0 1
+hold_hag up 18 shape 0 0 292 21.2 0 1
+hold_hag up 19 shape 0 0 292 21.2 0 1
+hold_hag right 0 shape 0 0 346 21.2 0 1
+hold_hag right 1 shape 0 0 346 21.2 0 1
+hold_hag right 2 shape 0 0 346 21.2 0 1
+hold_hag right 3 shape 0 0 346 21.2 0 1
+hold_hag right 4 shape 0 0 346 21.2 0 1
+hold_hag right 5 shape 0 0 346 21.2 0 1
+hold_hag right 6 shape 0 0 346 21.2 0 1
+hold_hag right 7 shape 0 0 346 21.2 0 1
+hold_hag right 8 shape 0 0 346 21.2 0 1
+hold_hag right 9 shape 0 0 346 21.2 0 1
+hold_hag right 10 shape 0 0 346 21.2 0 1
+hold_hag right 11 shape 0 0 346 21.2 0 1
+hold_hag right 12 shape 0 0 346 21.2 0 1
+hold_hag right 13 shape 0 0 346 21.2 0 1
+hold_hag right 14 shape 0 0 346 21.2 0 1
+hold_hag right 15 shape 0 0 346 21.2 0 1
+hold_hag right 16 shape 0 0 346 21.2 0 1
+hold_hag right 17 shape 0 0 346 21.2 0 1
+hold_hag right 18 shape 0 0 346 21.2 0 1
+hold_hag right 19 shape 0 0 346 21.2 0 1
+light_hag down 0 shape -11 -7 65 26.8 0 1.00
+light_hag down 0 px 24 20
+light_hag down 0 reach 23 14
+light_hag down 1 shape -11 -8 67 26.8 0 1.00
+light_hag down 1 px 24 19
+light_hag down 1 reach 22 14
+light_hag down 2 shape -11 -11 67 26.8 0 1.00
+light_hag down 2 px 23 19
+light_hag down 2 reach 19 14
+light_hag down 3 shape -12 -15 65 27.3 0 1.00
+light_hag down 3 px 17 17
+light_hag down 3 reach 14 14
+light_hag down 4 shape -13 -15 64 27.3 0 1.00
+light_hag down 4 px 17 17
+light_hag down 4 reach 14 14
+light_hag down 5 shape -12 -14 205 28.7 1 1.00
+light_hag down 5 px 1345 607
+light_hag down 5 reach -7 14
+light_hag down 6 shape -10 -10 172 28.6 1 1.00
+light_hag down 6 px 1174 637
+light_hag down 6 reach 6 14
+light_hag down 7 shape -6 -1 86 29.2 1 1.00
+light_hag down 7 px 1489 818
+light_hag down 7 reach 30 14
+light_hag down 8 shape -6 -1 90 29.0 0 1.00
+light_hag down 8 px 755 513
+light_hag down 8 reach 30 14
+light_hag down 9 shape -6 -1 90 29.0 0 1.00
+light_hag down 9 px 362 265
+light_hag down 9 reach 30 14
+light_hag down 10 shape -6 -1 89 29.1 0 1.00
+light_hag down 10 px 131 102
+light_hag down 10 reach 30 14
+light_hag down 11 shape -7 -2 66 28.5 0 1.00
+light_hag down 11 px 29 29
+light_hag down 11 reach 29 14
+light_hag down 12 shape -8 -4 67 28.8 0 1.00
+light_hag down 12 px 19 19
+light_hag down 12 reach 27 14
+light_hag down 13 shape -9 -6 68 27.5 0 1.00
+light_hag down 13 px 26 21
+light_hag down 13 reach 24 14
+light_hag down 14 shape -10 -7 66 27.4 0 1.00
+light_hag down 14 px 24 20
+light_hag down 14 reach 22 14
+light_hag down 15 shape -11 -6 65 26.5 0 1.00
+light_hag down 15 px 12 10
+light_hag down 15 reach 23 14
+light_hag down 16 shape -11 -6 64 26.4 0 1.00
+light_hag down 16 px 12 10
+light_hag down 16 reach 23 14
+light_hag up 0 shape 11 -10 61 27.3 0 1.00
+light_hag up 0 px 24 20
+light_hag up 0 reach 14 14
+light_hag up 1 shape 11 -11 61 27.3 0 1.00
+light_hag up 1 px 26 21
+light_hag up 1 reach 15 14
+light_hag up 2 shape 11 -14 60 28.7 0 1.00
+light_hag up 2 px 24 20
+light_hag up 2 reach 18 14
+light_hag up 3 shape 12 -15 63 28.6 0 1.00
+light_hag up 3 px 17 17
+light_hag up 3 reach 18 14
+light_hag up 4 shape 13 -15 63 28.6 0 1.00
+light_hag up 4 px 15 15
+light_hag up 4 reach 18 14
+light_hag up 5 shape 12 -15 25 28.7 1 1.00
+light_hag up 5 px 276 132
+light_hag up 5 reach 22 14
+light_hag up 6 shape 10 -17 356 29.2 1 1.00
+light_hag up 6 px 566 307
+light_hag up 6 reach 32 14
+light_hag up 7 shape 6 -21 270 29.0 1 1.00
+light_hag up 7 px 1467 748
+light_hag up 7 reach 52 14
+light_hag up 8 shape 6 -21 273 29.2 0 1.00
+light_hag up 8 px 1081 677
+light_hag up 8 reach 52 14
+light_hag up 9 shape 6 -21 271 29.0 0 1.00
+light_hag up 9 px 623 427
+light_hag up 9 reach 52 14
+light_hag up 10 shape 6 -21 267 29.2 0 1.00
+light_hag up 10 px 182 128
+light_hag up 10 reach 52 14
+light_hag up 11 shape 7 -19 305 28.5 0 1.00
+light_hag up 11 px 26 25
+light_hag up 11 reach 49 14
+light_hag up 12 shape 8 -17 344 28.3 0 1.00
+light_hag up 12 px 19 19
+light_hag up 12 reach 36 14
+light_hag up 13 shape 9 -16 26 27.7 0 1.00
+light_hag up 13 px 24 20
+light_hag up 13 reach 24 14
+light_hag up 14 shape 9 -14 61 26.7 0 1.00
+light_hag up 14 px 26 21
+light_hag up 14 reach 18 14
+light_hag up 15 shape 10 -11 61 26.7 0 1.00
+light_hag up 15 px 24 20
+light_hag up 15 reach 15 14
+light_hag up 16 shape 11 -7 61 26.5 0 1.00
+light_hag up 16 px 12 10
+light_hag up 16 reach 11 14
+light_hag up 17 shape 11 -7 61 26.5 0 1.00
+light_hag up 17 px 12 10
+light_hag up 17 reach 11 14
+light_hag right 0 shape 11 -16 61 27.8 0 1.00
+light_hag right 0 px 0 0
+light_hag right 0 reach 36 14
+light_hag right 1 shape 10 -16 60 27.3 0 1.00
+light_hag right 1 px 0 0
+light_hag right 1 reach 35 14
+light_hag right 2 shape 5 -17 71 26.6 0 1.00
+light_hag right 2 px 0 0
+light_hag right 2 reach 27 14
+light_hag right 3 shape 3 -18 105 27.4 0 1.00
+light_hag right 3 px 0 0
+light_hag right 3 reach 12 14
+light_hag right 4 shape 2 -18 141 28.3 0 1.00
+light_hag right 4 px 0 0
+light_hag right 4 reach 6 14
+light_hag right 5 shape 1 -18 180 29.0 0 1.00
+light_hag right 5 px 0 0
+light_hag right 5 reach 3 14
+light_hag right 6 shape 3 -18 234 29.2 0 1.00
+light_hag right 6 px 0 0
+light_hag right 6 reach 8 14
+light_hag right 7 shape 8 -17 261 28.8 0 1.00
+light_hag right 7 px 0 0
+light_hag right 7 reach 18 14
+light_hag right 8 shape 20 -14 350 28.8 0 1.00
+light_hag right 8 px 0 0
+light_hag right 8 reach 51 14
+light_hag right 9 shape 20 -14 61 28.5 0 1.00
+light_hag right 9 px 0 0
+light_hag right 9 reach 43 14
+light_hag right 10 shape 20 -14 61 28.5 0 1.00
+light_hag right 10 px 0 0
+light_hag right 10 reach 43 14
+light_hag right 11 shape 20 -14 61 28.3 0 1.00
+light_hag right 11 px 0 0
+light_hag right 11 reach 43 14
+light_hag right 12 shape 19 -14 61 28.8 0 1.00
+light_hag right 12 px 0 0
+light_hag right 12 reach 43 14
+light_hag right 13 shape 18 -15 61 28.1 0 1.00
+light_hag right 13 px 0 0
+light_hag right 13 reach 42 14
+light_hag right 14 shape 14 -15 61 28.0 0 1.00
+light_hag right 14 px 0 0
+light_hag right 14 reach 38 14
+light_hag right 15 shape 12 -15 60 28.0 0 1.00
+light_hag right 15 px 0 0
+light_hag right 15 reach 36 14
+light_hag right 16 shape 12 -15 60 27.5 0 1.00
+light_hag right 16 px 0 0
+light_hag right 16 reach 36 14
+light_hag right 17 shape 12 -15 61 27.5 0 1.00
+light_hag right 17 px 0 0
+light_hag right 17 reach 37 14
+light_imp down 0 shape -11 -7 224 26.5 0 0.00
+light_imp down 0 px 0 0
+light_imp down 0 reach 43 14
+light_imp down 1 shape -10 -7 199 26.5 0 0.00
+light_imp down 1 px 0 0
+light_imp down 1 reach 43 14
+light_imp down 2 shape -10 -4 150 26.5 0 0.00
+light_imp down 2 px 0 0
+light_imp down 2 reach 43 14
+light_imp down 3 shape -9 -2 126 26.5 0 0.00
+light_imp down 3 px 0 0
+light_imp down 3 reach 43 14
+light_imp down 4 shape -9 0 104 26.5 0 0.00
+light_imp down 4 px 0 0
+light_imp down 4 reach 43 14
+light_imp down 5 shape -9 0 104 26.5 0 0.00
+light_imp down 5 px 339 185
+light_imp down 5 reach 43 14
+light_imp down 6 shape -9 1 104 26.5 0 0.00
+light_imp down 6 px 557 288
+light_imp down 6 reach 43 14
+light_imp down 7 shape -9 1 104 26.5 0 0.00
+light_imp down 7 px 467 205
+light_imp down 7 reach 43 14
+light_imp down 8 shape -10 2 104 26.5 0 0.00
+light_imp down 8 px 359 156
+light_imp down 8 reach 43 14
+light_imp down 9 shape -10 2 104 26.5 0 0.00
+light_imp down 9 px 245 104
+light_imp down 9 reach 43 14
+light_imp down 10 shape -10 0 120 26.5 0 0.00
+light_imp down 10 px 63 38
+light_imp down 10 reach 43 14
+light_imp down 11 shape -10 -3 152 26.5 0 0.00
+light_imp down 11 px 12 12
+light_imp down 11 reach 43 14
+light_imp down 12 shape -10 -6 183 26.5 0 0.00
+light_imp down 12 px 0 0
+light_imp down 12 reach 43 14
+light_imp down 13 shape -11 -7 215 26.5 0 0.00
+light_imp down 13 px 0 0
+light_imp down 13 reach 43 14
+light_imp down 14 shape -11 -6 247 26.5 0 0.00
+light_imp down 14 px 0 0
+light_imp down 14 reach 43 14
+light_imp down 15 shape -11 -6 248 26.5 0 0.00
+light_imp down 15 px 0 0
+light_imp down 15 reach 43 14
+light_imp down 16 shape -11 -6 248 26.5 0 0.00
+light_imp down 16 px 0 0
+light_imp down 16 reach 43 14
+light_imp up 0 shape 11 -10 291 26.5 0 0.00
+light_imp up 0 px 0 0
+light_imp up 0 reach 43 14
+light_imp up 1 shape 10 -11 289 26.5 0 0.00
+light_imp up 1 px 0 0
+light_imp up 1 reach 43 14
+light_imp up 2 shape 10 -12 287 26.5 0 0.00
+light_imp up 2 px 0 0
+light_imp up 2 reach 43 14
+light_imp up 3 shape 9 -12 285 26.5 0 0.00
+light_imp up 3 px 0 0
+light_imp up 3 reach 43 14
+light_imp up 4 shape 9 -12 284 26.5 0 0.00
+light_imp up 4 px 0 0
+light_imp up 4 reach 43 14
+light_imp up 5 shape 9 -12 284 26.5 0 0.00
+light_imp up 5 px 343 187
+light_imp up 5 reach 43 14
+light_imp up 6 shape 9 -8 284 26.5 0 0.00
+light_imp up 6 px 492 297
+light_imp up 6 reach 43 14
+light_imp up 7 shape 9 -8 284 26.5 0 0.00
+light_imp up 7 px 405 208
+light_imp up 7 reach 43 14
+light_imp up 8 shape 10 -8 284 26.5 0 0.00
+light_imp up 8 px 300 157
+light_imp up 8 reach 43 14
+light_imp up 9 shape 10 -8 284 26.5 0 0.00
+light_imp up 9 px 187 109
+light_imp up 9 reach 43 14
+light_imp up 10 shape 10 -8 285 26.5 0 0.00
+light_imp up 10 px 63 38
+light_imp up 10 reach 43 14
+light_imp up 11 shape 10 -10 287 26.5 0 0.00
+light_imp up 11 px 12 12
+light_imp up 11 reach 43 14
+light_imp up 12 shape 10 -11 288 26.5 0 0.00
+light_imp up 12 px 0 0
+light_imp up 12 reach 43 14
+light_imp up 13 shape 11 -10 290 26.5 0 0.00
+light_imp up 13 px 0 0
+light_imp up 13 reach 43 14
+light_imp up 14 shape 11 -7 292 26.5 0 0.00
+light_imp up 14 px 0 0
+light_imp up 14 reach 43 14
+light_imp up 15 shape 11 -7 292 26.5 0 0.00
+light_imp up 15 px 0 0
+light_imp up 15 reach 43 14
+light_imp up 16 shape 11 -7 292 26.5 0 0.00
+light_imp up 16 px 0 0
+light_imp up 16 reach 43 14
+light_imp right 0 shape 12 -15 346 26.5 0 0.00
+light_imp right 0 px 0 0
+light_imp right 0 reach 43 14
+light_imp right 1 shape 12 -14 346 26.5 0 0.00
+light_imp right 1 px 0 0
+light_imp right 1 reach 43 14
+light_imp right 2 shape 12 -11 346 26.5 0 0.00
+light_imp right 2 px 0 0
+light_imp right 2 reach 43 14
+light_imp right 3 shape 12 -10 346 26.5 0 0.00
+light_imp right 3 px 0 0
+light_imp right 3 reach 43 14
+light_imp right 4 shape 12 -9 346 26.5 0 0.00
+light_imp right 4 px 0 0
+light_imp right 4 reach 43 14
+light_imp right 5 shape 12 -9 346 26.5 0 0.00
+light_imp right 5 px 317 163
+light_imp right 5 reach 43 14
+light_imp right 6 shape 12 -9 346 26.5 0 0.00
+light_imp right 6 px 515 286
+light_imp right 6 reach 43 14
+light_imp right 7 shape 11 -8 346 26.5 0 0.00
+light_imp right 7 px 426 199
+light_imp right 7 reach 43 14
+light_imp right 8 shape 10 -6 346 26.5 0 0.00
+light_imp right 8 px 330 147
+light_imp right 8 reach 43 14
+light_imp right 9 shape 10 -6 346 26.5 0 0.00
+light_imp right 9 px 236 105
+light_imp right 9 reach 43 14
+light_imp right 10 shape 10 -6 346 26.5 0 0.00
+light_imp right 10 px 63 38
+light_imp right 10 reach 43 14
+light_imp right 11 shape 11 -9 346 26.5 0 0.00
+light_imp right 11 px 12 12
+light_imp right 11 reach 43 14
+light_imp right 12 shape 11 -12 346 26.5 0 0.00
+light_imp right 12 px 0 0
+light_imp right 12 reach 43 14
+light_imp right 13 shape 12 -15 346 26.5 0 0.00
+light_imp right 13 px 0 0
+light_imp right 13 reach 43 14
+light_imp right 14 shape 12 -15 346 26.5 0 0.00
+light_imp right 14 px 0 0
+light_imp right 14 reach 43 14
+light_imp right 15 shape 12 -15 346 26.5 0 0.00
+light_imp right 15 px 0 0
+light_imp right 15 reach 43 14
+light_imp right 16 shape 12 -15 346 26.5 0 0.00
+light_imp right 16 px 0 0
+light_imp right 16 reach 43 14
+light_berserkerred down 0 shape -11 -6 201 27.0 0 1.00
+light_berserkerred down 0 px 0 0
+light_berserkerred down 0 reach 43 14
+light_berserkerred down 1 shape -10 -5 169 27.0 0 1.00
+light_berserkerred down 1 px 0 0
+light_berserkerred down 1 reach 43 14
+light_berserkerred down 2 shape -9 -4 173 27.0 0 1.00
+light_berserkerred down 2 px 0 0
+light_berserkerred down 2 reach 43 14
+light_berserkerred down 3 shape -8 -4 169 27.0 0 1.00
+light_berserkerred down 3 px 0 0
+light_berserkerred down 3 reach 43 14
+light_berserkerred down 4 shape -7 -4 153 27.0 0 1.00
+light_berserkerred down 4 px 0 0
+light_berserkerred down 4 reach 43 14
+light_berserkerred down 5 shape -6 1 59 27.0 0 1.00
+light_berserkerred down 5 px 0 0
+light_berserkerred down 5 reach 43 14
+light_berserkerred down 6 shape -6 2 97 27.0 0 1.00
+light_berserkerred down 6 px 0 0
+light_berserkerred down 6 reach 43 14
+light_berserkerred down 7 shape -6 2 102 27.0 0 1.00
+light_berserkerred down 7 px 0 0
+light_berserkerred down 7 reach 43 14
+light_berserkerred down 8 shape -6 2 110 27.0 0 1.00
+light_berserkerred down 8 px 0 0
+light_berserkerred down 8 reach 43 14
+light_berserkerred down 9 shape -7 0 124 27.0 0 1.00
+light_berserkerred down 9 px 0 0
+light_berserkerred down 9 reach 43 14
+light_berserkerred down 10 shape -8 -3 138 27.0 0 1.00
+light_berserkerred down 10 px 0 0
+light_berserkerred down 10 reach 43 14
+light_berserkerred down 11 shape -9 -6 154 27.0 0 1.00
+light_berserkerred down 11 px 0 0
+light_berserkerred down 11 reach 43 14
+light_berserkerred down 12 shape -10 -7 170 27.0 0 1.00
+light_berserkerred down 12 px 0 0
+light_berserkerred down 12 reach 43 14
+light_berserkerred up 0 shape 11 -9 268 27.0 0 1.00
+light_berserkerred up 0 px 0 0
+light_berserkerred up 0 reach 43 14
+light_berserkerred up 1 shape 10 -9 259 27.0 0 1.00
+light_berserkerred up 1 px 0 0
+light_berserkerred up 1 reach 43 14
+light_berserkerred up 2 shape 9 -14 286 27.0 0 1.00
+light_berserkerred up 2 px 0 0
+light_berserkerred up 2 reach 43 14
+light_berserkerred up 3 shape 8 -18 305 27.0 0 1.00
+light_berserkerred up 3 px 0 0
+light_berserkerred up 3 reach 43 14
+light_berserkerred up 4 shape 7 -21 312 27.0 0 1.00
+light_berserkerred up 4 px 0 0
+light_berserkerred up 4 reach 43 14
+light_berserkerred up 5 shape 6 -20 239 27.0 0 1.00
+light_berserkerred up 5 px 0 0
+light_berserkerred up 5 reach 43 14
+light_berserkerred up 6 shape 6 -19 277 27.0 0 1.00
+light_berserkerred up 6 px 0 0
+light_berserkerred up 6 reach 43 14
+light_berserkerred up 7 shape 6 -19 282 27.0 0 1.00
+light_berserkerred up 7 px 0 0
+light_berserkerred up 7 reach 43 14
+light_berserkerred up 8 shape 6 -19 290 27.0 0 1.00
+light_berserkerred up 8 px 0 0
+light_berserkerred up 8 reach 43 14
+light_berserkerred up 9 shape 7 -17 289 27.0 0 1.00
+light_berserkerred up 9 px 0 0
+light_berserkerred up 9 reach 43 14
+light_berserkerred up 10 shape 8 -16 288 27.0 0 1.00
+light_berserkerred up 10 px 0 0
+light_berserkerred up 10 reach 43 14
+light_berserkerred up 11 shape 9 -15 287 27.0 0 1.00
+light_berserkerred up 11 px 0 0
+light_berserkerred up 11 reach 43 14
+light_berserkerred up 12 shape 10 -14 288 27.0 0 1.00
+light_berserkerred up 12 px 0 0
+light_berserkerred up 12 reach 43 14
+light_berserkerred right 0 shape 12 -12 120 27.0 0 1.00
+light_berserkerred right 0 px 0 0
+light_berserkerred right 0 reach 43 14
+light_berserkerred right 1 shape 13 -9 74 27.0 0 1.00
+light_berserkerred right 1 px 0 0
+light_berserkerred right 1 reach 43 14
+light_berserkerred right 2 shape 18 -14 350 27.0 0 1.00
+light_berserkerred right 2 px 0 0
+light_berserkerred right 2 reach 43 14
+light_berserkerred right 3 shape 20 -16 318 27.0 0 1.00
+light_berserkerred right 3 px 0 0
+light_berserkerred right 3 reach 43 14
+light_berserkerred right 4 shape 20 -16 314 27.0 0 1.00
+light_berserkerred right 4 px 0 0
+light_berserkerred right 4 reach 43 14
+light_berserkerred right 5 shape 20 -13 35 27.0 0 1.00
+light_berserkerred right 5 px 0 0
+light_berserkerred right 5 reach 43 14
+light_berserkerred right 6 shape 21 -11 356 27.0 0 1.00
+light_berserkerred right 6 px 0 0
+light_berserkerred right 6 reach 43 14
+light_berserkerred right 7 shape 21 -11 348 27.0 0 1.00
+light_berserkerred right 7 px 0 0
+light_berserkerred right 7 reach 43 14
+light_berserkerred right 8 shape 21 -11 340 27.0 0 1.00
+light_berserkerred right 8 px 0 0
+light_berserkerred right 8 reach 43 14
+light_berserkerred right 9 shape 20 -12 341 27.0 0 1.00
+light_berserkerred right 9 px 0 0
+light_berserkerred right 9 reach 43 14
+light_berserkerred right 10 shape 16 -14 343 27.0 0 1.00
+light_berserkerred right 10 px 0 0
+light_berserkerred right 10 reach 43 14
+light_berserkerred right 11 shape 13 -15 345 27.0 0 1.00
+light_berserkerred right 11 px 0 0
+light_berserkerred right 11 reach 43 14
+light_berserkerred right 12 shape 12 -16 346 27.0 0 1.00
+light_berserkerred right 12 px 0 0
+light_berserkerred right 12 reach 43 14
+hold_beekeeperout down 0 shape 0 0 248 22.7 0 1
+hold_beekeeperout down 1 shape 0 0 248 22.7 0 1
+hold_beekeeperout down 2 shape 0 0 248 22.7 0 1
+hold_beekeeperout down 3 shape 0 0 248 22.7 0 1
+hold_beekeeperout down 4 shape 0 0 248 22.7 0 1
+hold_beekeeperout down 5 shape 0 0 248 22.7 0 1
+hold_beekeeperout down 6 shape 0 0 248 22.7 0 1
+hold_beekeeperout down 7 shape 0 0 248 22.7 0 1
+hold_beekeeperout down 8 shape 0 0 248 22.7 0 1
+hold_beekeeperout down 9 shape 0 0 248 22.7 0 1
+hold_beekeeperout up 0 shape 0 0 292 22.7 0 1
+hold_beekeeperout up 1 shape 0 0 292 22.7 0 1
+hold_beekeeperout up 2 shape 0 0 292 22.7 0 1
+hold_beekeeperout up 3 shape 0 0 292 22.7 0 1
+hold_beekeeperout up 4 shape 0 0 292 22.7 0 1
+hold_beekeeperout up 5 shape 0 0 292 22.7 0 1
+hold_beekeeperout up 6 shape 0 0 292 22.7 0 1
+hold_beekeeperout up 7 shape 0 0 292 22.7 0 1
+hold_beekeeperout up 8 shape 0 0 292 22.7 0 1
+hold_beekeeperout up 9 shape 0 0 292 22.7 0 1
+hold_beekeeperout right 0 shape 0 0 346 22.7 0 1
+hold_beekeeperout right 1 shape 0 0 346 22.7 0 1
+hold_beekeeperout right 2 shape 0 0 346 22.7 0 1
+hold_beekeeperout right 3 shape 0 0 346 22.7 0 1
+hold_beekeeperout right 4 shape 0 0 346 22.7 0 1
+hold_beekeeperout right 5 shape 0 0 346 22.7 0 1
+hold_beekeeperout right 6 shape 0 0 346 22.7 0 1
+hold_beekeeperout right 7 shape 0 0 346 22.7 0 1
+hold_beekeeperout right 8 shape 0 0 346 22.7 0 1
+hold_beekeeperout right 9 shape 0 0 346 22.7 0 1
+heavy_skeleton down 0 shape -11 -7 207 25.9 0 1.00
+heavy_skeleton down 0 px 24 20
+heavy_skeleton down 0 reach -1 14
+heavy_skeleton down 1 shape -10 -7 219 25.9 0 1.00
+heavy_skeleton down 1 px 26 21
+heavy_skeleton down 1 reach -2 14
+heavy_skeleton down 2 shape -11 -9 208 28.2 0 1.00
+heavy_skeleton down 2 px 21 18
+heavy_skeleton down 2 reach -4 14
+heavy_skeleton down 3 shape -12 -12 205 27.7 0 1.00
+heavy_skeleton down 3 px 17 17
+heavy_skeleton down 3 reach -6 14
+heavy_skeleton down 4 shape -12 -12 205 27.7 0 1.00
+heavy_skeleton down 4 px 17 17
+heavy_skeleton down 4 reach -6 14
+heavy_skeleton down 5 shape -7 -6 120 32.5 1 1.00
+heavy_skeleton down 5 px 887 450
+heavy_skeleton down 5 reach 26 14
+heavy_skeleton down 6 shape -6 -5 113 32.8 1 1.00
+heavy_skeleton down 6 px 729 486
+heavy_skeleton down 6 reach 28 14
+heavy_skeleton down 7 shape -6 -5 118 33.5 1 1.00
+heavy_skeleton down 7 px 522 331
+heavy_skeleton down 7 reach 28 14
+heavy_skeleton down 8 shape -6 -5 114 20.5 0 0.00
+heavy_skeleton down 8 px 313 215
+heavy_skeleton down 8 reach 36 14
+heavy_skeleton down 9 shape -7 -5 114 20.5 0 0.00
+heavy_skeleton down 9 px 93 62
+heavy_skeleton down 9 reach 36 14
+heavy_skeleton down 10 shape -8 -5 114 20.5 0 0.00
+heavy_skeleton down 10 px 17 17
+heavy_skeleton down 10 reach 36 14
+heavy_skeleton down 11 shape -8 -5 114 20.5 0 0.00
+heavy_skeleton down 11 px 24 20
+heavy_skeleton down 11 reach 36 14
+heavy_skeleton down 12 shape -8 -5 114 20.5 0 0.00
+heavy_skeleton down 12 px 26 21
+heavy_skeleton down 12 reach 36 14
+heavy_skeleton down 13 shape -8 -5 114 20.5 0 0.00
+heavy_skeleton down 13 px 12 10
+heavy_skeleton down 13 reach 36 14
+heavy_skeleton down 14 shape -8 -5 114 20.5 0 0.00
+heavy_skeleton down 14 px 12 10
+heavy_skeleton down 14 reach 36 14
+heavy_skeleton down 15 shape -8 -5 114 20.5 0 0.00
+heavy_skeleton down 15 px 26 17
+heavy_skeleton down 15 reach 36 14
+heavy_skeleton up 0 shape 11 -10 325 25.8 0 1.00
+heavy_skeleton up 0 px 24 20
+heavy_skeleton up 0 reach 31 14
+heavy_skeleton up 1 shape 10 -11 297 25.9 0 1.00
+heavy_skeleton up 1 px 26 21
+heavy_skeleton up 1 reach 37 14
+heavy_skeleton up 2 shape 11 -13 332 28.2 0 1.00
+heavy_skeleton up 2 px 24 20
+heavy_skeleton up 2 reach 34 14
+heavy_skeleton up 3 shape 11 -14 2 27.1 0 1.00
+heavy_skeleton up 3 px 19 19
+heavy_skeleton up 3 reach 26 14
+heavy_skeleton up 4 shape 12 -14 33 27.6 0 1.00
+heavy_skeleton up 4 px 17 17
+heavy_skeleton up 4 reach 22 14
+heavy_skeleton up 5 shape 12 -14 41 28.0 0 1.00
+heavy_skeleton up 5 px 17 17
+heavy_skeleton up 5 reach 23 14
+heavy_skeleton up 6 shape 7 -22 330 28.4 1 1.00
+heavy_skeleton up 6 px 888 522
+heavy_skeleton up 6 reach 45 14
+heavy_skeleton up 7 shape 6 -23 329 28.4 1 1.00
+heavy_skeleton up 7 px 775 504
+heavy_skeleton up 7 reach 46 14
+heavy_skeleton up 8 shape 6 -23 337 28.1 1 1.00
+heavy_skeleton up 8 px 580 385
+heavy_skeleton up 8 reach 44 14
+heavy_skeleton up 9 shape 6 -23 320 20.5 0 0.00
+heavy_skeleton up 9 px 252 195
+heavy_skeleton up 9 reach 36 14
+heavy_skeleton up 10 shape 7 -21 320 20.5 0 0.00
+heavy_skeleton up 10 px 113 83
+heavy_skeleton up 10 reach 36 14
+heavy_skeleton up 11 shape 8 -20 320 20.5 0 0.00
+heavy_skeleton up 11 px 38 34
+heavy_skeleton up 11 reach 36 14
+heavy_skeleton up 12 shape 8 -19 320 20.5 0 0.00
+heavy_skeleton up 12 px 17 17
+heavy_skeleton up 12 reach 36 14
+heavy_skeleton up 13 shape 8 -18 320 20.5 0 0.00
+heavy_skeleton up 13 px 24 20
+heavy_skeleton up 13 reach 36 14
+heavy_skeleton up 14 shape 8 -18 320 20.5 0 0.00
+heavy_skeleton up 14 px 26 21
+heavy_skeleton up 14 reach 36 14
+heavy_skeleton up 15 shape 8 -18 320 20.5 0 0.00
+heavy_skeleton up 15 px 20 19
+heavy_skeleton up 15 reach 36 14
+heavy_skeleton up 16 shape 8 -18 320 20.5 0 0.00
+heavy_skeleton up 16 px 12 10
+heavy_skeleton up 16 reach 36 14
+heavy_skeleton up 17 shape 8 -18 320 20.5 0 0.00
+heavy_skeleton up 17 px 12 10
+heavy_skeleton up 17 reach 36 14
+heavy_skeleton right 0 shape 12 -16 349 25.1 0 1.00
+heavy_skeleton right 0 px 24 20
+heavy_skeleton right 0 reach 38 14
+heavy_skeleton right 1 shape 10 -16 344 26.0 0 1.00
+heavy_skeleton right 1 px 26 21
+heavy_skeleton right 1 reach 37 14
+heavy_skeleton right 2 shape 7 -16 326 25.5 0 1.00
+heavy_skeleton right 2 px 24 20
+heavy_skeleton right 2 reach 32 14
+heavy_skeleton right 3 shape 5 -16 314 25.5 0 1.00
+heavy_skeleton right 3 px 19 19
+heavy_skeleton right 3 reach 29 14
+heavy_skeleton right 4 shape 3 -16 224 26.2 0 1.00
+heavy_skeleton right 4 px 17 17
+heavy_skeleton right 4 reach 11 14
+heavy_skeleton right 5 shape 3 -16 220 26.2 0 1.00
+heavy_skeleton right 5 px 17 17
+heavy_skeleton right 5 reach 11 14
+heavy_skeleton right 6 shape 5 -16 218 25.6 1 1.00
+heavy_skeleton right 6 px 131 83
+heavy_skeleton right 6 reach 13 14
+heavy_skeleton right 7 shape 9 -16 315 25.5 1 1.00
+heavy_skeleton right 7 px 914 402
+heavy_skeleton right 7 reach 35 14
+heavy_skeleton right 8 shape 19 -17 343 25.9 1 1.00
+heavy_skeleton right 8 px 1165 554
+heavy_skeleton right 8 reach 46 14
+heavy_skeleton right 9 shape 19 -17 336 20.5 0 0.00
+heavy_skeleton right 9 px 838 454
+heavy_skeleton right 9 reach 36 14
+heavy_skeleton right 10 shape 17 -16 336 20.5 0 0.00
+heavy_skeleton right 10 px 338 191
+heavy_skeleton right 10 reach 36 14
+heavy_skeleton right 11 shape 15 -15 336 20.5 0 0.00
+heavy_skeleton right 11 px 120 75
+heavy_skeleton right 11 reach 36 14
+heavy_skeleton right 12 shape 14 -15 336 20.5 0 0.00
+heavy_skeleton right 12 px 27 22
+heavy_skeleton right 12 reach 36 14
+heavy_skeleton right 13 shape 14 -15 336 20.5 0 0.00
+heavy_skeleton right 13 px 12 10
+heavy_skeleton right 13 reach 36 14
+heavy_skeleton right 14 shape 14 -15 336 20.5 0 0.00
+heavy_skeleton right 14 px 12 10
+heavy_skeleton right 14 reach 36 14
+heavy_skeleton right 15 shape 14 -15 336 20.5 0 0.00
+heavy_skeleton right 15 px 19 9
+heavy_skeleton right 15 reach 36 14
+heavy_skeleton right 16 shape 14 -15 336 20.5 0 0.00
+heavy_skeleton right 16 px 20 11
+heavy_skeleton right 16 reach 36 14
+heavy_skeleton right 17 shape 14 -15 336 20.5 0 0.00
+heavy_skeleton right 17 px 24 13
+heavy_skeleton right 17 reach 36 14
+rise_skeleton down 0 shape -11 -7 248 20.5 0 0.00
+rise_skeleton down 0 px 24 20
+rise_skeleton down 0 reach 36 14
+rise_skeleton down 1 shape -11 -7 248 20.5 0 0.00
+rise_skeleton down 1 px 26 21
+rise_skeleton down 1 reach 36 14
+rise_skeleton down 2 shape -11 -7 248 20.5 0 0.00
+rise_skeleton down 2 px 26 21
+rise_skeleton down 2 reach 36 14
+rise_skeleton down 3 shape -11 -7 248 20.5 0 0.00
+rise_skeleton down 3 px 24 20
+rise_skeleton down 3 reach 36 14
+rise_skeleton down 4 shape -11 -7 248 20.5 0 0.00
+rise_skeleton down 4 px 19 19
+rise_skeleton down 4 reach 36 14
+rise_skeleton down 5 shape -11 -7 248 20.5 0 0.00
+rise_skeleton down 5 px 17 17
+rise_skeleton down 5 reach 36 14
+rise_skeleton down 6 shape -11 -7 248 20.5 0 0.00
+rise_skeleton down 6 px 23 18
+rise_skeleton down 6 reach 36 14
+rise_skeleton down 7 shape -11 -7 215 9.4 0 0.30
+rise_skeleton down 7 px 26 19
+rise_skeleton down 7 reach -3 14
+rise_skeleton down 8 shape -11 -7 221 17.7 0 0.60
+rise_skeleton down 8 px 26 19
+rise_skeleton down 8 reach -5 14
+rise_skeleton down 9 shape -11 -7 219 22.4 0 0.90
+rise_skeleton down 9 px 26 19
+rise_skeleton down 9 reach -4 14
+rise_skeleton down 10 shape -11 -7 216 24.2 0 1.00
+rise_skeleton down 10 px 23 18
+rise_skeleton down 10 reach -2 14
+rise_skeleton down 11 shape -11 -7 217 25.8 0 1.00
+rise_skeleton down 11 px 17 17
+rise_skeleton down 11 reach -2 14
+rise_skeleton down 12 shape -11 -7 217 25.8 0 1.00
+rise_skeleton down 12 px 19 19
+rise_skeleton down 12 reach -2 14
+rise_skeleton down 13 shape -11 -7 217 25.8 0 1.00
+rise_skeleton down 13 px 24 20
+rise_skeleton down 13 reach -2 14
+rise_skeleton down 14 shape -11 -7 217 25.8 0 1.00
+rise_skeleton down 14 px 26 21
+rise_skeleton down 14 reach -2 14
+rise_skeleton up 0 shape 11 -8 292 20.5 0 0.00
+rise_skeleton up 0 px 24 20
+rise_skeleton up 0 reach 36 14
+rise_skeleton up 1 shape 11 -8 292 20.5 0 0.00
+rise_skeleton up 1 px 26 21
+rise_skeleton up 1 reach 36 14
+rise_skeleton up 2 shape 11 -8 292 20.5 0 0.00
+rise_skeleton up 2 px 26 21
+rise_skeleton up 2 reach 36 14
+rise_skeleton up 3 shape 11 -8 292 20.5 0 0.00
+rise_skeleton up 3 px 24 20
+rise_skeleton up 3 reach 36 14
+rise_skeleton up 4 shape 11 -8 292 20.5 0 0.00
+rise_skeleton up 4 px 19 19
+rise_skeleton up 4 reach 36 14
+rise_skeleton up 5 shape 11 -8 292 20.5 0 0.00
+rise_skeleton up 5 px 17 17
+rise_skeleton up 5 reach 36 14
+rise_skeleton up 6 shape 11 -8 292 20.5 0 0.00
+rise_skeleton up 6 px 23 18
+rise_skeleton up 6 reach 36 14
+rise_skeleton up 7 shape 11 -8 327 9.1 0 0.30
+rise_skeleton up 7 px 26 19
+rise_skeleton up 7 reach 17 14
+rise_skeleton up 8 shape 11 -8 318 16.3 0 0.60
+rise_skeleton up 8 px 26 19
+rise_skeleton up 8 reach 24 14
+rise_skeleton up 9 shape 11 -8 325 22.0 0 0.90
+rise_skeleton up 9 px 26 19
+rise_skeleton up 9 reach 28 14
+rise_skeleton up 10 shape 11 -8 323 24.2 0 1.00
+rise_skeleton up 10 px 23 18
+rise_skeleton up 10 reach 28 14
+rise_skeleton up 11 shape 11 -8 323 25.8 0 1.00
+rise_skeleton up 11 px 17 17
+rise_skeleton up 11 reach 29 14
+rise_skeleton up 12 shape 11 -8 323 25.8 0 1.00
+rise_skeleton up 12 px 19 19
+rise_skeleton up 12 reach 29 14
+rise_skeleton up 13 shape 11 -8 323 25.8 0 1.00
+rise_skeleton up 13 px 24 20
+rise_skeleton up 13 reach 29 14
+rise_skeleton up 14 shape 11 -8 323 25.8 0 1.00
+rise_skeleton up 14 px 26 21
+rise_skeleton up 14 reach 29 14
+rise_skeleton right 0 shape 12 -16 346 20.5 0 0.00
+rise_skeleton right 0 px 24 20
+rise_skeleton right 0 reach 36 14
+rise_skeleton right 1 shape 12 -16 346 20.5 0 0.00
+rise_skeleton right 1 px 26 21
+rise_skeleton right 1 reach 36 14
+rise_skeleton right 2 shape 12 -16 346 20.5 0 0.00
+rise_skeleton right 2 px 26 21
+rise_skeleton right 2 reach 36 14
+rise_skeleton right 3 shape 12 -16 346 20.5 0 0.00
+rise_skeleton right 3 px 24 20
+rise_skeleton right 3 reach 36 14
+rise_skeleton right 4 shape 12 -16 346 20.5 0 0.00
+rise_skeleton right 4 px 19 19
+rise_skeleton right 4 reach 36 14
+rise_skeleton right 5 shape 12 -16 346 20.5 0 0.00
+rise_skeleton right 5 px 17 17
+rise_skeleton right 5 reach 36 14
+rise_skeleton right 6 shape 12 -16 346 20.5 0 0.00
+rise_skeleton right 6 px 17 17
+rise_skeleton right 6 reach 36 14
+rise_skeleton right 7 shape 12 -16 346 20.5 0 0.00
+rise_skeleton right 7 px 23 18
+rise_skeleton right 7 reach 36 14
+rise_skeleton right 8 shape 12 -16 1 9.1 0 0.30
+rise_skeleton right 8 px 26 19
+rise_skeleton right 8 reach 23 14
+rise_skeleton right 9 shape 12 -16 351 15.1 0 0.60
+rise_skeleton right 9 px 26 19
+rise_skeleton right 9 reach 29 14
+rise_skeleton right 10 shape 12 -16 354 22.1 0 0.90
+rise_skeleton right 10 px 26 19
+rise_skeleton right 10 reach 36 14
+rise_skeleton right 11 shape 12 -16 352 24.5 0 1.00
+rise_skeleton right 11 px 23 18
+rise_skeleton right 11 reach 38 14
+rise_skeleton right 12 shape 12 -16 352 26.4 0 1.00
+rise_skeleton right 12 px 17 17
+rise_skeleton right 12 reach 40 14
+rise_skeleton right 13 shape 12 -16 352 26.4 0 1.00
+rise_skeleton right 13 px 19 19
+rise_skeleton right 13 reach 40 14
+rise_skeleton right 14 shape 12 -16 352 26.4 0 1.00
+rise_skeleton right 14 px 12 10
+rise_skeleton right 14 reach 40 14
+late_skeleton down 0 shape -11 -7 248 20.5 0 0.00
+late_skeleton down 0 px 24 20
+late_skeleton down 0 reach 36 14
+late_skeleton down 1 shape -11 -7 248 20.5 0 0.00
+late_skeleton down 1 px 26 21
+late_skeleton down 1 reach 36 14
+late_skeleton down 2 shape -11 -7 248 20.5 0 0.00
+late_skeleton down 2 px 24 20
+late_skeleton down 2 reach 36 14
+late_skeleton down 3 shape -11 -7 248 20.5 0 0.00
+late_skeleton down 3 px 17 17
+late_skeleton down 3 reach 36 14
+late_skeleton down 4 shape -11 -7 248 20.5 0 0.00
+late_skeleton down 4 px 23 18
+late_skeleton down 4 reach 36 14
+late_skeleton down 5 shape -11 -7 215 9.4 0 0.30
+late_skeleton down 5 px 26 19
+late_skeleton down 5 reach -3 14
+late_skeleton down 6 shape -11 -7 221 17.7 0 0.60
+late_skeleton down 6 px 26 19
+late_skeleton down 6 reach -5 14
+late_skeleton down 7 shape -11 -7 216 24.2 0 1.00
+late_skeleton down 7 px 23 18
+late_skeleton down 7 reach -2 14
+late_skeleton down 8 shape -11 -7 217 25.8 0 1.00
+late_skeleton down 8 px 17 17
+late_skeleton down 8 reach -2 14
+late_skeleton down 9 shape -11 -7 217 25.8 0 1.00
+late_skeleton down 9 px 23 19
+late_skeleton down 9 reach -2 14
+late_skeleton down 10 shape -11 -7 217 25.8 0 1.00
+late_skeleton down 10 px 26 21
+late_skeleton down 10 reach -2 14
+late_skeleton down 11 shape -11 -7 217 25.8 0 1.00
+late_skeleton down 11 px 12 10
+late_skeleton down 11 reach -2 14
+late_skeleton down 12 shape -11 -7 217 25.8 0 1.00
+late_skeleton down 12 px 12 10
+late_skeleton down 12 reach -2 14
+late_skeleton down 13 shape -11 -7 217 25.8 0 1.00
+late_skeleton down 13 px 26 17
+late_skeleton down 13 reach -2 14
+late_skeleton down 14 shape -11 -7 217 25.8 0 1.00
+late_skeleton down 14 px 24 12
+late_skeleton down 14 reach -2 14
+late_skeleton down 15 shape -11 -6 217 25.8 0 1.00
+late_skeleton down 15 px 7 5
+late_skeleton down 15 reach -1 14
+late_skeleton down 16 shape -11 -6 217 25.8 0 1.00
+late_skeleton down 16 px 0 0
+late_skeleton down 16 reach -1 14
+late_skeleton up 0 shape 11 -8 292 20.5 0 0.00
+late_skeleton up 0 px 24 20
+late_skeleton up 0 reach 36 14
+late_skeleton up 1 shape 11 -8 292 20.5 0 0.00
+late_skeleton up 1 px 26 21
+late_skeleton up 1 reach 36 14
+late_skeleton up 2 shape 11 -8 292 20.5 0 0.00
+late_skeleton up 2 px 24 20
+late_skeleton up 2 reach 36 14
+late_skeleton up 3 shape 11 -8 292 20.5 0 0.00
+late_skeleton up 3 px 17 17
+late_skeleton up 3 reach 36 14
+late_skeleton up 4 shape 11 -8 292 20.5 0 0.00
+late_skeleton up 4 px 23 18
+late_skeleton up 4 reach 36 14
+late_skeleton up 5 shape 11 -8 318 16.3 0 0.60
+late_skeleton up 5 px 26 19
+late_skeleton up 5 reach 24 14
+late_skeleton up 6 shape 11 -8 323 24.2 0 1.00
+late_skeleton up 6 px 23 18
+late_skeleton up 6 reach 28 14
+late_skeleton up 7 shape 11 -8 323 25.8 0 1.00
+late_skeleton up 7 px 17 17
+late_skeleton up 7 reach 29 14
+late_skeleton up 8 shape 11 -8 323 25.8 0 1.00
+late_skeleton up 8 px 24 20
+late_skeleton up 8 reach 29 14
+late_skeleton up 9 shape 11 -8 323 25.8 0 1.00
+late_skeleton up 9 px 26 21
+late_skeleton up 9 reach 29 14
+late_skeleton up 10 shape 11 -8 323 25.8 0 1.00
+late_skeleton up 10 px 20 19
+late_skeleton up 10 reach 29 14
+late_skeleton up 11 shape 11 -8 323 25.8 0 1.00
+late_skeleton up 11 px 12 10
+late_skeleton up 11 reach 29 14
+late_skeleton up 12 shape 11 -8 323 25.8 0 1.00
+late_skeleton up 12 px 12 10
+late_skeleton up 12 reach 29 14
+late_skeleton up 13 shape 11 -8 323 25.8 0 1.00
+late_skeleton up 13 px 26 13
+late_skeleton up 13 reach 29 14
+late_skeleton up 14 shape 11 -7 323 25.8 0 1.00
+late_skeleton up 14 px 17 5
+late_skeleton up 14 reach 28 14
+late_skeleton up 15 shape 11 -7 323 25.8 0 1.00
+late_skeleton up 15 px 13 9
+late_skeleton up 15 reach 28 14
+late_skeleton right 0 shape 12 -16 346 20.5 0 0.00
+late_skeleton right 0 px 24 20
+late_skeleton right 0 reach 36 14
+late_skeleton right 1 shape 12 -16 346 20.5 0 0.00
+late_skeleton right 1 px 26 21
+late_skeleton right 1 reach 36 14
+late_skeleton right 2 shape 12 -16 346 20.5 0 0.00
+late_skeleton right 2 px 24 20
+late_skeleton right 2 reach 36 14
+late_skeleton right 3 shape 12 -16 346 20.5 0 0.00
+late_skeleton right 3 px 17 17
+late_skeleton right 3 reach 36 14
+late_skeleton right 4 shape 12 -16 346 20.5 0 0.00
+late_skeleton right 4 px 23 18
+late_skeleton right 4 reach 36 14
+late_skeleton right 5 shape 12 -7 10 15.8 0 0.60
+late_skeleton right 5 px 26 19
+late_skeleton right 5 reach 29 14
+late_skeleton right 6 shape 12 -5 12 24.3 0 1.00
+late_skeleton right 6 px 23 18
+late_skeleton right 6 reach 38 14
+late_skeleton right 7 shape 12 -5 17 26.0 0 1.00
+late_skeleton right 7 px 17 17
+late_skeleton right 7 reach 39 14
+late_skeleton right 8 shape 12 -5 21 26.2 0 1.00
+late_skeleton right 8 px 12 10
+late_skeleton right 8 reach 39 14
+late_skeleton right 9 shape 12 -5 21 26.2 0 1.00
+late_skeleton right 9 px 12 10
+late_skeleton right 9 reach 39 14
+late_skeleton right 10 shape 12 -5 18 25.9 0 1.00
+late_skeleton right 10 px 19 9
+late_skeleton right 10 reach 39 14
+late_skeleton right 11 shape 12 -8 12 26.3 0 1.00
+late_skeleton right 11 px 20 11
+late_skeleton right 11 reach 40 14
+late_skeleton right 12 shape 12 -13 5 26.1 0 1.00
+late_skeleton right 12 px 24 13
+late_skeleton right 12 reach 40 14
+late_skeleton right 13 shape 12 -16 358 26.0 0 1.00
+late_skeleton right 13 px 26 13
+late_skeleton right 13 reach 40 14
+late_skeleton right 14 shape 12 -15 354 26.2 0 1.00
+late_skeleton right 14 px 12 5
+late_skeleton right 14 reach 40 14
+late_skeleton right 15 shape 12 -15 350 25.0 0 1.00
+late_skeleton right 15 px 7 4
+late_skeleton right 15 reach 38 14
+heavy_berserker down 0 shape -11 -7 224 27.0 0 1.00
+heavy_berserker down 0 px 24 20
+heavy_berserker down 0 reach 43 14
+heavy_berserker down 1 shape -10 -7 203 27.0 0 1.00
+heavy_berserker down 1 px 26 21
+heavy_berserker down 1 reach 43 14
+heavy_berserker down 2 shape -10 -9 178 27.0 0 1.00
+heavy_berserker down 2 px 24 20
+heavy_berserker down 2 reach 43 14
+heavy_berserker down 3 shape -9 -12 173 27.0 0 1.00
+heavy_berserker down 3 px 17 17
+heavy_berserker down 3 reach 43 14
+heavy_berserker down 4 shape -9 -12 186 27.0 0 1.00
+heavy_berserker down 4 px 23 18
+heavy_berserker down 4 reach 43 14
+heavy_berserker down 5 shape -9 -12 186 27.0 0 1.00
+heavy_berserker down 5 px 26 19
+heavy_berserker down 5 reach 43 14
+heavy_berserker down 6 shape -9 -12 186 27.0 0 1.00
+heavy_berserker down 6 px 26 19
+heavy_berserker down 6 reach 43 14
+heavy_berserker down 7 shape -9 -11 112 27.0 1 1.00
+heavy_berserker down 7 px 613 321
+heavy_berserker down 7 reach 43 14
+heavy_berserker down 8 shape -10 -4 338 27.0 1 1.00
+heavy_berserker down 8 px 1278 658
+heavy_berserker down 8 reach 43 14
+heavy_berserker down 9 shape -8 -2 343 27.0 0 1.00
+heavy_berserker down 9 px 965 574
+heavy_berserker down 9 reach 43 14
+heavy_berserker down 10 shape -7 -2 345 27.0 0 1.00
+heavy_berserker down 10 px 562 357
+heavy_berserker down 10 reach 43 14
+heavy_berserker down 11 shape -7 -2 346 27.0 0 1.00
+heavy_berserker down 11 px 150 105
+heavy_berserker down 11 reach 43 14
+heavy_berserker down 12 shape -7 -2 346 27.0 0 1.00
+heavy_berserker down 12 px 31 26
+heavy_berserker down 12 reach 43 14
+heavy_berserker down 13 shape -7 -2 12 27.0 0 1.00
+heavy_berserker down 13 px 28 23
+heavy_berserker down 13 reach 43 14
+heavy_berserker down 14 shape -8 -3 38 27.0 0 1.00
+heavy_berserker down 14 px 26 21
+heavy_berserker down 14 reach 43 14
+heavy_berserker down 15 shape -8 -3 64 27.0 0 1.00
+heavy_berserker down 15 px 24 20
+heavy_berserker down 15 reach 43 14
+heavy_berserker down 16 shape -9 -4 91 27.0 0 1.00
+heavy_berserker down 16 px 20 19
+heavy_berserker down 16 reach 43 14
+heavy_berserker down 17 shape -9 -5 117 27.0 0 1.00
+heavy_berserker down 17 px 17 17
+heavy_berserker down 17 reach 43 14
+heavy_berserker down 18 shape -10 -5 142 27.0 0 1.00
+heavy_berserker down 18 px 17 17
+heavy_berserker down 18 reach 43 14
+heavy_berserker down 19 shape -10 -6 168 27.0 0 1.00
+heavy_berserker down 19 px 23 18
+heavy_berserker down 19 reach 43 14
+heavy_berserker down 20 shape -10 -7 194 27.0 0 1.00
+heavy_berserker down 20 px 26 19
+heavy_berserker down 20 reach 43 14
+heavy_berserker down 21 shape -11 -6 221 27.0 0 1.00
+heavy_berserker down 21 px 12 10
+heavy_berserker down 21 reach 43 14
+heavy_berserker down 22 shape -11 -6 248 27.0 0 1.00
+heavy_berserker down 22 px 12 10
+heavy_berserker down 22 reach 43 14
+heavy_berserker down 23 shape -11 -6 248 27.0 0 1.00
+heavy_berserker down 23 px 12 10
+heavy_berserker down 23 reach 43 14
+heavy_berserker down 24 shape -11 -6 248 27.0 0 1.00
+heavy_berserker down 24 px 22 12
+heavy_berserker down 24 reach 43 14
+heavy_berserker up 0 shape 11 -10 291 27.0 0 1.00
+heavy_berserker up 0 px 24 20
+heavy_berserker up 0 reach 43 14
+heavy_berserker up 1 shape 10 -12 294 27.0 0 1.00
+heavy_berserker up 1 px 26 21
+heavy_berserker up 1 reach 43 14
+heavy_berserker up 2 shape 10 -17 314 27.0 0 1.00
+heavy_berserker up 2 px 24 20
+heavy_berserker up 2 reach 43 14
+heavy_berserker up 3 shape 9 -23 353 27.0 0 1.00
+heavy_berserker up 3 px 17 17
+heavy_berserker up 3 reach 43 14
+heavy_berserker up 4 shape 9 -24 6 27.0 0 1.00
+heavy_berserker up 4 px 23 18
+heavy_berserker up 4 reach 43 14
+heavy_berserker up 5 shape 9 -24 6 27.0 0 1.00
+heavy_berserker up 5 px 26 19
+heavy_berserker up 5 reach 43 14
+heavy_berserker up 6 shape 9 -24 6 27.0 0 1.00
+heavy_berserker up 6 px 26 19
+heavy_berserker up 6 reach 43 14
+heavy_berserker up 7 shape 9 -22 356 27.0 1 1.00
+heavy_berserker up 7 px 154 79
+heavy_berserker up 7 reach 43 14
+heavy_berserker up 8 shape 10 -10 284 27.0 1 1.00
+heavy_berserker up 8 px 436 211
+heavy_berserker up 8 reach 43 14
+heavy_berserker up 9 shape 8 -16 288 27.0 0 1.00
+heavy_berserker up 9 px 403 228
+heavy_berserker up 9 reach 43 14
+heavy_berserker up 10 shape 7 -18 290 27.0 0 1.00
+heavy_berserker up 10 px 271 180
+heavy_berserker up 10 reach 43 14
+heavy_berserker up 11 shape 7 -18 290 27.0 0 1.00
+heavy_berserker up 11 px 138 101
+heavy_berserker up 11 reach 43 14
+heavy_berserker up 12 shape 7 -18 290 27.0 0 1.00
+heavy_berserker up 12 px 46 38
+heavy_berserker up 12 reach 43 14
+heavy_berserker up 13 shape 8 -16 290 27.0 0 1.00
+heavy_berserker up 13 px 26 21
+heavy_berserker up 13 reach 43 14
+heavy_berserker up 14 shape 9 -14 291 27.0 0 1.00
+heavy_berserker up 14 px 20 19
+heavy_berserker up 14 reach 43 14
+heavy_berserker up 15 shape 10 -12 291 27.0 0 1.00
+heavy_berserker up 15 px 17 17
+heavy_berserker up 15 reach 43 14
+heavy_berserker up 16 shape 10 -10 291 27.0 0 1.00
+heavy_berserker up 16 px 26 19
+heavy_berserker up 16 reach 43 14
+heavy_berserker up 17 shape 11 -7 292 27.0 0 1.00
+heavy_berserker up 17 px 12 10
+heavy_berserker up 17 reach 43 14
+heavy_berserker up 18 shape 11 -7 292 27.0 0 1.00
+heavy_berserker up 18 px 12 10
+heavy_berserker up 18 reach 43 14
+heavy_berserker up 19 shape 11 -7 292 27.0 0 1.00
+heavy_berserker up 19 px 19 13
+heavy_berserker up 19 reach 43 14
+heavy_berserker right 0 shape 12 -16 342 27.0 0 1.00
+heavy_berserker right 0 px 24 20
+heavy_berserker right 0 reach 43 14
+heavy_berserker right 1 shape 12 -17 333 27.0 0 1.00
+heavy_berserker right 1 px 26 21
+heavy_berserker right 1 reach 43 14
+heavy_berserker right 2 shape 12 -18 305 27.0 0 1.00
+heavy_berserker right 2 px 24 20
+heavy_berserker right 2 reach 43 14
+heavy_berserker right 3 shape 12 -20 277 27.0 0 1.00
+heavy_berserker right 3 px 17 17
+heavy_berserker right 3 reach 43 14
+heavy_berserker right 4 shape 12 -21 264 27.0 0 1.00
+heavy_berserker right 4 px 23 18
+heavy_berserker right 4 reach 43 14
+heavy_berserker right 5 shape 12 -21 264 27.0 0 1.00
+heavy_berserker right 5 px 26 19
+heavy_berserker right 5 reach 43 14
+heavy_berserker right 6 shape 12 -21 264 27.0 0 1.00
+heavy_berserker right 6 px 26 19
+heavy_berserker right 6 reach 43 14
+heavy_berserker right 7 shape 11 -18 289 27.0 1 1.00
+heavy_berserker right 7 px 351 186
+heavy_berserker right 7 reach 43 14
+heavy_berserker right 8 shape 8 -10 346 27.0 1 1.00
+heavy_berserker right 8 px 942 457
+heavy_berserker right 8 reach 43 14
+heavy_berserker right 9 shape 12 -11 343 27.0 0 1.00
+heavy_berserker right 9 px 733 419
+heavy_berserker right 9 reach 43 14
+heavy_berserker right 10 shape 15 -12 341 27.0 0 1.00
+heavy_berserker right 10 px 446 286
+heavy_berserker right 10 reach 43 14
+heavy_berserker right 11 shape 16 -13 340 27.0 0 1.00
+heavy_berserker right 11 px 146 105
+heavy_berserker right 11 reach 43 14
+heavy_berserker right 12 shape 17 -13 340 27.0 0 1.00
+heavy_berserker right 12 px 83 60
+heavy_berserker right 12 reach 43 14
+heavy_berserker right 13 shape 17 -13 340 27.0 0 1.00
+heavy_berserker right 13 px 12 10
+heavy_berserker right 13 reach 43 14
+heavy_berserker right 14 shape 17 -13 340 27.0 0 1.00
+heavy_berserker right 14 px 12 10
+heavy_berserker right 14 reach 43 14
+heavy_berserker right 15 shape 16 -14 342 27.0 0 1.00
+heavy_berserker right 15 px 16 11
+heavy_berserker right 15 reach 43 14
+heavy_berserker right 16 shape 13 -15 344 27.0 0 1.00
+heavy_berserker right 16 px 28 14
+heavy_berserker right 16 reach 43 14
+heavy_berserker right 17 shape 12 -15 346 27.0 0 1.00
+heavy_berserker right 17 px 26 13
+heavy_berserker right 17 reach 43 14
+heavy_berserker right 18 shape 12 -15 346 27.0 0 1.00
+heavy_berserker right 18 px 17 5
+heavy_berserker right 18 reach 43 14
+heavy_berserker right 19 shape 12 -15 346 27.0 0 1.00
+heavy_berserker right 19 px 19 12
+heavy_berserker right 19 reach 43 14
+heavy_headless down 0 shape -11 -7 226 27.6 0 1.00
+heavy_headless down 0 px 24 20
+heavy_headless down 0 reach -3 14
+heavy_headless down 1 shape -10 -7 206 28.2 0 1.00
+heavy_headless down 1 px 26 21
+heavy_headless down 1 reach 1 14
+heavy_headless down 2 shape -10 -8 180 27.0 0 1.00
+heavy_headless down 2 px 23 19
+heavy_headless down 2 reach 7 14
+heavy_headless down 3 shape -9 -8 170 27.6 0 1.00
+heavy_headless down 3 px 17 17
+heavy_headless down 3 reach 11 14
+heavy_headless down 4 shape -9 -8 173 27.7 0 1.00
+heavy_headless down 4 px 23 18
+heavy_headless down 4 reach 9 14
+heavy_headless down 5 shape -9 -8 166 27.6 1 1.00
+heavy_headless down 5 px 188 101
+heavy_headless down 5 reach 10 14
+heavy_headless down 6 shape -8 -7 159 27.7 1 1.00
+heavy_headless down 6 px 141 81
+heavy_headless down 6 reach 13 14
+heavy_headless down 7 shape -8 -5 142 27.7 1 1.00
+heavy_headless down 7 px 343 209
+heavy_headless down 7 reach 21 14
+heavy_headless down 8 shape -6 -1 90 38.0 1 1.00
+heavy_headless down 8 px 831 440
+heavy_headless down 8 reach 39 14
+heavy_headless down 9 shape -6 -1 88 41.2 0 1.00
+heavy_headless down 9 px 406 286
+heavy_headless down 9 reach 42 14
+heavy_headless down 10 shape -7 -2 99 20.5 0 0.00
+heavy_headless down 10 px 187 141
+heavy_headless down 10 reach 36 14
+heavy_headless down 11 shape -7 -3 121 20.5 0 0.00
+heavy_headless down 11 px 49 39
+heavy_headless down 11 reach 36 14
+heavy_headless down 12 shape -8 -3 143 20.5 0 0.00
+heavy_headless down 12 px 40 34
+heavy_headless down 12 reach 36 14
+heavy_headless down 13 shape -9 -4 165 20.5 0 0.00
+heavy_headless down 13 px 26 21
+heavy_headless down 13 reach 36 14
+heavy_headless down 14 shape -10 -6 207 20.5 0 0.00
+heavy_headless down 14 px 12 10
+heavy_headless down 14 reach 36 14
+heavy_headless down 15 shape -11 -7 242 20.5 0 0.00
+heavy_headless down 15 px 12 10
+heavy_headless down 15 reach 36 14
+heavy_headless down 16 shape -11 -7 248 20.5 0 0.00
+heavy_headless down 16 px 24 19
+heavy_headless down 16 reach 36 14
+heavy_headless down 17 shape -11 -7 248 20.5 0 0.00
+heavy_headless down 17 px 17 10
+heavy_headless down 17 reach 36 14
+heavy_headless down 18 shape -11 -6 248 20.5 0 0.00
+heavy_headless down 18 px 3 3
+heavy_headless down 18 reach 36 14
+heavy_headless down 19 shape -11 -6 248 20.5 0 0.00
+heavy_headless down 19 px 0 0
+heavy_headless down 19 reach 36 14
+heavy_headless up 0 shape 11 -10 288 27.5 0 1.00
+heavy_headless up 0 px 24 20
+heavy_headless up 0 reach 38 14
+heavy_headless up 1 shape 10 -12 291 27.9 0 1.00
+heavy_headless up 1 px 26 21
+heavy_headless up 1 reach 40 14
+heavy_headless up 2 shape 10 -15 309 27.8 0 1.00
+heavy_headless up 2 px 24 20
+heavy_headless up 2 reach 40 14
+heavy_headless up 3 shape 9 -19 352 27.1 0 1.00
+heavy_headless up 3 px 17 17
+heavy_headless up 3 reach 34 14
+heavy_headless up 4 shape 9 -20 18 27.6 0 1.00
+heavy_headless up 4 px 23 18
+heavy_headless up 4 reach 26 14
+heavy_headless up 5 shape 9 -20 24 27.9 1 1.00
+heavy_headless up 5 px 152 73
+heavy_headless up 5 reach 24 14
+heavy_headless up 6 shape 8 -20 21 27.7 1 1.00
+heavy_headless up 6 px 195 127
+heavy_headless up 6 reach 25 14
+heavy_headless up 7 shape 8 -20 9 27.7 1 1.00
+heavy_headless up 7 px 227 129
+heavy_headless up 7 reach 29 14
+heavy_headless up 8 shape 6 -21 314 27.6 1 1.00
+heavy_headless up 8 px 655 384
+heavy_headless up 8 reach 44 14
+heavy_headless up 9 shape 6 -21 310 27.8 0 1.00
+heavy_headless up 9 px 505 343
+heavy_headless up 9 reach 46 14
+heavy_headless up 10 shape 7 -19 293 20.5 0 0.00
+heavy_headless up 10 px 317 237
+heavy_headless up 10 reach 36 14
+heavy_headless up 11 shape 7 -18 293 20.5 0 0.00
+heavy_headless up 11 px 128 107
+heavy_headless up 11 reach 36 14
+heavy_headless up 12 shape 8 -16 292 20.5 0 0.00
+heavy_headless up 12 px 34 28
+heavy_headless up 12 reach 36 14
+heavy_headless up 13 shape 9 -14 292 20.5 0 0.00
+heavy_headless up 13 px 26 21
+heavy_headless up 13 reach 36 14
+heavy_headless up 14 shape 10 -11 292 20.5 0 0.00
+heavy_headless up 14 px 20 19
+heavy_headless up 14 reach 36 14
+heavy_headless up 15 shape 11 -8 292 20.5 0 0.00
+heavy_headless up 15 px 12 10
+heavy_headless up 15 reach 36 14
+heavy_headless up 16 shape 11 -8 292 20.5 0 0.00
+heavy_headless up 16 px 12 10
+heavy_headless up 16 reach 36 14
+heavy_headless up 17 shape 11 -8 292 20.5 0 0.00
+heavy_headless up 17 px 24 14
+heavy_headless up 17 reach 36 14
+heavy_headless up 18 shape 11 -7 292 20.5 0 0.00
+heavy_headless up 18 px 17 5
+heavy_headless up 18 reach 36 14
+heavy_headless up 19 shape 11 -7 292 20.5 0 0.00
+heavy_headless up 19 px 10 6
+heavy_headless up 19 reach 36 14
+heavy_headless up 20 shape 11 -7 292 20.5 0 0.00
+heavy_headless up 20 px 0 0
+heavy_headless up 20 reach 36 14
+heavy_headless right 0 shape 12 -16 5 25.7 0 1.00
+heavy_headless right 0 px 0 0
+heavy_headless right 0 reach 40 14
+heavy_headless right 1 shape 11 -15 19 23.4 0 1.00
+heavy_headless right 1 px 0 0
+heavy_headless right 1 reach 37 14
+heavy_headless right 2 shape 8 -14 60 26.3 0 1.00
+heavy_headless right 2 px 0 0
+heavy_headless right 2 reach 27 14
+heavy_headless right 3 shape 5 -13 100 34.9 0 1.00
+heavy_headless right 3 px 0 0
+heavy_headless right 3 reach 12 14
+heavy_headless right 4 shape 2 -12 107 29.5 0 1.00
+heavy_headless right 4 px 0 0
+heavy_headless right 4 reach 9 14
+heavy_headless right 5 shape 4 -12 106 29.0 0 1.00
+heavy_headless right 5 px 0 0
+heavy_headless right 5 reach 14 14
+heavy_headless right 6 shape 9 -13 90 34.0 0 1.00
+heavy_headless right 6 px 0 0
+heavy_headless right 6 reach 23 14
+heavy_headless right 7 shape 20 -14 37 26.4 0 1.00
+heavy_headless right 7 px 0 0
+heavy_headless right 7 reach 47 14
+heavy_headless right 8 shape 20 -14 30 28.0 0 1.00
+heavy_headless right 8 px 0 0
+heavy_headless right 8 reach 49 14
+heavy_headless right 9 shape 20 -14 358 20.5 0 0.00
+heavy_headless right 9 px 0 0
+heavy_headless right 9 reach 36 14
+heavy_headless right 10 shape 20 -14 357 20.5 0 0.00
+heavy_headless right 10 px 0 0
+heavy_headless right 10 reach 36 14
+heavy_headless right 11 shape 20 -14 355 20.5 0 0.00
+heavy_headless right 11 px 0 0
+heavy_headless right 11 reach 36 14
+heavy_headless right 12 shape 19 -14 352 20.5 0 0.00
+heavy_headless right 12 px 0 0
+heavy_headless right 12 reach 36 14
+heavy_headless right 13 shape 17 -14 346 20.5 0 0.00
+heavy_headless right 13 px 0 0
+heavy_headless right 13 reach 36 14
+heavy_headless right 14 shape 15 -14 341 20.5 0 0.00
+heavy_headless right 14 px 0 0
+heavy_headless right 14 reach 36 14
+heavy_headless right 15 shape 15 -14 341 20.5 0 0.00
+heavy_headless right 15 px 0 0
+heavy_headless right 15 reach 36 14
+heavy_headless right 16 shape 13 -15 344 20.5 0 0.00
+heavy_headless right 16 px 0 0
+heavy_headless right 16 reach 36 14
+heavy_headless right 17 shape 12 -15 346 20.5 0 0.00
+heavy_headless right 17 px 0 0
+heavy_headless right 17 reach 36 14
+heavy_headless right 18 shape 12 -15 346 20.5 0 0.00
+heavy_headless right 18 px 0 0
+heavy_headless right 18 reach 36 14
+catch_headless down 0 shape -11 -7 227 27.6 0 1.00
+catch_headless down 0 px 22 18
+catch_headless down 0 reach -4 14
+catch_headless down 1 shape -10 -7 211 28.0 0 1.00
+catch_headless down 1 px 20 15
+catch_headless down 1 reach 0 14
+catch_headless down 2 shape -10 -6 170 27.5 0 1.00
+catch_headless down 2 px 21 17
+catch_headless down 2 reach 13 14
+catch_headless down 3 shape -10 -7 177 26.8 0 1.00
+catch_headless down 3 px 17 17
+catch_headless down 3 reach 9 14
+catch_headless down 4 shape -11 -7 186 26.8 0 1.00
+catch_headless down 4 px 23 18
+catch_headless down 4 reach 7 14
+catch_headless down 5 shape -11 -7 227 27.6 0 1.00
+catch_headless down 5 px 26 19
+catch_headless down 5 reach -3 14
+catch_headless down 6 shape -11 -7 239 27.4 0 1.00
+catch_headless down 6 px 23 18
+catch_headless down 6 reach -4 14
+catch_headless down 7 shape -11 -7 255 27.4 0 1.00
+catch_headless down 7 px 17 17
+catch_headless down 7 reach -5 14
+catch_headless up 0 shape 11 -9 290 27.9 0 1.00
+catch_headless up 0 px 24 20
+catch_headless up 0 reach 37 14
+catch_headless up 1 shape 10 -10 294 28.2 0 1.00
+catch_headless up 1 px 26 21
+catch_headless up 1 reach 38 14
+catch_headless up 2 shape 10 -12 299 27.8 0 1.00
+catch_headless up 2 px 24 20
+catch_headless up 2 reach 39 14
+catch_headless up 3 shape 10 -11 295 27.3 0 1.00
+catch_headless up 3 px 17 17
+catch_headless up 3 reach 38 14
+catch_headless up 4 shape 11 -10 295 27.3 0 1.00
+catch_headless up 4 px 23 18
+catch_headless up 4 reach 37 14
+catch_headless up 5 shape 11 -8 293 28.2 0 1.00
+catch_headless up 5 px 26 19
+catch_headless up 5 reach 36 14
+catch_headless up 6 shape 11 -8 287 27.5 0 1.00
+catch_headless up 6 px 23 18
+catch_headless up 6 reach 36 14
+catch_headless up 7 shape 11 -8 286 27.5 0 1.00
+catch_headless up 7 px 17 17
+catch_headless up 7 reach 36 14
+catch_headless right 0 shape 11 -14 351 27.2 0 1.00
+catch_headless right 0 px 24 20
+catch_headless right 0 reach 39 14
+catch_headless right 1 shape 10 -13 344 27.3 0 1.00
+catch_headless right 1 px 26 21
+catch_headless right 1 reach 37 14
+catch_headless right 2 shape 10 -13 340 28.0 0 1.00
+catch_headless right 2 px 24 20
+catch_headless right 2 reach 37 14
+catch_headless right 3 shape 11 -14 334 28.2 0 1.00
+catch_headless right 3 px 17 17
+catch_headless right 3 reach 37 14
+catch_headless right 4 shape 11 -15 337 27.6 0 1.00
+catch_headless right 4 px 23 18
+catch_headless right 4 reach 37 14
+catch_headless right 5 shape 12 -16 348 27.7 0 1.00
+catch_headless right 5 px 26 19
+catch_headless right 5 reach 40 14
+catch_headless right 6 shape 12 -16 358 27.3 0 1.00
+catch_headless right 6 px 23 18
+catch_headless right 6 reach 41 14
+catch_headless right 7 shape 12 -16 4 26.8 0 1.00
+catch_headless right 7 px 17 17
+catch_headless right 7 reach 41 14
+heavy_hellhound down 0 shape -11 -7 224 20.5 0 1.00
+heavy_hellhound down 0 px 24 20
+heavy_hellhound down 0 reach 36 14
+heavy_hellhound down 1 shape -10 -7 199 20.5 0 1.00
+heavy_hellhound down 1 px 26 21
+heavy_hellhound down 1 reach 36 14
+heavy_hellhound down 2 shape -10 -8 152 20.5 0 1.00
+heavy_hellhound down 2 px 22 18
+heavy_hellhound down 2 reach 36 14
+heavy_hellhound down 3 shape -11 -9 109 20.5 0 1.00
+heavy_hellhound down 3 px 17 17
+heavy_hellhound down 3 reach 36 14
+heavy_hellhound down 4 shape -11 -9 110 20.5 0 1.00
+heavy_hellhound down 4 px 17 17
+heavy_hellhound down 4 reach 36 14
+heavy_hellhound down 5 shape -11 -9 110 20.5 0 1.00
+heavy_hellhound down 5 px 23 18
+heavy_hellhound down 5 reach 36 14
+heavy_hellhound down 6 shape -6 0 93 20.5 1 1.00
+heavy_hellhound down 6 px 266 192
+heavy_hellhound down 6 reach 36 14
+heavy_hellhound down 7 shape -6 0 92 20.5 1 1.00
+heavy_hellhound down 7 px 165 117
+heavy_hellhound down 7 reach 36 14
+heavy_hellhound down 8 shape -6 0 92 20.5 0 0.70
+heavy_hellhound down 8 px 89 71
+heavy_hellhound down 8 reach 36 14
+heavy_hellhound down 9 shape -6 0 92 20.5 0 0.40
+heavy_hellhound down 9 px 47 38
+heavy_hellhound down 9 reach 36 14
+heavy_hellhound down 10 shape -6 -1 92 20.5 0 0.10
+heavy_hellhound down 10 px 17 17
+heavy_hellhound down 10 reach 36 14
+heavy_hellhound down 11 shape -6 -1 92 20.5 0 0.00
+heavy_hellhound down 11 px 17 17
+heavy_hellhound down 11 reach 36 14
+heavy_hellhound down 12 shape -6 -1 92 20.5 0 0.00
+heavy_hellhound down 12 px 19 19
+heavy_hellhound down 12 reach 36 14
+heavy_hellhound up 0 shape 11 -10 291 20.5 0 1.00
+heavy_hellhound up 0 px 24 20
+heavy_hellhound up 0 reach 36 14
+heavy_hellhound up 1 shape 10 -11 290 20.5 0 1.00
+heavy_hellhound up 1 px 26 21
+heavy_hellhound up 1 reach 36 14
+heavy_hellhound up 2 shape 10 -13 289 20.5 0 1.00
+heavy_hellhound up 2 px 24 20
+heavy_hellhound up 2 reach 36 14
+heavy_hellhound up 3 shape 11 -14 289 20.5 0 1.00
+heavy_hellhound up 3 px 17 17
+heavy_hellhound up 3 reach 36 14
+heavy_hellhound up 4 shape 11 -13 290 20.5 0 1.00
+heavy_hellhound up 4 px 17 17
+heavy_hellhound up 4 reach 36 14
+heavy_hellhound up 5 shape 11 -13 290 20.5 0 1.00
+heavy_hellhound up 5 px 23 18
+heavy_hellhound up 5 reach 36 14
+heavy_hellhound up 6 shape 6 -20 273 20.5 1 1.00
+heavy_hellhound up 6 px 307 186
+heavy_hellhound up 6 reach 36 14
+heavy_hellhound up 7 shape 6 -21 272 20.5 1 1.00
+heavy_hellhound up 7 px 246 154
+heavy_hellhound up 7 reach 36 14
+heavy_hellhound up 8 shape 6 -21 272 20.5 0 0.70
+heavy_hellhound up 8 px 154 110
+heavy_hellhound up 8 reach 36 14
+heavy_hellhound up 9 shape 6 -21 272 20.5 0 0.40
+heavy_hellhound up 9 px 83 67
+heavy_hellhound up 9 reach 36 14
+heavy_hellhound up 10 shape 6 -21 272 20.5 0 0.10
+heavy_hellhound up 10 px 32 29
+heavy_hellhound up 10 reach 36 14
+heavy_hellhound up 11 shape 6 -21 272 20.5 0 0.00
+heavy_hellhound up 11 px 17 17
+heavy_hellhound up 11 reach 36 14
+heavy_hellhound up 12 shape 6 -21 272 20.5 0 0.00
+heavy_hellhound up 12 px 19 19
+heavy_hellhound up 12 reach 36 14
+heavy_hellhound right 0 shape 12 -16 346 20.5 0 1.00
+heavy_hellhound right 0 px 24 20
+heavy_hellhound right 0 reach 36 14
+heavy_hellhound right 1 shape 11 -16 345 20.5 0 1.00
+heavy_hellhound right 1 px 26 21
+heavy_hellhound right 1 reach 36 14
+heavy_hellhound right 2 shape 8 -15 343 20.5 0 1.00
+heavy_hellhound right 2 px 24 20
+heavy_hellhound right 2 reach 36 14
+heavy_hellhound right 3 shape 6 -14 341 20.5 0 1.00
+heavy_hellhound right 3 px 17 17
+heavy_hellhound right 3 reach 36 14
+heavy_hellhound right 4 shape 5 -14 340 20.5 0 1.00
+heavy_hellhound right 4 px 17 17
+heavy_hellhound right 4 reach 36 14
+heavy_hellhound right 5 shape 5 -14 340 20.5 0 1.00
+heavy_hellhound right 5 px 23 18
+heavy_hellhound right 5 reach 36 14
+heavy_hellhound right 6 shape 10 -14 345 20.5 1 1.00
+heavy_hellhound right 6 px 165 86
+heavy_hellhound right 6 reach 36 14
+heavy_hellhound right 7 shape 20 -13 358 20.5 1 1.00
+heavy_hellhound right 7 px 314 131
+heavy_hellhound right 7 reach 36 14
+heavy_hellhound right 8 shape 20 -13 358 20.5 0 0.70
+heavy_hellhound right 8 px 254 121
+heavy_hellhound right 8 reach 36 14
+heavy_hellhound right 9 shape 20 -14 358 20.5 0 0.40
+heavy_hellhound right 9 px 145 79
+heavy_hellhound right 9 reach 36 14
+heavy_hellhound right 10 shape 20 -14 358 20.5 0 0.10
+heavy_hellhound right 10 px 23 21
+heavy_hellhound right 10 reach 36 14
+heavy_hellhound right 11 shape 20 -14 358 20.5 0 0.00
+heavy_hellhound right 11 px 24 22
+heavy_hellhound right 11 reach 36 14
+heavy_hellhound right 12 shape 20 -14 358 20.5 0 0.00
+heavy_hellhound right 12 px 19 19
+heavy_hellhound right 12 reach 36 14
+home_hellhound down 0 shape -6 -1 92 20.5 0 0.00
+home_hellhound down 0 px 24 20
+home_hellhound down 0 reach 36 14
+home_hellhound down 1 shape -6 -1 92 20.5 0 0.00
+home_hellhound down 1 px 26 21
+home_hellhound down 1 reach 36 14
+home_hellhound down 2 shape -7 -2 95 20.5 0 0.00
+home_hellhound down 2 px 24 20
+home_hellhound down 2 reach 36 14
+home_hellhound down 3 shape -8 -4 97 20.5 0 0.00
+home_hellhound down 3 px 17 17
+home_hellhound down 3 reach 36 14
+home_hellhound down 4 shape -8 -5 99 20.5 0 0.00
+home_hellhound down 4 px 17 17
+home_hellhound down 4 reach 36 14
+home_hellhound down 5 shape -9 -5 100 20.5 0 0.00
+home_hellhound down 5 px 23 18
+home_hellhound down 5 reach 36 14
+home_hellhound down 6 shape -9 -5 100 20.5 0 0.00
+home_hellhound down 6 px 26 19
+home_hellhound down 6 reach 36 14
+home_hellhound down 7 shape -9 -6 117 20.5 0 0.30
+home_hellhound down 7 px 26 19
+home_hellhound down 7 reach 36 14
+home_hellhound down 8 shape -9 -6 133 20.5 0 0.60
+home_hellhound down 8 px 26 19
+home_hellhound down 8 reach 36 14
+home_hellhound down 9 shape -10 -7 150 20.5 0 0.90
+home_hellhound down 9 px 23 18
+home_hellhound down 9 reach 36 14
+home_hellhound down 10 shape -10 -7 167 20.5 0 1.00
+home_hellhound down 10 px 17 17
+home_hellhound down 10 reach 36 14
+home_hellhound down 11 shape -10 -7 199 20.5 0 1.00
+home_hellhound down 11 px 19 19
+home_hellhound down 11 reach 36 14
+home_hellhound down 12 shape -11 -7 231 20.5 0 1.00
+home_hellhound down 12 px 26 21
+home_hellhound down 12 reach 36 14
+home_hellhound down 13 shape -11 -6 248 20.5 0 1.00
+home_hellhound down 13 px 24 20
+home_hellhound down 13 reach 36 14
+home_hellhound up 0 shape 6 -21 272 20.5 0 0.00
+home_hellhound up 0 px 24 20
+home_hellhound up 0 reach 36 14
+home_hellhound up 1 shape 6 -21 272 20.5 0 0.00
+home_hellhound up 1 px 26 21
+home_hellhound up 1 reach 36 14
+home_hellhound up 2 shape 7 -20 275 20.5 0 0.00
+home_hellhound up 2 px 24 20
+home_hellhound up 2 reach 36 14
+home_hellhound up 3 shape 8 -18 277 20.5 0 0.00
+home_hellhound up 3 px 17 17
+home_hellhound up 3 reach 36 14
+home_hellhound up 4 shape 8 -17 279 20.5 0 0.00
+home_hellhound up 4 px 17 17
+home_hellhound up 4 reach 36 14
+home_hellhound up 5 shape 9 -17 280 20.5 0 0.00
+home_hellhound up 5 px 23 18
+home_hellhound up 5 reach 36 14
+home_hellhound up 6 shape 9 -17 280 20.5 0 0.00
+home_hellhound up 6 px 26 19
+home_hellhound up 6 reach 36 14
+home_hellhound up 7 shape 9 -16 282 20.5 0 0.30
+home_hellhound up 7 px 26 19
+home_hellhound up 7 reach 36 14
+home_hellhound up 8 shape 9 -15 283 20.5 0 0.60
+home_hellhound up 8 px 26 19
+home_hellhound up 8 reach 36 14
+home_hellhound up 9 shape 10 -14 285 20.5 0 0.90
+home_hellhound up 9 px 23 18
+home_hellhound up 9 reach 36 14
+home_hellhound up 10 shape 10 -14 287 20.5 0 1.00
+home_hellhound up 10 px 17 17
+home_hellhound up 10 reach 36 14
+home_hellhound up 11 shape 10 -12 289 20.5 0 1.00
+home_hellhound up 11 px 19 19
+home_hellhound up 11 reach 36 14
+home_hellhound up 12 shape 11 -8 291 20.5 0 1.00
+home_hellhound up 12 px 26 21
+home_hellhound up 12 reach 36 14
+home_hellhound up 13 shape 11 -7 292 20.5 0 1.00
+home_hellhound up 13 px 24 20
+home_hellhound up 13 reach 36 14
+home_hellhound right 0 shape 20 -14 358 20.5 0 0.00
+home_hellhound right 0 px 24 20
+home_hellhound right 0 reach 36 14
+home_hellhound right 1 shape 20 -14 358 20.5 0 0.00
+home_hellhound right 1 px 26 21
+home_hellhound right 1 reach 36 14
+home_hellhound right 2 shape 17 -14 355 20.5 0 0.00
+home_hellhound right 2 px 24 20
+home_hellhound right 2 reach 36 14
+home_hellhound right 3 shape 15 -14 353 20.5 0 0.00
+home_hellhound right 3 px 17 17
+home_hellhound right 3 reach 36 14
+home_hellhound right 4 shape 13 -14 351 20.5 0 0.00
+home_hellhound right 4 px 17 17
+home_hellhound right 4 reach 36 14
+home_hellhound right 5 shape 12 -14 350 20.5 0 0.00
+home_hellhound right 5 px 23 18
+home_hellhound right 5 reach 36 14
+home_hellhound right 6 shape 12 -14 350 20.5 0 0.00
+home_hellhound right 6 px 26 19
+home_hellhound right 6 reach 36 14
+home_hellhound right 7 shape 12 -14 350 20.5 0 0.30
+home_hellhound right 7 px 26 19
+home_hellhound right 7 reach 36 14
+home_hellhound right 8 shape 12 -15 349 20.5 0 0.60
+home_hellhound right 8 px 26 19
+home_hellhound right 8 reach 36 14
+home_hellhound right 9 shape 12 -15 348 20.5 0 0.90
+home_hellhound right 9 px 23 18
+home_hellhound right 9 reach 36 14
+home_hellhound right 10 shape 12 -15 347 20.5 0 1.00
+home_hellhound right 10 px 17 17
+home_hellhound right 10 reach 36 14
+home_hellhound right 11 shape 12 -16 346 20.5 0 1.00
+home_hellhound right 11 px 19 19
+home_hellhound right 11 reach 36 14
+home_hellhound right 12 shape 12 -16 346 20.5 0 1.00
+home_hellhound right 12 px 12 10
+home_hellhound right 12 reach 36 14
+home_hellhound right 13 shape 12 -15 346 20.5 0 1.00
+home_hellhound right 13 px 12 10
+home_hellhound right 13 reach 36 14
+miss_hellhound down 0 shape -6 -1 92 20.5 0 0.00
+miss_hellhound down 0 px 24 20
+miss_hellhound down 0 reach 36 14
+miss_hellhound down 1 shape -6 0 92 20.5 0 0.00
+miss_hellhound down 1 px 26 21
+miss_hellhound down 1 reach 36 14
+miss_hellhound down 2 shape -6 2 92 20.5 0 0.00
+miss_hellhound down 2 px 24 20
+miss_hellhound down 2 reach 36 14
+miss_hellhound down 3 shape -6 2 92 20.5 0 0.00
+miss_hellhound down 3 px 17 17
+miss_hellhound down 3 reach 36 14
+miss_hellhound down 4 shape -6 3 92 20.5 0 0.00
+miss_hellhound down 4 px 23 18
+miss_hellhound down 4 reach 36 14
+miss_hellhound down 5 shape -6 3 92 20.5 0 0.00
+miss_hellhound down 5 px 26 19
+miss_hellhound down 5 reach 36 14
+miss_hellhound down 6 shape -6 3 92 20.5 0 0.00
+miss_hellhound down 6 px 23 18
+miss_hellhound down 6 reach 36 14
+miss_hellhound down 7 shape -6 2 92 20.5 0 0.00
+miss_hellhound down 7 px 17 17
+miss_hellhound down 7 reach 36 14
+miss_hellhound down 8 shape -6 1 93 20.5 0 0.00
+miss_hellhound down 8 px 24 20
+miss_hellhound down 8 reach 36 14
+miss_hellhound down 9 shape -7 0 95 20.5 0 0.00
+miss_hellhound down 9 px 26 21
+miss_hellhound down 9 reach 36 14
+miss_hellhound down 10 shape -8 -2 97 20.5 0 0.00
+miss_hellhound down 10 px 12 10
+miss_hellhound down 10 reach 36 14
+miss_hellhound down 11 shape -8 -4 99 20.5 0 0.00
+miss_hellhound down 11 px 12 10
+miss_hellhound down 11 reach 36 14
+miss_hellhound down 12 shape -9 -5 99 20.5 0 0.00
+miss_hellhound down 12 px 12 10
+miss_hellhound down 12 reach 36 14
+miss_hellhound down 13 shape -9 -5 100 20.5 0 0.00
+miss_hellhound down 13 px 26 17
+miss_hellhound down 13 reach 36 14
+miss_hellhound down 14 shape -9 -5 100 20.5 0 0.00
+miss_hellhound down 14 px 24 15
+miss_hellhound down 14 reach 36 14
+miss_hellhound down 15 shape -9 -6 117 20.5 0 0.30
+miss_hellhound down 15 px 26 13
+miss_hellhound down 15 reach 36 14
+miss_hellhound down 16 shape -9 -6 133 20.5 0 0.60
+miss_hellhound down 16 px 18 10
+miss_hellhound down 16 reach 36 14
+miss_hellhound down 17 shape -10 -7 150 20.5 0 0.90
+miss_hellhound down 17 px 2 2
+miss_hellhound down 17 reach 36 14
+miss_hellhound down 18 shape -10 -7 167 20.5 0 1.00
+miss_hellhound down 18 px 0 0
+miss_hellhound down 18 reach 36 14
+miss_hellhound down 19 shape -10 -7 199 20.5 0 1.00
+miss_hellhound down 19 px 0 0
+miss_hellhound down 19 reach 36 14
+miss_hellhound down 20 shape -11 -6 231 20.5 0 1.00
+miss_hellhound down 20 px 0 0
+miss_hellhound down 20 reach 36 14
+miss_hellhound down 21 shape -11 -6 248 20.5 0 1.00
+miss_hellhound down 21 px 0 0
+miss_hellhound down 21 reach 36 14
+miss_hellhound up 0 shape 6 -21 272 20.5 0 0.00
+miss_hellhound up 0 px 24 20
+miss_hellhound up 0 reach 36 14
+miss_hellhound up 1 shape 6 -20 272 20.5 0 0.00
+miss_hellhound up 1 px 26 21
+miss_hellhound up 1 reach 36 14
+miss_hellhound up 2 shape 6 -19 272 20.5 0 0.00
+miss_hellhound up 2 px 24 20
+miss_hellhound up 2 reach 36 14
+miss_hellhound up 3 shape 6 -19 272 20.5 0 0.00
+miss_hellhound up 3 px 17 17
+miss_hellhound up 3 reach 36 14
+miss_hellhound up 4 shape 6 -19 272 20.5 0 0.00
+miss_hellhound up 4 px 23 18
+miss_hellhound up 4 reach 36 14
+miss_hellhound up 5 shape 6 -19 272 20.5 0 0.00
+miss_hellhound up 5 px 26 19
+miss_hellhound up 5 reach 36 14
+miss_hellhound up 6 shape 6 -19 272 20.5 0 0.00
+miss_hellhound up 6 px 23 18
+miss_hellhound up 6 reach 36 14
+miss_hellhound up 7 shape 6 -19 272 20.5 0 0.00
+miss_hellhound up 7 px 17 17
+miss_hellhound up 7 reach 36 14
+miss_hellhound up 8 shape 6 -18 273 20.5 0 0.00
+miss_hellhound up 8 px 24 20
+miss_hellhound up 8 reach 36 14
+miss_hellhound up 9 shape 7 -18 275 20.5 0 0.00
+miss_hellhound up 9 px 26 21
+miss_hellhound up 9 reach 36 14
+miss_hellhound up 10 shape 8 -17 277 20.5 0 0.00
+miss_hellhound up 10 px 20 19
+miss_hellhound up 10 reach 36 14
+miss_hellhound up 11 shape 8 -17 279 20.5 0 0.00
+miss_hellhound up 11 px 12 10
+miss_hellhound up 11 reach 36 14
+miss_hellhound up 12 shape 9 -17 279 20.5 0 0.00
+miss_hellhound up 12 px 12 10
+miss_hellhound up 12 reach 36 14
+miss_hellhound up 13 shape 9 -17 280 20.5 0 0.00
+miss_hellhound up 13 px 12 10
+miss_hellhound up 13 reach 36 14
+miss_hellhound up 14 shape 9 -17 280 20.5 0 0.00
+miss_hellhound up 14 px 26 18
+miss_hellhound up 14 reach 36 14
+miss_hellhound up 15 shape 9 -16 282 20.5 0 0.30
+miss_hellhound up 15 px 26 13
+miss_hellhound up 15 reach 36 14
+miss_hellhound up 16 shape 9 -15 283 20.5 0 0.60
+miss_hellhound up 16 px 24 13
+miss_hellhound up 16 reach 36 14
+miss_hellhound up 17 shape 10 -14 285 20.5 0 0.90
+miss_hellhound up 17 px 17 5
+miss_hellhound up 17 reach 36 14
+miss_hellhound up 18 shape 10 -14 287 20.5 0 1.00
+miss_hellhound up 18 px 17 5
+miss_hellhound up 18 reach 36 14
+miss_hellhound up 19 shape 10 -12 289 20.5 0 1.00
+miss_hellhound up 19 px 7 6
+miss_hellhound up 19 reach 36 14
+miss_hellhound up 20 shape 11 -7 291 20.5 0 1.00
+miss_hellhound up 20 px 0 0
+miss_hellhound up 20 reach 36 14
+miss_hellhound up 21 shape 11 -7 292 20.5 0 1.00
+miss_hellhound up 21 px 0 0
+miss_hellhound up 21 reach 36 14
+miss_hellhound right 0 shape 20 -14 358 20.5 0 0.00
+miss_hellhound right 0 px 24 20
+miss_hellhound right 0 reach 36 14
+miss_hellhound right 1 shape 20 -13 358 20.5 0 0.00
+miss_hellhound right 1 px 26 21
+miss_hellhound right 1 reach 36 14
+miss_hellhound right 2 shape 21 -12 358 20.5 0 0.00
+miss_hellhound right 2 px 24 20
+miss_hellhound right 2 reach 36 14
+miss_hellhound right 3 shape 21 -11 358 20.5 0 0.00
+miss_hellhound right 3 px 17 17
+miss_hellhound right 3 reach 36 14
+miss_hellhound right 4 shape 21 -11 358 20.5 0 0.00
+miss_hellhound right 4 px 23 18
+miss_hellhound right 4 reach 36 14
+miss_hellhound right 5 shape 21 -11 358 20.5 0 0.00
+miss_hellhound right 5 px 26 19
+miss_hellhound right 5 reach 36 14
+miss_hellhound right 6 shape 21 -11 358 20.5 0 0.00
+miss_hellhound right 6 px 23 18
+miss_hellhound right 6 reach 36 14
+miss_hellhound right 7 shape 21 -11 358 20.5 0 0.00
+miss_hellhound right 7 px 17 17
+miss_hellhound right 7 reach 36 14
+miss_hellhound right 8 shape 20 -11 357 20.5 0 0.00
+miss_hellhound right 8 px 12 10
+miss_hellhound right 8 reach 36 14
+miss_hellhound right 9 shape 18 -12 355 20.5 0 0.00
+miss_hellhound right 9 px 12 10
+miss_hellhound right 9 reach 36 14
+miss_hellhound right 10 shape 15 -13 353 20.5 0 0.00
+miss_hellhound right 10 px 19 9
+miss_hellhound right 10 reach 36 14
+miss_hellhound right 11 shape 13 -14 351 20.5 0 0.00
+miss_hellhound right 11 px 20 11
+miss_hellhound right 11 reach 36 14
+miss_hellhound right 12 shape 13 -14 351 20.5 0 0.00
+miss_hellhound right 12 px 22 13
+miss_hellhound right 12 reach 36 14
+miss_hellhound right 13 shape 12 -14 350 20.5 0 0.00
+miss_hellhound right 13 px 24 13
+miss_hellhound right 13 reach 36 14
+miss_hellhound right 14 shape 12 -14 350 20.5 0 0.00
+miss_hellhound right 14 px 26 14
+miss_hellhound right 14 reach 36 14
+miss_hellhound right 15 shape 12 -14 350 20.5 0 0.30
+miss_hellhound right 15 px 26 13
+miss_hellhound right 15 reach 36 14
+miss_hellhound right 16 shape 12 -15 349 20.5 0 0.60
+miss_hellhound right 16 px 14 9
+miss_hellhound right 16 reach 36 14
+miss_hellhound right 17 shape 12 -15 348 20.5 0 0.90
+miss_hellhound right 17 px 9 5
+miss_hellhound right 17 reach 36 14
+miss_hellhound right 18 shape 12 -15 347 20.5 0 1.00
+miss_hellhound right 18 px 10 4
+miss_hellhound right 18 reach 36 14
+miss_hellhound right 19 shape 12 -15 346 20.5 0 1.00
+miss_hellhound right 19 px 0 0
+miss_hellhound right 19 reach 36 14
+miss_hellhound right 20 shape 12 -15 346 20.5 0 1.00
+miss_hellhound right 20 px 0 0
+miss_hellhound right 20 reach 36 14
+heavy_beekeeper down 0 shape -11 -7 137 31.9 0 1.00
+heavy_beekeeper down 0 px 12 10
+heavy_beekeeper down 0 reach 19 14
+heavy_beekeeper down 1 shape -10 -7 136 31.8 0 1.00
+heavy_beekeeper down 1 px 24 12
+heavy_beekeeper down 1 reach 19 14
+heavy_beekeeper down 2 shape -11 -8 140 32.0 0 1.00
+heavy_beekeeper down 2 px 26 12
+heavy_beekeeper down 2 reach 17 14
+heavy_beekeeper down 3 shape -11 -10 144 31.6 0 1.00
+heavy_beekeeper down 3 px 17 5
+heavy_beekeeper down 3 reach 13 14
+heavy_beekeeper down 4 shape -11 -10 146 31.9 0 1.00
+heavy_beekeeper down 4 px 13 9
+heavy_beekeeper down 4 reach 13 14
+heavy_beekeeper down 5 shape -11 -10 149 32.2 0 1.00
+heavy_beekeeper down 5 px 9 5
+heavy_beekeeper down 5 reach 12 14
+heavy_beekeeper down 6 shape -7 -3 104 32.0 1 1.00
+heavy_beekeeper down 6 px 675 343
+heavy_beekeeper down 6 reach 30 14
+heavy_beekeeper down 7 shape -7 -2 102 31.8 1 1.00
+heavy_beekeeper down 7 px 363 247
+heavy_beekeeper down 7 reach 31 14
+heavy_beekeeper down 8 shape -7 -2 103 31.8 1 1.00
+heavy_beekeeper down 8 px 201 149
+heavy_beekeeper down 8 reach 31 14
+heavy_beekeeper down 9 shape -7 -2 100 32.4 0 1.00
+heavy_beekeeper down 9 px 42 34
+heavy_beekeeper down 9 reach 32 14
+heavy_beekeeper down 10 shape -7 -2 95 32.1 0 1.00
+heavy_beekeeper down 10 px 0 0
+heavy_beekeeper down 10 reach 32 14
+heavy_beekeeper down 11 shape -7 -2 89 32.0 0 1.00
+heavy_beekeeper down 11 px 0 0
+heavy_beekeeper down 11 reach 32 14
+heavy_beekeeper down 12 shape -7 -2 86 32.1 0 1.00
+heavy_beekeeper down 12 px 0 0
+heavy_beekeeper down 12 reach 32 14
+heavy_beekeeper down 13 shape -7 -3 91 32.0 0 1.00
+heavy_beekeeper down 13 px 0 0
+heavy_beekeeper down 13 reach 31 14
+heavy_beekeeper down 14 shape -8 -4 105 32.0 0 1.00
+heavy_beekeeper down 14 px 0 0
+heavy_beekeeper down 14 reach 29 14
+heavy_beekeeper down 15 shape -9 -5 118 32.2 0 1.00
+heavy_beekeeper down 15 px 0 0
+heavy_beekeeper down 15 reach 26 14
+heavy_beekeeper down 16 shape -10 -6 129 32.2 0 1.00
+heavy_beekeeper down 16 px 0 0
+heavy_beekeeper down 16 reach 22 14
+heavy_beekeeper down 17 shape -11 -7 136 31.9 0 1.00
+heavy_beekeeper down 17 px 0 0
+heavy_beekeeper down 17 reach 19 14
+heavy_beekeeper down 18 shape -11 -7 140 32.0 0 1.00
+heavy_beekeeper down 18 px 0 0
+heavy_beekeeper down 18 reach 18 14
+heavy_beekeeper down 19 shape -11 -6 141 32.0 0 1.00
+heavy_beekeeper down 19 px 0 0
+heavy_beekeeper down 19 reach 18 14
+heavy_beekeeper down 20 shape -11 -6 141 32.0 0 1.00
+heavy_beekeeper down 20 px 0 0
+heavy_beekeeper down 20 reach 18 14
+heavy_beekeeper down 21 shape -11 -6 141 32.0 0 1.00
+heavy_beekeeper down 21 px 0 0
+heavy_beekeeper down 21 reach 18 14
+heavy_beekeeper up 0 shape 11 -10 11 32.6 0 1.00
+heavy_beekeeper up 0 px 12 10
+heavy_beekeeper up 0 reach 19 14
+heavy_beekeeper up 1 shape 10 -11 5 32.1 0 1.00
+heavy_beekeeper up 1 px 24 12
+heavy_beekeeper up 1 reach 21 14
+heavy_beekeeper up 2 shape 11 -13 357 32.1 0 1.00
+heavy_beekeeper up 2 px 24 12
+heavy_beekeeper up 2 reach 26 14
+heavy_beekeeper up 3 shape 11 -14 347 32.0 0 1.00
+heavy_beekeeper up 3 px 17 5
+heavy_beekeeper up 3 reach 30 14
+heavy_beekeeper up 4 shape 11 -14 340 32.0 0 1.00
+heavy_beekeeper up 4 px 23 13
+heavy_beekeeper up 4 reach 32 14
+heavy_beekeeper up 5 shape 11 -14 340 32.0 0 1.00
+heavy_beekeeper up 5 px 26 13
+heavy_beekeeper up 5 reach 32 14
+heavy_beekeeper up 6 shape 7 -19 292 32.3 1 1.00
+heavy_beekeeper up 6 px 863 432
+heavy_beekeeper up 6 reach 51 14
+heavy_beekeeper up 7 shape 7 -20 290 32.0 1 1.00
+heavy_beekeeper up 7 px 682 445
+heavy_beekeeper up 7 reach 52 14
+heavy_beekeeper up 8 shape 7 -20 291 32.3 1 1.00
+heavy_beekeeper up 8 px 410 293
+heavy_beekeeper up 8 reach 52 14
+heavy_beekeeper up 9 shape 7 -20 290 32.0 0 1.00
+heavy_beekeeper up 9 px 80 60
+heavy_beekeeper up 9 reach 52 14
+heavy_beekeeper up 10 shape 7 -20 287 32.3 0 1.00
+heavy_beekeeper up 10 px 6 6
+heavy_beekeeper up 10 reach 53 14
+heavy_beekeeper up 11 shape 7 -20 284 32.0 0 1.00
+heavy_beekeeper up 11 px 0 0
+heavy_beekeeper up 11 reach 53 14
+heavy_beekeeper up 12 shape 7 -20 281 32.6 0 1.00
+heavy_beekeeper up 12 px 0 0
+heavy_beekeeper up 12 reach 54 14
+heavy_beekeeper up 13 shape 7 -18 289 32.6 0 1.00
+heavy_beekeeper up 13 px 0 0
+heavy_beekeeper up 13 reach 51 14
+heavy_beekeeper up 14 shape 8 -15 306 32.4 0 1.00
+heavy_beekeeper up 14 px 0 0
+heavy_beekeeper up 14 reach 44 14
+heavy_beekeeper up 15 shape 9 -12 326 32.4 0 1.00
+heavy_beekeeper up 15 px 0 0
+heavy_beekeeper up 15 reach 35 14
+heavy_beekeeper up 16 shape 10 -10 347 31.8 0 1.00
+heavy_beekeeper up 16 px 0 0
+heavy_beekeeper up 16 reach 26 14
+heavy_beekeeper up 17 shape 11 -9 7 32.2 0 1.00
+heavy_beekeeper up 17 px 0 0
+heavy_beekeeper up 17 reach 19 14
+heavy_beekeeper up 18 shape 11 -8 17 32.3 0 1.00
+heavy_beekeeper up 18 px 0 0
+heavy_beekeeper up 18 reach 15 14
+heavy_beekeeper up 19 shape 11 -7 21 32.0 0 1.00
+heavy_beekeeper up 19 px 0 0
+heavy_beekeeper up 19 reach 13 14
+heavy_beekeeper up 20 shape 11 -7 22 32.3 0 1.00
+heavy_beekeeper up 20 px 0 0
+heavy_beekeeper up 20 reach 13 14
+heavy_beekeeper up 21 shape 11 -7 21 32.0 0 1.00
+heavy_beekeeper up 21 px 0 0
+heavy_beekeeper up 21 reach 13 14
+heavy_beekeeper right 0 shape 12 -16 37 31.4 0 1.00
+heavy_beekeeper right 0 px 24 20
+heavy_beekeeper right 0 reach 39 14
+heavy_beekeeper right 1 shape 10 -16 35 31.6 0 1.00
+heavy_beekeeper right 1 px 26 21
+heavy_beekeeper right 1 reach 38 14
+heavy_beekeeper right 2 shape 8 -15 29 31.4 0 1.00
+heavy_beekeeper right 2 px 24 20
+heavy_beekeeper right 2 reach 37 14
+heavy_beekeeper right 3 shape 6 -15 24 31.3 0 1.00
+heavy_beekeeper right 3 px 17 17
+heavy_beekeeper right 3 reach 36 14
+heavy_beekeeper right 4 shape 6 -15 20 31.4 0 1.00
+heavy_beekeeper right 4 px 23 18
+heavy_beekeeper right 4 reach 37 14
+heavy_beekeeper right 5 shape 6 -15 18 31.0 0 1.00
+heavy_beekeeper right 5 px 26 19
+heavy_beekeeper right 5 reach 37 14
+heavy_beekeeper right 6 shape 7 -15 19 31.0 1 1.00
+heavy_beekeeper right 6 px 150 82
+heavy_beekeeper right 6 reach 38 14
+heavy_beekeeper right 7 shape 10 -15 23 31.8 1 1.00
+heavy_beekeeper right 7 px 196 92
+heavy_beekeeper right 7 reach 41 14
+heavy_beekeeper right 8 shape 18 -14 38 32.0 1 1.00
+heavy_beekeeper right 8 px 219 126
+heavy_beekeeper right 8 reach 45 14
+heavy_beekeeper right 9 shape 18 -14 39 32.0 0 1.00
+heavy_beekeeper right 9 px 191 109
+heavy_beekeeper right 9 reach 45 14
+heavy_beekeeper right 10 shape 18 -14 40 31.9 0 1.00
+heavy_beekeeper right 10 px 169 99
+heavy_beekeeper right 10 reach 44 14
+heavy_beekeeper right 11 shape 18 -14 43 31.8 0 1.00
+heavy_beekeeper right 11 px 109 75
+heavy_beekeeper right 11 reach 44 14
+heavy_beekeeper right 12 shape 18 -14 46 31.8 0 1.00
+heavy_beekeeper right 12 px 38 29
+heavy_beekeeper right 12 reach 43 14
+heavy_beekeeper right 13 shape 17 -14 46 31.8 0 1.00
+heavy_beekeeper right 13 px 12 10
+heavy_beekeeper right 13 reach 42 14
+heavy_beekeeper right 14 shape 16 -13 42 31.1 0 1.00
+heavy_beekeeper right 14 px 12 10
+heavy_beekeeper right 14 reach 42 14
+heavy_beekeeper right 15 shape 15 -12 39 31.4 0 1.00
+heavy_beekeeper right 15 px 18 11
+heavy_beekeeper right 15 reach 42 14
+heavy_beekeeper right 16 shape 14 -12 36 31.4 0 1.00
+heavy_beekeeper right 16 px 24 14
+heavy_beekeeper right 16 reach 41 14
+heavy_beekeeper right 17 shape 13 -13 36 31.4 0 1.00
+heavy_beekeeper right 17 px 26 13
+heavy_beekeeper right 17 reach 40 14
+heavy_beekeeper right 18 shape 13 -15 37 31.4 0 1.00
+heavy_beekeeper right 18 px 15 4
+heavy_beekeeper right 18 reach 40 14
+heavy_beekeeper right 19 shape 12 -15 38 31.4 0 1.00
+heavy_beekeeper right 19 px 20 12
+heavy_beekeeper right 19 reach 39 14
+heavy_beekeeper right 20 shape 12 -15 39 32.0 0 1.00
+heavy_beekeeper right 20 px 0 0
+heavy_beekeeper right 20 reach 39 14
+heavy_beekeeper right 21 shape 12 -15 39 31.4 0 1.00
+heavy_beekeeper right 21 px 0 0
+heavy_beekeeper right 21 reach 39 14
+send_beekeeper down 0 shape -10 -7 136 31.8 0 1.00
+send_beekeeper down 0 px 12 10
+send_beekeeper down 0 reach 19 14
+send_beekeeper down 1 shape -10 -5 131 32.0 0 1.00
+send_beekeeper down 1 px 24 12
+send_beekeeper down 1 reach 22 14
+send_beekeeper down 2 shape -9 -4 125 32.4 0 1.00
+send_beekeeper down 2 px 24 12
+send_beekeeper down 2 reach 25 14
+send_beekeeper down 3 shape -8 -3 118 31.8 0 1.00
+send_beekeeper down 3 px 24 12
+send_beekeeper down 3 reach 27 14
+send_beekeeper down 4 shape -7 -2 110 32.0 0 1.00
+send_beekeeper down 4 px 20 14
+send_beekeeper down 4 reach 30 14
+send_beekeeper down 5 shape -7 -1 102 31.8 0 1.00
+send_beekeeper down 5 px 17 5
+send_beekeeper down 5 reach 32 14
+send_beekeeper down 6 shape -7 -1 98 32.4 0 1.00
+send_beekeeper down 6 px 17 5
+send_beekeeper down 6 reach 33 14
+send_beekeeper down 7 shape -7 -1 94 32.1 0 1.00
+send_beekeeper down 7 px 21 12
+send_beekeeper down 7 reach 33 14
+send_beekeeper down 8 shape -7 -1 89 32.0 0 1.00
+send_beekeeper down 8 px 7 6
+send_beekeeper down 8 reach 33 14
+send_beekeeper down 9 shape -7 -2 91 32.0 0 1.00
+send_beekeeper down 9 px 0 0
+send_beekeeper down 9 reach 32 14
+send_beekeeper down 10 shape -8 -2 101 32.6 0 1.00
+send_beekeeper down 10 px 0 0
+send_beekeeper down 10 reach 32 14
+send_beekeeper down 11 shape -8 -2 110 32.0 0 1.00
+send_beekeeper down 11 px 0 0
+send_beekeeper down 11 reach 30 14
+send_beekeeper down 12 shape -9 -5 116 32.2 0 1.00
+send_beekeeper down 12 px 0 0
+send_beekeeper down 12 reach 26 14
+send_beekeeper down 13 shape -10 -7 120 31.8 0 1.00
+send_beekeeper down 13 px 0 0
+send_beekeeper down 13 reach 23 14
+send_beekeeper down 14 shape -10 -7 124 31.9 0 1.00
+send_beekeeper down 14 px 0 0
+send_beekeeper down 14 reach 22 14
+send_beekeeper down 15 shape -11 -6 131 32.0 0 1.00
+send_beekeeper down 15 px 0 0
+send_beekeeper down 15 reach 21 14
+send_beekeeper up 0 shape 10 -10 9 32.4 0 1.00
+send_beekeeper up 0 px 12 10
+send_beekeeper up 0 reach 19 14
+send_beekeeper up 1 shape 10 -12 359 32.0 0 1.00
+send_beekeeper up 1 px 24 12
+send_beekeeper up 1 reach 24 14
+send_beekeeper up 2 shape 9 -14 347 31.8 0 1.00
+send_beekeeper up 2 px 24 12
+send_beekeeper up 2 reach 30 14
+send_beekeeper up 3 shape 8 -15 330 31.7 0 1.00
+send_beekeeper up 3 px 24 12
+send_beekeeper up 3 reach 36 14
+send_beekeeper up 4 shape 7 -17 313 31.9 0 1.00
+send_beekeeper up 4 px 19 14
+send_beekeeper up 4 reach 43 14
+send_beekeeper up 5 shape 7 -19 299 31.8 0 1.00
+send_beekeeper up 5 px 17 5
+send_beekeeper up 5 reach 49 14
+send_beekeeper up 6 shape 7 -19 295 32.2 0 1.00
+send_beekeeper up 6 px 17 5
+send_beekeeper up 6 reach 50 14
+send_beekeeper up 7 shape 7 -19 290 32.0 0 1.00
+send_beekeeper up 7 px 23 13
+send_beekeeper up 7 reach 51 14
+send_beekeeper up 8 shape 7 -18 285 32.3 0 1.00
+send_beekeeper up 8 px 24 13
+send_beekeeper up 8 reach 51 14
+send_beekeeper up 9 shape 7 -17 284 32.0 0 1.00
+send_beekeeper up 9 px 15 8
+send_beekeeper up 9 reach 50 14
+send_beekeeper up 10 shape 8 -16 291 32.3 0 1.00
+send_beekeeper up 10 px 0 0
+send_beekeeper up 10 reach 48 14
+send_beekeeper up 11 shape 8 -16 301 32.2 0 1.00
+send_beekeeper up 11 px 0 0
+send_beekeeper up 11 reach 46 14
+send_beekeeper up 12 shape 9 -15 315 31.8 0 1.00
+send_beekeeper up 12 px 0 0
+send_beekeeper up 12 reach 41 14
+send_beekeeper up 13 shape 10 -14 326 31.9 0 1.00
+send_beekeeper up 13 px 0 0
+send_beekeeper up 13 reach 36 14
+send_beekeeper up 14 shape 10 -12 340 32.0 0 1.00
+send_beekeeper up 14 px 0 0
+send_beekeeper up 14 reach 30 14
+send_beekeeper up 15 shape 11 -7 359 32.0 0 1.00
+send_beekeeper up 15 px 0 0
+send_beekeeper up 15 reach 19 14
+send_beekeeper right 0 shape 15 -15 41 31.9 0 1.00
+send_beekeeper right 0 px 24 20
+send_beekeeper right 0 reach 41 14
+send_beekeeper right 1 shape 17 -14 41 31.9 0 1.00
+send_beekeeper right 1 px 26 21
+send_beekeeper right 1 reach 43 14
+send_beekeeper right 2 shape 18 -13 42 31.2 0 1.00
+send_beekeeper right 2 px 26 21
+send_beekeeper right 2 reach 44 14
+send_beekeeper right 3 shape 18 -13 42 31.8 0 1.00
+send_beekeeper right 3 px 24 20
+send_beekeeper right 3 reach 44 14
+send_beekeeper right 4 shape 18 -13 43 31.8 0 1.00
+send_beekeeper right 4 px 19 19
+send_beekeeper right 4 reach 44 14
+send_beekeeper right 5 shape 18 -13 44 31.8 0 1.00
+send_beekeeper right 5 px 17 17
+send_beekeeper right 5 reach 43 14
+send_beekeeper right 6 shape 18 -13 45 31.1 0 1.00
+send_beekeeper right 6 px 17 17
+send_beekeeper right 6 reach 43 14
+send_beekeeper right 7 shape 18 -13 45 31.1 0 1.00
+send_beekeeper right 7 px 23 18
+send_beekeeper right 7 reach 43 14
+send_beekeeper right 8 shape 17 -13 44 31.8 0 1.00
+send_beekeeper right 8 px 26 19
+send_beekeeper right 8 reach 42 14
+send_beekeeper right 9 shape 16 -12 42 31.2 0 1.00
+send_beekeeper right 9 px 26 19
+send_beekeeper right 9 reach 42 14
+send_beekeeper right 10 shape 15 -12 39 31.2 0 1.00
+send_beekeeper right 10 px 17 17
+send_beekeeper right 10 reach 42 14
+send_beekeeper right 11 shape 14 -12 37 31.4 0 1.00
+send_beekeeper right 11 px 19 19
+send_beekeeper right 11 reach 41 14
+send_beekeeper right 12 shape 13 -14 37 31.4 0 1.00
+send_beekeeper right 12 px 12 10
+send_beekeeper right 12 reach 40 14
+send_beekeeper right 13 shape 12 -15 37 31.4 0 1.00
+send_beekeeper right 13 px 12 10
+send_beekeeper right 13 reach 39 14
+send_beekeeper right 14 shape 12 -15 38 31.4 0 1.00
+send_beekeeper right 14 px 19 11
+send_beekeeper right 14 reach 39 14
+send_beekeeper right 15 shape 12 -15 39 31.4 0 1.00
+send_beekeeper right 15 px 22 16
+send_beekeeper right 15 reach 39 14
+heavy_hag down 0 shape -11 -7 65 26.8 0 1.00
+heavy_hag down 0 px 24 20
+heavy_hag down 0 reach 23 14
+heavy_hag down 1 shape -10 -8 67 26.8 0 1.00
+heavy_hag down 1 px 24 19
+heavy_hag down 1 reach 22 14
+heavy_hag down 2 shape -11 -11 67 27.7 0 1.00
+heavy_hag down 2 px 23 19
+heavy_hag down 2 reach 19 14
+heavy_hag down 3 shape -12 -16 66 27.2 0 1.00
+heavy_hag down 3 px 17 17
+heavy_hag down 3 reach 13 14
+heavy_hag down 4 shape -13 -17 64 27.3 0 1.00
+heavy_hag down 4 px 23 18
+heavy_hag down 4 reach 12 14
+heavy_hag down 5 shape -7 -6 127 29.0 1 1.00
+heavy_hag down 5 px 567 255
+heavy_hag down 5 reach 24 14
+heavy_hag down 6 shape -6 -4 122 28.9 1 1.00
+heavy_hag down 6 px 505 284
+heavy_hag down 6 reach 26 14
+heavy_hag down 7 shape -6 -4 130 28.9 1 1.00
+heavy_hag down 7 px 428 264
+heavy_hag down 7 reach 25 14
+heavy_hag down 8 shape -6 -4 120 21.2 0 0.00
+heavy_hag down 8 px 250 140
+heavy_hag down 8 reach 37 14
+heavy_hag down 9 shape -6 -4 120 21.2 0 0.00
+heavy_hag down 9 px 96 61
+heavy_hag down 9 reach 37 14
+heavy_hag down 10 shape -7 -4 120 21.2 0 0.00
+heavy_hag down 10 px 47 37
+heavy_hag down 10 reach 37 14
+heavy_hag down 11 shape -7 -4 120 21.2 0 0.00
+heavy_hag down 11 px 41 32
+heavy_hag down 11 reach 37 14
+heavy_hag down 12 shape -7 -3 120 21.2 0 0.00
+heavy_hag down 12 px 26 21
+heavy_hag down 12 reach 37 14
+heavy_hag down 13 shape -8 -4 133 21.2 0 0.00
+heavy_hag down 13 px 24 20
+heavy_hag down 13 reach 37 14
+heavy_hag down 14 shape -9 -6 155 21.2 0 0.00
+heavy_hag down 14 px 12 10
+heavy_hag down 14 reach 37 14
+heavy_hag down 15 shape -10 -7 183 21.2 0 0.00
+heavy_hag down 15 px 12 10
+heavy_hag down 15 reach 37 14
+heavy_hag down 16 shape -10 -7 215 21.2 0 0.00
+heavy_hag down 16 px 24 14
+heavy_hag down 16 reach 37 14
+heavy_hag down 17 shape -11 -6 247 21.2 0 0.00
+heavy_hag down 17 px 24 13
+heavy_hag down 17 reach 37 14
+heavy_hag up 0 shape 11 -10 61 27.3 0 1.00
+heavy_hag up 0 px 24 20
+heavy_hag up 0 reach 14 14
+heavy_hag up 1 shape 10 -11 61 27.3 0 1.00
+heavy_hag up 1 px 26 21
+heavy_hag up 1 reach 15 14
+heavy_hag up 2 shape 11 -14 60 27.8 0 1.00
+heavy_hag up 2 px 24 20
+heavy_hag up 2 reach 18 14
+heavy_hag up 3 shape 12 -16 62 28.6 0 1.00
+heavy_hag up 3 px 17 17
+heavy_hag up 3 reach 19 14
+heavy_hag up 4 shape 13 -15 63 28.6 0 1.00
+heavy_hag up 4 px 19 16
+heavy_hag up 4 reach 18 14
+heavy_hag up 5 shape 7 -23 311 28.5 1 1.00
+heavy_hag up 5 px 1199 653
+heavy_hag up 5 reach 52 14
+heavy_hag up 6 shape 6 -24 309 28.7 1 1.00
+heavy_hag up 6 px 1088 690
+heavy_hag up 6 reach 53 14
+heavy_hag up 7 shape 6 -24 314 29.0 1 1.00
+heavy_hag up 7 px 766 537
+heavy_hag up 7 reach 52 14
+heavy_hag up 8 shape 6 -24 300 21.2 0 0.00
+heavy_hag up 8 px 310 235
+heavy_hag up 8 reach 37 14
+heavy_hag up 9 shape 6 -23 300 21.2 0 0.00
+heavy_hag up 9 px 104 78
+heavy_hag up 9 reach 37 14
+heavy_hag up 10 shape 7 -22 300 21.2 0 0.00
+heavy_hag up 10 px 17 17
+heavy_hag up 10 reach 37 14
+heavy_hag up 11 shape 7 -21 300 21.2 0 0.00
+heavy_hag up 11 px 19 19
+heavy_hag up 11 reach 37 14
+heavy_hag up 12 shape 7 -19 300 21.2 0 0.00
+heavy_hag up 12 px 26 21
+heavy_hag up 12 reach 37 14
+heavy_hag up 13 shape 8 -18 298 21.2 0 0.00
+heavy_hag up 13 px 24 20
+heavy_hag up 13 reach 37 14
+heavy_hag up 14 shape 9 -15 290 21.2 0 0.00
+heavy_hag up 14 px 12 10
+heavy_hag up 14 reach 37 14
+heavy_hag up 15 shape 10 -13 288 21.2 0 0.00
+heavy_hag up 15 px 12 10
+heavy_hag up 15 reach 37 14
+heavy_hag up 16 shape 10 -10 290 21.2 0 0.00
+heavy_hag up 16 px 27 18
+heavy_hag up 16 reach 37 14
+heavy_hag up 17 shape 11 -7 292 21.2 0 0.00
+heavy_hag up 17 px 24 13
+heavy_hag up 17 reach 37 14
+heavy_hag right 0 shape 11 -16 61 27.8 0 1.00
+heavy_hag right 0 px 24 20
+heavy_hag right 0 reach 36 14
+heavy_hag right 1 shape 10 -16 60 27.8 0 1.00
+heavy_hag right 1 px 26 21
+heavy_hag right 1 reach 35 14
+heavy_hag right 2 shape 6 -18 63 27.3 0 1.00
+heavy_hag right 2 px 24 20
+heavy_hag right 2 reach 30 14
+heavy_hag right 3 shape 4 -18 72 26.6 0 1.00
+heavy_hag right 3 px 19 19
+heavy_hag right 3 reach 26 14
+heavy_hag right 4 shape 2 -19 105 27.1 0 1.00
+heavy_hag right 4 px 17 17
+heavy_hag right 4 reach 11 14
+heavy_hag right 5 shape 1 -19 142 28.3 0 1.00
+heavy_hag right 5 px 17 17
+heavy_hag right 5 reach 5 14
+heavy_hag right 6 shape 0 -19 180 29.0 0 1.00
+heavy_hag right 6 px 23 18
+heavy_hag right 6 reach 2 14
+heavy_hag right 7 shape 2 -19 229 29.0 1 1.00
+heavy_hag right 7 px 554 327
+heavy_hag right 7 reach 7 14
+heavy_hag right 8 shape 7 -18 246 29.0 1 1.00
+heavy_hag right 8 px 742 427
+heavy_hag right 8 reach 14 14
+heavy_hag right 9 shape 20 -17 314 29.0 1 1.00
+heavy_hag right 9 px 1605 738
+heavy_hag right 9 reach 48 14
+heavy_hag right 10 shape 20 -17 330 21.2 0 0.00
+heavy_hag right 10 px 1201 612
+heavy_hag right 10 reach 37 14
+heavy_hag right 11 shape 19 -16 330 21.2 0 0.00
+heavy_hag right 11 px 678 371
+heavy_hag right 11 reach 37 14
+heavy_hag right 12 shape 18 -16 330 21.2 0 0.00
+heavy_hag right 12 px 189 110
+heavy_hag right 12 reach 37 14
+heavy_hag right 13 shape 18 -15 330 21.2 0 0.00
+heavy_hag right 13 px 26 24
+heavy_hag right 13 reach 37 14
+heavy_hag right 14 shape 16 -14 330 21.2 0 0.00
+heavy_hag right 14 px 12 10
+heavy_hag right 14 reach 37 14
+heavy_hag right 15 shape 16 -14 332 21.2 0 0.00
+heavy_hag right 15 px 12 10
+heavy_hag right 15 reach 37 14
+heavy_hag right 16 shape 13 -15 340 21.2 0 0.00
+heavy_hag right 16 px 19 11
+heavy_hag right 16 reach 37 14
+heavy_hag right 17 shape 12 -15 346 21.2 0 0.00
+heavy_hag right 17 px 22 16
+heavy_hag right 17 reach 37 14
+heavy_hag right 18 shape 12 -15 346 21.2 0 0.00
+heavy_hag right 18 px 24 14
+heavy_hag right 18 reach 37 14
+heavy_hag right 19 shape 12 -15 346 21.2 0 0.00
+heavy_hag right 19 px 24 13
+heavy_hag right 19 reach 37 14
+whirl_hag down 0 shape -11 -7 224 21.2 0 0.00
+whirl_hag down 0 px 24 20
+whirl_hag down 0 reach 37 14
+whirl_hag down 1 shape -10 -8 199 21.2 0 0.00
+whirl_hag down 1 px 22 17
+whirl_hag down 1 reach 37 14
+whirl_hag down 2 shape -11 -11 150 21.2 0 0.00
+whirl_hag down 2 px 23 19
+whirl_hag down 2 reach 37 14
+whirl_hag down 3 shape -11 -13 126 21.2 0 0.00
+whirl_hag down 3 px 19 19
+whirl_hag down 3 reach 37 14
+whirl_hag down 4 shape -6 1 104 21.2 0 0.00
+whirl_hag down 4 px 17 17
+whirl_hag down 4 reach 37 14
+whirl_hag down 5 shape -6 1 104 21.2 0 0.00
+whirl_hag down 5 px 17 17
+whirl_hag down 5 reach 37 14
+whirl_hag down 6 shape -6 1 104 21.2 0 0.00
+whirl_hag down 6 px 23 18
+whirl_hag down 6 reach 37 14
+whirl_hag down 7 shape -6 1 104 21.2 0 0.00
+whirl_hag down 7 px 26 19
+whirl_hag down 7 reach 37 14
+whirl_hag down 8 shape -6 1 104 21.2 0 0.00
+whirl_hag down 8 px 26 19
+whirl_hag down 8 reach 37 14
+whirl_hag down 9 shape -6 1 104 21.2 0 0.00
+whirl_hag down 9 px 23 18
+whirl_hag down 9 reach 37 14
+whirl_hag down 10 shape -7 0 104 21.2 0 0.00
+whirl_hag down 10 px 17 17
+whirl_hag down 10 reach 37 14
+whirl_hag down 11 shape -7 -1 104 21.2 0 0.00
+whirl_hag down 11 px 24 20
+whirl_hag down 11 reach 37 14
+whirl_hag down 12 shape -8 -3 104 21.2 0 0.00
+whirl_hag down 12 px 26 21
+whirl_hag down 12 reach 37 14
+whirl_hag down 13 shape -8 -3 104 21.2 0 0.00
+whirl_hag down 13 px 12 10
+whirl_hag down 13 reach 37 14
+whirl_hag down 14 shape -9 -6 136 21.2 0 0.00
+whirl_hag down 14 px 12 10
+whirl_hag down 14 reach 37 14
+whirl_hag down 15 shape -10 -7 167 21.2 0 0.00
+whirl_hag down 15 px 26 17
+whirl_hag down 15 reach 37 14
+whirl_hag down 16 shape -10 -7 199 21.2 0 0.00
+whirl_hag down 16 px 26 13
+whirl_hag down 16 reach 37 14
+whirl_hag down 17 shape -11 -6 231 21.2 0 0.00
+whirl_hag down 17 px 7 5
+whirl_hag down 17 reach 37 14
+whirl_hag up 0 shape 11 -10 291 21.2 0 0.00
+whirl_hag up 0 px 24 20
+whirl_hag up 0 reach 37 14
+whirl_hag up 1 shape 10 -12 289 21.2 0 0.00
+whirl_hag up 1 px 26 21
+whirl_hag up 1 reach 37 14
+whirl_hag up 2 shape 11 -16 287 21.2 0 0.00
+whirl_hag up 2 px 24 20
+whirl_hag up 2 reach 37 14
+whirl_hag up 3 shape 11 -18 285 21.2 0 0.00
+whirl_hag up 3 px 19 19
+whirl_hag up 3 reach 37 14
+whirl_hag up 4 shape 6 -17 284 21.2 0 0.00
+whirl_hag up 4 px 34 33
+whirl_hag up 4 reach 37 14
+whirl_hag up 5 shape 6 -17 284 21.2 0 0.00
+whirl_hag up 5 px 28 26
+whirl_hag up 5 reach 37 14
+whirl_hag up 6 shape 6 -17 284 21.2 0 0.00
+whirl_hag up 6 px 30 23
+whirl_hag up 6 reach 37 14
+whirl_hag up 7 shape 6 -17 284 21.2 0 0.00
+whirl_hag up 7 px 31 24
+whirl_hag up 7 reach 37 14
+whirl_hag up 8 shape 6 -17 284 21.2 0 0.00
+whirl_hag up 8 px 30 23
+whirl_hag up 8 reach 37 14
+whirl_hag up 9 shape 6 -17 284 21.2 0 0.00
+whirl_hag up 9 px 26 19
+whirl_hag up 9 reach 37 14
+whirl_hag up 10 shape 6 -17 284 21.2 0 0.00
+whirl_hag up 10 px 23 18
+whirl_hag up 10 reach 37 14
+whirl_hag up 11 shape 7 -17 284 21.2 0 0.00
+whirl_hag up 11 px 17 17
+whirl_hag up 11 reach 37 14
+whirl_hag up 12 shape 7 -17 284 21.2 0 0.00
+whirl_hag up 12 px 24 20
+whirl_hag up 12 reach 37 14
+whirl_hag up 13 shape 8 -17 284 21.2 0 0.00
+whirl_hag up 13 px 26 21
+whirl_hag up 13 reach 37 14
+whirl_hag up 14 shape 8 -17 284 21.2 0 0.00
+whirl_hag up 14 px 20 19
+whirl_hag up 14 reach 37 14
+whirl_hag up 15 shape 9 -16 286 21.2 0 0.00
+whirl_hag up 15 px 12 10
+whirl_hag up 15 reach 37 14
+whirl_hag up 16 shape 10 -14 288 21.2 0 0.00
+whirl_hag up 16 px 12 10
+whirl_hag up 16 reach 37 14
+whirl_hag up 17 shape 10 -12 289 21.2 0 0.00
+whirl_hag up 17 px 26 13
+whirl_hag up 17 reach 37 14
+whirl_hag up 18 shape 11 -7 291 21.2 0 0.00
+whirl_hag up 18 px 17 5
+whirl_hag up 18 reach 37 14
+whirl_hag right 0 shape 11 -16 346 21.2 0 0.00
+whirl_hag right 0 px 24 20
+whirl_hag right 0 reach 37 14
+whirl_hag right 1 shape 10 -17 346 21.2 0 0.00
+whirl_hag right 1 px 26 21
+whirl_hag right 1 reach 37 14
+whirl_hag right 2 shape 8 -20 346 21.2 0 0.00
+whirl_hag right 2 px 24 20
+whirl_hag right 2 reach 37 14
+whirl_hag right 3 shape 7 -20 346 21.2 0 0.00
+whirl_hag right 3 px 19 19
+whirl_hag right 3 reach 37 14
+whirl_hag right 4 shape 9 -19 346 21.2 0 0.00
+whirl_hag right 4 px 17 17
+whirl_hag right 4 reach 37 14
+whirl_hag right 5 shape 12 -16 346 21.2 0 0.00
+whirl_hag right 5 px 17 17
+whirl_hag right 5 reach 37 14
+whirl_hag right 6 shape 20 -10 346 21.2 0 0.00
+whirl_hag right 6 px 23 18
+whirl_hag right 6 reach 37 14
+whirl_hag right 7 shape 20 -10 346 21.2 0 0.00
+whirl_hag right 7 px 26 19
+whirl_hag right 7 reach 37 14
+whirl_hag right 8 shape 19 -9 346 21.2 0 0.00
+whirl_hag right 8 px 26 19
+whirl_hag right 8 reach 37 14
+whirl_hag right 9 shape 19 -10 346 21.2 0 0.00
+whirl_hag right 9 px 26 19
+whirl_hag right 9 reach 37 14
+whirl_hag right 10 shape 19 -10 346 21.2 0 0.00
+whirl_hag right 10 px 23 18
+whirl_hag right 10 reach 37 14
+whirl_hag right 11 shape 18 -11 346 21.2 0 0.00
+whirl_hag right 11 px 17 17
+whirl_hag right 11 reach 37 14
+whirl_hag right 12 shape 16 -12 346 21.2 0 0.00
+whirl_hag right 12 px 24 20
+whirl_hag right 12 reach 37 14
+whirl_hag right 13 shape 15 -13 346 21.2 0 0.00
+whirl_hag right 13 px 12 10
+whirl_hag right 13 reach 37 14
+whirl_hag right 14 shape 14 -13 346 21.2 0 0.00
+whirl_hag right 14 px 12 10
+whirl_hag right 14 reach 37 14
+whirl_hag right 15 shape 13 -14 346 21.2 0 0.00
+whirl_hag right 15 px 18 11
+whirl_hag right 15 reach 37 14
+whirl_hag right 16 shape 12 -15 346 21.2 0 0.00
+whirl_hag right 16 px 24 14
+whirl_hag right 16 reach 37 14
+whirl_hag right 17 shape 12 -15 346 21.2 0 0.00
+whirl_hag right 17 px 26 13
+whirl_hag right 17 reach 37 14
+whirl_hag right 18 shape 12 -15 346 21.2 0 0.00
+whirl_hag right 18 px 12 5
+whirl_hag right 18 reach 37 14
+home_hag down 0 shape -11 -7 224 21.2 0 0.00
+home_hag down 0 px 24 20
+home_hag down 0 reach 37 14
+home_hag down 1 shape -10 -7 199 21.2 0 0.00
+home_hag down 1 px 26 21
+home_hag down 1 reach 37 14
+home_hag down 2 shape -9 -5 150 21.2 0 0.00
+home_hag down 2 px 24 20
+home_hag down 2 reach 37 14
+home_hag down 3 shape -8 -3 104 21.2 0 0.00
+home_hag down 3 px 17 17
+home_hag down 3 reach 37 14
+home_hag down 4 shape -8 -3 78 12.2 0 0.30
+home_hag down 4 px 17 17
+home_hag down 4 reach 11 14
+home_hag down 5 shape -8 -3 71 18.0 0 0.60
+home_hag down 5 px 23 18
+home_hag down 5 reach 17 14
+home_hag down 6 shape -8 -3 67 27.2 0 1.00
+home_hag down 6 px 26 19
+home_hag down 6 reach 26 14
+home_hag down 7 shape -8 -3 67 29.3 0 1.00
+home_hag down 7 px 23 18
+home_hag down 7 reach 28 14
+home_hag down 8 shape -9 -5 67 28.5 0 1.00
+home_hag down 8 px 17 17
+home_hag down 8 reach 26 14
+home_hag down 9 shape -10 -7 68 27.5 0 1.00
+home_hag down 9 px 24 20
+home_hag down 9 reach 23 14
+home_hag down 10 shape -10 -7 66 27.4 0 1.00
+home_hag down 10 px 26 21
+home_hag down 10 reach 23 14
+home_hag down 11 shape -11 -6 65 26.4 0 1.00
+home_hag down 11 px 12 10
+home_hag down 11 reach 23 14
+home_hag up 0 shape 11 -10 291 21.2 0 0.00
+home_hag up 0 px 24 20
+home_hag up 0 reach 37 14
+home_hag up 1 shape 10 -11 289 21.2 0 0.00
+home_hag up 1 px 26 21
+home_hag up 1 reach 37 14
+home_hag up 2 shape 9 -14 287 21.2 0 0.00
+home_hag up 2 px 24 20
+home_hag up 2 reach 37 14
+home_hag up 3 shape 8 -17 284 21.2 0 0.00
+home_hag up 3 px 17 17
+home_hag up 3 reach 37 14
+home_hag up 4 shape 8 -17 49 11.4 0 0.30
+home_hag up 4 px 17 17
+home_hag up 4 reach 22 14
+home_hag up 5 shape 8 -17 58 18.0 0 0.60
+home_hag up 5 px 23 18
+home_hag up 5 reach 22 14
+home_hag up 6 shape 8 -17 62 25.5 0 1.00
+home_hag up 6 px 26 19
+home_hag up 6 reach 22 14
+home_hag up 7 shape 8 -17 62 27.4 0 1.00
+home_hag up 7 px 23 18
+home_hag up 7 reach 21 14
+home_hag up 8 shape 9 -15 61 27.4 0 1.00
+home_hag up 8 px 17 17
+home_hag up 8 reach 19 14
+home_hag up 9 shape 10 -14 61 26.7 0 1.00
+home_hag up 9 px 24 20
+home_hag up 9 reach 18 14
+home_hag up 10 shape 10 -12 61 26.7 0 1.00
+home_hag up 10 px 26 21
+home_hag up 10 reach 16 14
+home_hag up 11 shape 11 -7 61 26.5 0 1.00
+home_hag up 11 px 20 19
+home_hag up 11 reach 11 14
+home_hag right 0 shape 12 -16 346 21.2 0 0.00
+home_hag right 0 px 24 20
+home_hag right 0 reach 37 14
+home_hag right 1 shape 13 -15 346 21.2 0 0.00
+home_hag right 1 px 26 21
+home_hag right 1 reach 37 14
+home_hag right 2 shape 13 -14 346 21.2 0 0.00
+home_hag right 2 px 24 20
+home_hag right 2 reach 37 14
+home_hag right 3 shape 14 -13 346 21.2 0 0.00
+home_hag right 3 px 17 17
+home_hag right 3 reach 37 14
+home_hag right 4 shape 14 -13 56 11.7 0 0.30
+home_hag right 4 px 17 17
+home_hag right 4 reach 26 14
+home_hag right 5 shape 14 -13 59 18.3 0 0.60
+home_hag right 5 px 23 18
+home_hag right 5 reach 33 14
+home_hag right 6 shape 14 -13 60 26.5 0 1.00
+home_hag right 6 px 26 19
+home_hag right 6 reach 36 14
+home_hag right 7 shape 14 -13 60 28.8 0 1.00
+home_hag right 7 px 23 18
+home_hag right 7 reach 37 14
+home_hag right 8 shape 13 -14 60 28.8 0 1.00
+home_hag right 8 px 17 17
+home_hag right 8 reach 37 14
+home_hag right 9 shape 12 -16 61 28.0 0 1.00
+home_hag right 9 px 24 20
+home_hag right 9 reach 36 14
+home_hag right 10 shape 12 -16 60 28.0 0 1.00
+home_hag right 10 px 12 10
+home_hag right 10 reach 36 14
+home_hag right 11 shape 12 -15 60 27.6 0 1.00
+home_hag right 11 px 12 10
+home_hag right 11 reach 36 14
+heavy_mecha down 0 shape -11 -7 226 34.0 0 1.00
+heavy_mecha down 0 px 24 20
+heavy_mecha down 0 reach 50 14
+heavy_mecha down 1 shape -10 -6 216 34.0 0 1.00
+heavy_mecha down 1 px 26 21
+heavy_mecha down 1 reach 50 14
+heavy_mecha down 2 shape -10 -3 238 34.0 0 1.00
+heavy_mecha down 2 px 24 20
+heavy_mecha down 2 reach 50 14
+heavy_mecha down 3 shape -10 -1 248 34.0 0 1.00
+heavy_mecha down 3 px 19 19
+heavy_mecha down 3 reach 50 14
+heavy_mecha down 4 shape -10 -12 194 34.0 1 1.00
+heavy_mecha down 4 px 513 228
+heavy_mecha down 4 reach 50 14
+heavy_mecha down 5 shape -12 -17 205 34.0 1 1.00
+heavy_mecha down 5 px 465 231
+heavy_mecha down 5 reach 50 14
+heavy_mecha down 6 shape -14 -21 227 34.0 1 1.00
+heavy_mecha down 6 px 598 328
+heavy_mecha down 6 reach 50 14
+heavy_mecha down 7 shape -16 -25 246 34.0 0 0.70
+heavy_mecha down 7 px 377 237
+heavy_mecha down 7 reach 50 14
+heavy_mecha down 8 shape -17 -26 254 34.0 0 0.40
+heavy_mecha down 8 px 153 106
+heavy_mecha down 8 reach 50 14
+heavy_mecha down 9 shape -17 -26 254 34.0 0 0.10
+heavy_mecha down 9 px 43 36
+heavy_mecha down 9 reach 50 14
+heavy_mecha up 0 shape 11 -10 291 34.0 0 1.00
+heavy_mecha up 0 px 24 20
+heavy_mecha up 0 reach 50 14
+heavy_mecha up 1 shape 10 -10 290 34.0 0 1.00
+heavy_mecha up 1 px 26 21
+heavy_mecha up 1 reach 50 14
+heavy_mecha up 2 shape 10 -9 291 34.0 0 1.00
+heavy_mecha up 2 px 24 20
+heavy_mecha up 2 reach 50 14
+heavy_mecha up 3 shape 10 -8 292 34.0 0 1.00
+heavy_mecha up 3 px 19 19
+heavy_mecha up 3 reach 50 14
+heavy_mecha up 4 shape 10 -22 343 34.0 1 1.00
+heavy_mecha up 4 px 489 213
+heavy_mecha up 4 reach 50 14
+heavy_mecha up 5 shape 12 -24 332 34.0 1 1.00
+heavy_mecha up 5 px 434 231
+heavy_mecha up 5 reach 50 14
+heavy_mecha up 6 shape 14 -25 311 34.0 1 1.00
+heavy_mecha up 6 px 429 244
+heavy_mecha up 6 reach 50 14
+heavy_mecha up 7 shape 16 -26 293 34.0 0 0.70
+heavy_mecha up 7 px 279 206
+heavy_mecha up 7 reach 50 14
+heavy_mecha up 8 shape 17 -26 286 34.0 0 0.40
+heavy_mecha up 8 px 129 94
+heavy_mecha up 8 reach 50 14
+heavy_mecha up 9 shape 17 -26 286 34.0 0 0.10
+heavy_mecha up 9 px 55 39
+heavy_mecha up 9 reach 50 14
+heavy_mecha right 0 shape 12 -15 352 34.0 0 1.00
+heavy_mecha right 0 px 24 20
+heavy_mecha right 0 reach 50 14
+heavy_mecha right 1 shape 11 -13 5 34.0 0 1.00
+heavy_mecha right 1 px 26 21
+heavy_mecha right 1 reach 50 14
+heavy_mecha right 2 shape 9 -8 34 34.0 0 1.00
+heavy_mecha right 2 px 24 20
+heavy_mecha right 2 reach 50 14
+heavy_mecha right 3 shape 9 -7 40 34.0 0 1.00
+heavy_mecha right 3 px 19 19
+heavy_mecha right 3 reach 50 14
+heavy_mecha right 4 shape 11 -17 310 34.0 1 1.00
+heavy_mecha right 4 px 1183 619
+heavy_mecha right 4 reach 50 14
+heavy_mecha right 5 shape 12 -20 277 34.0 1 1.00
+heavy_mecha right 5 px 1179 748
+heavy_mecha right 5 reach 50 14
+heavy_mecha right 6 shape 12 -21 272 34.0 1 1.00
+heavy_mecha right 6 px 757 524
+heavy_mecha right 6 reach 50 14
+heavy_mecha right 7 shape 12 -21 272 34.0 0 0.70
+heavy_mecha right 7 px 331 254
+heavy_mecha right 7 reach 50 14
+heavy_mecha right 8 shape 12 -21 272 34.0 0 0.40
+heavy_mecha right 8 px 43 33
+heavy_mecha right 8 reach 50 14
+heavy_mecha right 9 shape 12 -21 272 34.0 0 0.10
+heavy_mecha right 9 px 26 19
+heavy_mecha right 9 reach 50 14
+more_mecha down 0 shape -17 -26 254 34.0 0 0.00
+more_mecha down 0 px 18 15
+more_mecha down 0 reach 50 14
+more_mecha down 1 shape -17 -26 254 34.0 0 0.00
+more_mecha down 1 px 17 12
+more_mecha down 1 reach 50 14
+more_mecha down 2 shape -17 -26 254 34.0 0 0.00
+more_mecha down 2 px 12 9
+more_mecha down 2 reach 50 14
+more_mecha down 3 shape -17 -26 254 34.0 0 0.00
+more_mecha down 3 px 9 9
+more_mecha down 3 reach 50 14
+more_mecha down 4 shape -17 -26 254 34.0 0 0.00
+more_mecha down 4 px 12 12
+more_mecha down 4 reach 50 14
+more_mecha down 5 shape -17 -26 254 34.0 0 0.00
+more_mecha down 5 px 13 13
+more_mecha down 5 reach 50 14
+more_mecha down 6 shape -17 -26 254 34.0 0 0.00
+more_mecha down 6 px 14 14
+more_mecha down 6 reach 50 14
+more_mecha up 0 shape 17 -26 286 34.0 0 0.00
+more_mecha up 0 px 24 20
+more_mecha up 0 reach 50 14
+more_mecha up 1 shape 17 -26 286 34.0 0 0.00
+more_mecha up 1 px 26 21
+more_mecha up 1 reach 50 14
+more_mecha up 2 shape 17 -26 286 34.0 0 0.00
+more_mecha up 2 px 26 21
+more_mecha up 2 reach 50 14
+more_mecha up 3 shape 17 -26 286 34.0 0 0.00
+more_mecha up 3 px 24 20
+more_mecha up 3 reach 50 14
+more_mecha up 4 shape 17 -26 286 34.0 0 0.00
+more_mecha up 4 px 19 19
+more_mecha up 4 reach 50 14
+more_mecha up 5 shape 17 -26 286 34.0 0 0.00
+more_mecha up 5 px 17 17
+more_mecha up 5 reach 50 14
+more_mecha right 0 shape 12 -19 346 34.0 0 0.00
+more_mecha right 0 px 24 20
+more_mecha right 0 reach 50 14
+more_mecha right 1 shape 11 -16 346 34.0 0 0.00
+more_mecha right 1 px 26 21
+more_mecha right 1 reach 50 14
+more_mecha right 2 shape 11 -14 346 34.0 0 0.00
+more_mecha right 2 px 26 21
+more_mecha right 2 reach 50 14
+more_mecha right 3 shape 12 -19 346 34.0 0 0.00
+more_mecha right 3 px 24 20
+more_mecha right 3 reach 50 14
+more_mecha right 4 shape 12 -21 346 34.0 0 0.00
+more_mecha right 4 px 19 19
+more_mecha right 4 reach 50 14
+more_mecha right 5 shape 12 -21 346 34.0 0 0.00
+more_mecha right 5 px 17 17
+more_mecha right 5 reach 50 14
+fall_mecha down 0 shape -17 -26 254 34.0 0 0.00
+fall_mecha down 0 px 19 16
+fall_mecha down 0 reach 50 14
+fall_mecha down 1 shape -17 -26 254 34.0 0 0.00
+fall_mecha down 1 px 14 10
+fall_mecha down 1 reach 50 14
+fall_mecha down 2 shape -17 -26 254 34.0 0 0.00
+fall_mecha down 2 px 10 10
+fall_mecha down 2 reach 50 14
+fall_mecha down 3 shape -17 -26 254 34.0 0 0.00
+fall_mecha down 3 px 14 14
+fall_mecha down 3 reach 50 14
+fall_mecha down 4 shape -7 0 113 34.0 0 0.00
+fall_mecha down 4 px 39 34
+fall_mecha down 4 reach 50 14
+fall_mecha down 5 shape -6 2 104 34.0 0 0.00
+fall_mecha down 5 px 36 31
+fall_mecha down 5 reach 50 14
+fall_mecha down 6 shape -6 2 104 34.0 0 0.00
+fall_mecha down 6 px 39 30
+fall_mecha down 6 reach 50 14
+fall_mecha down 7 shape -6 2 104 34.0 0 0.00
+fall_mecha down 7 px 46 34
+fall_mecha down 7 reach 50 14
+fall_mecha down 8 shape -6 2 104 34.0 0 0.00
+fall_mecha down 8 px 38 26
+fall_mecha down 8 reach 50 14
+fall_mecha down 9 shape -6 2 104 34.0 0 0.00
+fall_mecha down 9 px 26 19
+fall_mecha down 9 reach 50 14
+fall_mecha down 10 shape -6 2 104 34.0 0 0.00
+fall_mecha down 10 px 23 18
+fall_mecha down 10 reach 50 14
+fall_mecha down 11 shape -6 3 104 34.0 0 0.00
+fall_mecha down 11 px 17 17
+fall_mecha down 11 reach 50 14
+fall_mecha down 12 shape -6 3 104 34.0 0 0.00
+fall_mecha down 12 px 19 19
+fall_mecha down 12 reach 50 14
+fall_mecha down 13 shape -6 3 104 34.0 0 0.00
+fall_mecha down 13 px 26 21
+fall_mecha down 13 reach 50 14
+fall_mecha down 14 shape -6 3 104 34.0 0 0.00
+fall_mecha down 14 px 24 20
+fall_mecha down 14 reach 50 14
+fall_mecha down 15 shape -6 2 120 34.0 0 0.00
+fall_mecha down 15 px 17 17
+fall_mecha down 15 reach 50 14
+fall_mecha down 16 shape -8 -1 152 34.0 0 0.00
+fall_mecha down 16 px 23 18
+fall_mecha down 16 reach 50 14
+fall_mecha down 17 shape -9 -5 183 34.0 0 0.00
+fall_mecha down 17 px 26 19
+fall_mecha down 17 reach 50 14
+fall_mecha down 18 shape -10 -7 215 34.0 0 0.00
+fall_mecha down 18 px 23 18
+fall_mecha down 18 reach 50 14
+fall_mecha down 19 shape -11 -6 247 34.0 0 0.00
+fall_mecha down 19 px 17 17
+fall_mecha down 19 reach 50 14
+fall_mecha down 20 shape -11 -6 248 34.0 0 0.00
+fall_mecha down 20 px 12 10
+fall_mecha down 20 reach 50 14
+fall_mecha up 0 shape 17 -26 286 34.0 0 0.00
+fall_mecha up 0 px 24 20
+fall_mecha up 0 reach 50 14
+fall_mecha up 1 shape 17 -26 286 34.0 0 0.00
+fall_mecha up 1 px 26 21
+fall_mecha up 1 reach 50 14
+fall_mecha up 2 shape 17 -26 286 34.0 0 0.00
+fall_mecha up 2 px 24 20
+fall_mecha up 2 reach 50 14
+fall_mecha up 3 shape 17 -26 286 34.0 0 0.00
+fall_mecha up 3 px 19 19
+fall_mecha up 3 reach 50 14
+fall_mecha up 4 shape 7 -18 284 34.0 0 0.00
+fall_mecha up 4 px 45 39
+fall_mecha up 4 reach 50 14
+fall_mecha up 5 shape 6 -17 284 34.0 0 0.00
+fall_mecha up 5 px 50 35
+fall_mecha up 5 reach 50 14
+fall_mecha up 6 shape 6 -17 284 34.0 0 0.00
+fall_mecha up 6 px 47 35
+fall_mecha up 6 reach 50 14
+fall_mecha up 7 shape 6 -17 284 34.0 0 0.00
+fall_mecha up 7 px 42 31
+fall_mecha up 7 reach 50 14
+fall_mecha up 8 shape 6 -17 284 34.0 0 0.00
+fall_mecha up 8 px 45 29
+fall_mecha up 8 reach 50 14
+fall_mecha up 9 shape 6 -17 284 34.0 0 0.00
+fall_mecha up 9 px 26 19
+fall_mecha up 9 reach 50 14
+fall_mecha up 10 shape 6 -17 284 34.0 0 0.00
+fall_mecha up 10 px 23 18
+fall_mecha up 10 reach 50 14
+fall_mecha up 11 shape 6 -17 284 34.0 0 0.00
+fall_mecha up 11 px 17 17
+fall_mecha up 11 reach 50 14
+fall_mecha up 12 shape 6 -17 284 34.0 0 0.00
+fall_mecha up 12 px 19 19
+fall_mecha up 12 reach 50 14
+fall_mecha up 13 shape 6 -17 284 34.0 0 0.00
+fall_mecha up 13 px 26 21
+fall_mecha up 13 reach 50 14
+fall_mecha up 14 shape 6 -17 284 34.0 0 0.00
+fall_mecha up 14 px 24 20
+fall_mecha up 14 reach 50 14
+fall_mecha up 15 shape 6 -16 285 34.0 0 0.00
+fall_mecha up 15 px 17 17
+fall_mecha up 15 reach 50 14
+fall_mecha up 16 shape 8 -14 287 34.0 0 0.00
+fall_mecha up 16 px 23 18
+fall_mecha up 16 reach 50 14
+fall_mecha up 17 shape 9 -12 288 34.0 0 0.00
+fall_mecha up 17 px 26 19
+fall_mecha up 17 reach 50 14
+fall_mecha up 18 shape 10 -10 290 34.0 0 0.00
+fall_mecha up 18 px 23 18
+fall_mecha up 18 reach 50 14
+fall_mecha up 19 shape 11 -7 292 34.0 0 0.00
+fall_mecha up 19 px 17 17
+fall_mecha up 19 reach 50 14
+fall_mecha up 20 shape 11 -7 292 34.0 0 0.00
+fall_mecha up 20 px 12 10
+fall_mecha up 20 reach 50 14
+fall_mecha right 0 shape 11 -21 346 34.0 0 0.00
+fall_mecha right 0 px 24 20
+fall_mecha right 0 reach 50 14
+fall_mecha right 1 shape 10 -22 346 34.0 0 0.00
+fall_mecha right 1 px 26 21
+fall_mecha right 1 reach 50 14
+fall_mecha right 2 shape 7 -23 346 34.0 0 0.00
+fall_mecha right 2 px 24 20
+fall_mecha right 2 reach 50 14
+fall_mecha right 3 shape 6 -23 346 34.0 0 0.00
+fall_mecha right 3 px 19 19
+fall_mecha right 3 reach 50 14
+fall_mecha right 4 shape 8 -21 346 34.0 0 0.00
+fall_mecha right 4 px 17 17
+fall_mecha right 4 reach 50 14
+fall_mecha right 5 shape 12 -18 346 34.0 0 0.00
+fall_mecha right 5 px 17 17
+fall_mecha right 5 reach 50 14
+fall_mecha right 6 shape 20 -9 346 34.0 0 0.00
+fall_mecha right 6 px 87 51
+fall_mecha right 6 reach 50 14
+fall_mecha right 7 shape 20 -9 346 34.0 0 0.00
+fall_mecha right 7 px 73 44
+fall_mecha right 7 reach 50 14
+fall_mecha right 8 shape 20 -9 346 34.0 0 0.00
+fall_mecha right 8 px 57 36
+fall_mecha right 8 reach 50 14
+fall_mecha right 9 shape 20 -9 346 34.0 0 0.00
+fall_mecha right 9 px 49 31
+fall_mecha right 9 reach 50 14
+fall_mecha right 10 shape 20 -9 346 34.0 0 0.00
+fall_mecha right 10 px 38 27
+fall_mecha right 10 reach 50 14
+fall_mecha right 11 shape 20 -9 346 34.0 0 0.00
+fall_mecha right 11 px 17 17
+fall_mecha right 11 reach 50 14
+fall_mecha right 12 shape 20 -9 346 34.0 0 0.00
+fall_mecha right 12 px 19 19
+fall_mecha right 12 reach 50 14
+fall_mecha right 13 shape 20 -9 346 34.0 0 0.00
+fall_mecha right 13 px 26 21
+fall_mecha right 13 reach 50 14
+fall_mecha right 14 shape 20 -9 346 34.0 0 0.00
+fall_mecha right 14 px 12 10
+fall_mecha right 14 reach 50 14
+fall_mecha right 15 shape 20 -9 346 34.0 0 0.00
+fall_mecha right 15 px 12 10
+fall_mecha right 15 reach 50 14
+fall_mecha right 16 shape 19 -11 346 34.0 0 0.00
+fall_mecha right 16 px 19 16
+fall_mecha right 16 reach 50 14
+fall_mecha right 17 shape 16 -13 346 34.0 0 0.00
+fall_mecha right 17 px 24 14
+fall_mecha right 17 reach 50 14
+fall_mecha right 18 shape 13 -15 346 34.0 0 0.00
+fall_mecha right 18 px 24 13
+fall_mecha right 18 reach 50 14
+fall_mecha right 19 shape 12 -15 346 34.0 0 0.00
+fall_mecha right 19 px 17 5
+fall_mecha right 19 reach 50 14
+fall_mecha right 20 shape 12 -15 346 34.0 0 0.00
+fall_mecha right 20 px 24 12
+fall_mecha right 20 reach 50 14
+fall_mecha right 21 shape 12 -15 346 34.0 0 0.00
+fall_mecha right 21 px 25 11
+fall_mecha right 21 reach 50 14
+home_mecha down 0 shape -11 -7 224 34.0 0 0.00
+home_mecha down 0 px 24 20
+home_mecha down 0 reach 50 14
+home_mecha down 1 shape -10 -7 199 34.0 0 0.00
+home_mecha down 1 px 26 21
+home_mecha down 1 reach 50 14
+home_mecha down 2 shape -9 -5 150 34.0 0 0.00
+home_mecha down 2 px 24 20
+home_mecha down 2 reach 50 14
+home_mecha down 3 shape -8 -3 104 34.0 0 0.00
+home_mecha down 3 px 17 17
+home_mecha down 3 reach 50 14
+home_mecha down 4 shape -8 -3 104 12.7 0 0.30
+home_mecha down 4 px 17 17
+home_mecha down 4 reach 29 14
+home_mecha down 5 shape -8 -3 104 18.6 0 0.60
+home_mecha down 5 px 23 18
+home_mecha down 5 reach 35 14
+home_mecha down 6 shape -8 -3 104 31.5 0 1.00
+home_mecha down 6 px 26 19
+home_mecha down 6 reach 48 14
+home_mecha down 7 shape -8 -3 104 34.0 0 1.00
+home_mecha down 7 px 23 18
+home_mecha down 7 reach 50 14
+home_mecha down 8 shape -9 -5 136 34.0 0 1.00
+home_mecha down 8 px 17 17
+home_mecha down 8 reach 50 14
+home_mecha down 9 shape -10 -7 167 34.0 0 1.00
+home_mecha down 9 px 24 20
+home_mecha down 9 reach 50 14
+home_mecha down 10 shape -10 -7 199 34.0 0 1.00
+home_mecha down 10 px 26 21
+home_mecha down 10 reach 50 14
+home_mecha down 11 shape -11 -6 231 34.0 0 1.00
+home_mecha down 11 px 20 19
+home_mecha down 11 reach 50 14
+home_mecha up 0 shape 11 -10 291 34.0 0 0.00
+home_mecha up 0 px 24 20
+home_mecha up 0 reach 50 14
+home_mecha up 1 shape 10 -11 289 34.0 0 0.00
+home_mecha up 1 px 26 21
+home_mecha up 1 reach 50 14
+home_mecha up 2 shape 9 -14 287 34.0 0 0.00
+home_mecha up 2 px 24 20
+home_mecha up 2 reach 50 14
+home_mecha up 3 shape 8 -17 284 34.0 0 0.00
+home_mecha up 3 px 17 17
+home_mecha up 3 reach 50 14
+home_mecha up 4 shape 8 -17 284 12.7 0 0.30
+home_mecha up 4 px 17 17
+home_mecha up 4 reach 29 14
+home_mecha up 5 shape 8 -17 284 18.6 0 0.60
+home_mecha up 5 px 23 18
+home_mecha up 5 reach 35 14
+home_mecha up 6 shape 8 -17 284 31.5 0 1.00
+home_mecha up 6 px 26 19
+home_mecha up 6 reach 48 14
+home_mecha up 7 shape 8 -17 284 34.0 0 1.00
+home_mecha up 7 px 23 18
+home_mecha up 7 reach 50 14
+home_mecha up 8 shape 9 -15 286 34.0 0 1.00
+home_mecha up 8 px 17 17
+home_mecha up 8 reach 50 14
+home_mecha up 9 shape 10 -14 288 34.0 0 1.00
+home_mecha up 9 px 24 20
+home_mecha up 9 reach 50 14
+home_mecha up 10 shape 10 -12 289 34.0 0 1.00
+home_mecha up 10 px 26 21
+home_mecha up 10 reach 50 14
+home_mecha up 11 shape 11 -7 291 34.0 0 1.00
+home_mecha up 11 px 20 19
+home_mecha up 11 reach 50 14
+home_mecha right 0 shape 12 -16 346 34.0 0 0.00
+home_mecha right 0 px 24 20
+home_mecha right 0 reach 50 14
+home_mecha right 1 shape 13 -15 346 34.0 0 0.00
+home_mecha right 1 px 26 21
+home_mecha right 1 reach 50 14
+home_mecha right 2 shape 13 -14 346 34.0 0 0.00
+home_mecha right 2 px 24 20
+home_mecha right 2 reach 50 14
+home_mecha right 3 shape 14 -13 346 34.0 0 0.00
+home_mecha right 3 px 17 17
+home_mecha right 3 reach 50 14
+home_mecha right 4 shape 14 -13 346 18.6 0 0.60
+home_mecha right 4 px 23 18
+home_mecha right 4 reach 35 14
+home_mecha right 5 shape 14 -13 346 31.5 0 1.00
+home_mecha right 5 px 26 19
+home_mecha right 5 reach 48 14
+home_mecha right 6 shape 14 -13 346 34.0 0 1.00
+home_mecha right 6 px 23 18
+home_mecha right 6 reach 50 14
+home_mecha right 7 shape 13 -14 346 34.0 0 1.00
+home_mecha right 7 px 17 17
+home_mecha right 7 reach 50 14
+home_mecha right 8 shape 12 -16 346 34.0 0 1.00
+home_mecha right 8 px 24 20
+home_mecha right 8 reach 50 14
+home_mecha right 9 shape 12 -16 346 34.0 0 1.00
+home_mecha right 9 px 26 21
+home_mecha right 9 reach 50 14
+home_mecha right 10 shape 12 -15 346 34.0 0 1.00
+home_mecha right 10 px 12 10
+home_mecha right 10 reach 50 14
+heavy_imp down 0 shape -11 -7 224 26.5 0 0.00
+heavy_imp down 0 px 0 0
+heavy_imp down 0 reach 43 14
+heavy_imp down 1 shape -11 -7 199 26.5 0 0.00
+heavy_imp down 1 px 0 0
+heavy_imp down 1 reach 43 14
+heavy_imp down 2 shape -11 -8 150 26.5 0 0.00
+heavy_imp down 2 px 0 0
+heavy_imp down 2 reach 43 14
+heavy_imp down 3 shape -12 -9 126 26.5 0 0.00
+heavy_imp down 3 px 0 0
+heavy_imp down 3 reach 43 14
+heavy_imp down 4 shape -6 3 104 26.5 0 0.00
+heavy_imp down 4 px 24 14
+heavy_imp down 4 reach 43 14
+heavy_imp down 5 shape -6 3 104 26.5 0 0.00
+heavy_imp down 5 px 25 15
+heavy_imp down 5 reach 43 14
+heavy_imp down 6 shape -6 3 104 26.5 0 0.00
+heavy_imp down 6 px 23 14
+heavy_imp down 6 reach 43 14
+heavy_imp down 7 shape -6 3 104 26.5 0 0.00
+heavy_imp down 7 px 19 16
+heavy_imp down 7 reach 43 14
+heavy_imp down 8 shape -6 2 104 26.5 0 0.00
+heavy_imp down 8 px 6 5
+heavy_imp down 8 reach 43 14
+heavy_imp down 9 shape -7 1 104 26.5 0 0.00
+heavy_imp down 9 px 0 0
+heavy_imp down 9 reach 43 14
+heavy_imp down 10 shape -7 1 104 26.5 0 0.00
+heavy_imp down 10 px 0 0
+heavy_imp down 10 reach 43 14
+heavy_imp down 11 shape -7 1 104 26.5 0 0.00
+heavy_imp down 11 px 0 0
+heavy_imp down 11 reach 43 14
+heavy_imp up 0 shape 11 -10 291 26.5 0 0.00
+heavy_imp up 0 px 0 0
+heavy_imp up 0 reach 43 14
+heavy_imp up 1 shape 11 -11 289 26.5 0 0.00
+heavy_imp up 1 px 0 0
+heavy_imp up 1 reach 43 14
+heavy_imp up 2 shape 11 -11 287 26.5 0 0.00
+heavy_imp up 2 px 0 0
+heavy_imp up 2 reach 43 14
+heavy_imp up 3 shape 12 -11 285 26.5 0 0.00
+heavy_imp up 3 px 0 0
+heavy_imp up 3 reach 43 14
+heavy_imp up 4 shape 6 -16 284 26.5 0 0.00
+heavy_imp up 4 px 8 8
+heavy_imp up 4 reach 43 14
+heavy_imp up 5 shape 6 -17 284 26.5 0 0.00
+heavy_imp up 5 px 13 12
+heavy_imp up 5 reach 43 14
+heavy_imp up 6 shape 6 -17 284 26.5 0 0.00
+heavy_imp up 6 px 5 5
+heavy_imp up 6 reach 43 14
+heavy_imp up 7 shape 6 -16 284 26.5 0 0.00
+heavy_imp up 7 px 2 2
+heavy_imp up 7 reach 43 14
+heavy_imp up 8 shape 6 -16 284 26.5 0 0.00
+heavy_imp up 8 px 1 1
+heavy_imp up 8 reach 43 14
+heavy_imp up 9 shape 7 -15 284 26.5 0 0.00
+heavy_imp up 9 px 0 0
+heavy_imp up 9 reach 43 14
+heavy_imp up 10 shape 7 -15 284 26.5 0 0.00
+heavy_imp up 10 px 0 0
+heavy_imp up 10 reach 43 14
+heavy_imp up 11 shape 7 -14 284 26.5 0 0.00
+heavy_imp up 11 px 0 0
+heavy_imp up 11 reach 43 14
+heavy_imp right 0 shape 11 -16 346 26.5 0 0.00
+heavy_imp right 0 px 0 0
+heavy_imp right 0 reach 43 14
+heavy_imp right 1 shape 9 -15 346 26.5 0 0.00
+heavy_imp right 1 px 0 0
+heavy_imp right 1 reach 43 14
+heavy_imp right 2 shape 5 -13 346 26.5 0 0.00
+heavy_imp right 2 px 0 0
+heavy_imp right 2 reach 43 14
+heavy_imp right 3 shape 4 -13 346 26.5 0 0.00
+heavy_imp right 3 px 0 0
+heavy_imp right 3 reach 43 14
+heavy_imp right 4 shape 6 -13 346 26.5 0 0.00
+heavy_imp right 4 px 0 0
+heavy_imp right 4 reach 43 14
+heavy_imp right 5 shape 10 -12 346 26.5 0 0.00
+heavy_imp right 5 px 0 0
+heavy_imp right 5 reach 43 14
+heavy_imp right 6 shape 20 -9 346 26.5 0 0.00
+heavy_imp right 6 px 78 34
+heavy_imp right 6 reach 43 14
+heavy_imp right 7 shape 20 -9 346 26.5 0 0.00
+heavy_imp right 7 px 47 26
+heavy_imp right 7 reach 43 14
+heavy_imp right 8 shape 19 -9 346 26.5 0 0.00
+heavy_imp right 8 px 17 12
+heavy_imp right 8 reach 43 14
+heavy_imp right 9 shape 18 -9 346 26.5 0 0.00
+heavy_imp right 9 px 0 0
+heavy_imp right 9 reach 43 14
+heavy_imp right 10 shape 17 -9 346 26.5 0 0.00
+heavy_imp right 10 px 6 6
+heavy_imp right 10 reach 43 14
+heavy_imp right 11 shape 17 -9 346 26.5 0 0.00
+heavy_imp right 11 px 0 0
+heavy_imp right 11 reach 43 14
+sting_imp down 0 shape -7 1 104 26.5 0 0.00
+sting_imp down 0 px 0 0
+sting_imp down 0 reach 43 14
+sting_imp down 1 shape -7 1 104 26.5 0 0.00
+sting_imp down 1 px 0 0
+sting_imp down 1 reach 43 14
+sting_imp down 2 shape -7 2 104 26.5 0 0.00
+sting_imp down 2 px 0 0
+sting_imp down 2 reach 43 14
+sting_imp down 3 shape -7 2 104 26.5 0 0.00
+sting_imp down 3 px 0 0
+sting_imp down 3 reach 43 14
+sting_imp down 4 shape -7 2 104 26.5 0 0.00
+sting_imp down 4 px 0 0
+sting_imp down 4 reach 43 14
+sting_imp down 5 shape -7 2 104 26.5 0 0.00
+sting_imp down 5 px 0 0
+sting_imp down 5 reach 43 14
+sting_imp down 6 shape -7 2 104 26.5 0 0.00
+sting_imp down 6 px 0 0
+sting_imp down 6 reach 43 14
+sting_imp down 7 shape -7 2 104 26.5 0 0.00
+sting_imp down 7 px 0 0
+sting_imp down 7 reach 43 14
+sting_imp down 8 shape -7 2 104 26.5 0 0.00
+sting_imp down 8 px 0 0
+sting_imp down 8 reach 43 14
+sting_imp down 9 shape -7 1 104 26.5 0 0.00
+sting_imp down 9 px 0 0
+sting_imp down 9 reach 43 14
+sting_imp down 10 shape -7 1 104 26.5 0 0.00
+sting_imp down 10 px 0 0
+sting_imp down 10 reach 43 14
+sting_imp down 11 shape -7 1 104 26.5 0 0.00
+sting_imp down 11 px 0 0
+sting_imp down 11 reach 43 14
+sting_imp up 0 shape 7 -14 284 26.5 0 0.00
+sting_imp up 0 px 0 0
+sting_imp up 0 reach 43 14
+sting_imp up 1 shape 7 -14 284 26.5 0 0.00
+sting_imp up 1 px 0 0
+sting_imp up 1 reach 43 14
+sting_imp up 2 shape 7 -14 284 26.5 0 0.00
+sting_imp up 2 px 0 0
+sting_imp up 2 reach 43 14
+sting_imp up 3 shape 7 -14 284 26.5 0 0.00
+sting_imp up 3 px 0 0
+sting_imp up 3 reach 43 14
+sting_imp up 4 shape 7 -14 284 26.5 0 0.00
+sting_imp up 4 px 0 0
+sting_imp up 4 reach 43 14
+sting_imp up 5 shape 7 -14 284 26.5 0 0.00
+sting_imp up 5 px 0 0
+sting_imp up 5 reach 43 14
+sting_imp up 6 shape 7 -14 284 26.5 0 0.00
+sting_imp up 6 px 0 0
+sting_imp up 6 reach 43 14
+sting_imp up 7 shape 7 -14 284 26.5 0 0.00
+sting_imp up 7 px 0 0
+sting_imp up 7 reach 43 14
+sting_imp up 8 shape 7 -14 284 26.5 0 0.00
+sting_imp up 8 px 0 0
+sting_imp up 8 reach 43 14
+sting_imp up 9 shape 7 -14 284 26.5 0 0.00
+sting_imp up 9 px 0 0
+sting_imp up 9 reach 43 14
+sting_imp up 10 shape 7 -14 284 26.5 0 0.00
+sting_imp up 10 px 0 0
+sting_imp up 10 reach 43 14
+sting_imp up 11 shape 7 -14 284 26.5 0 0.00
+sting_imp up 11 px 0 0
+sting_imp up 11 reach 43 14
+sting_imp right 0 shape 17 -9 346 26.5 0 0.00
+sting_imp right 0 px 0 0
+sting_imp right 0 reach 43 14
+sting_imp right 1 shape 17 -9 346 26.5 0 0.00
+sting_imp right 1 px 0 0
+sting_imp right 1 reach 43 14
+sting_imp right 2 shape 17 -9 346 26.5 0 0.00
+sting_imp right 2 px 0 0
+sting_imp right 2 reach 43 14
+sting_imp right 3 shape 17 -9 346 26.5 0 0.00
+sting_imp right 3 px 0 0
+sting_imp right 3 reach 43 14
+sting_imp right 4 shape 17 -9 346 26.5 0 0.00
+sting_imp right 4 px 0 0
+sting_imp right 4 reach 43 14
+sting_imp right 5 shape 17 -9 346 26.5 0 0.00
+sting_imp right 5 px 0 0
+sting_imp right 5 reach 43 14
+sting_imp right 6 shape 17 -9 346 26.5 0 0.00
+sting_imp right 6 px 0 0
+sting_imp right 6 reach 43 14
+sting_imp right 7 shape 17 -9 346 26.5 0 0.00
+sting_imp right 7 px 0 0
+sting_imp right 7 reach 43 14
+sting_imp right 8 shape 17 -9 346 26.5 0 0.00
+sting_imp right 8 px 0 0
+sting_imp right 8 reach 43 14
+sting_imp right 9 shape 17 -9 346 26.5 0 0.00
+sting_imp right 9 px 0 0
+sting_imp right 9 reach 43 14
+sting_imp right 10 shape 17 -9 346 26.5 0 0.00
+sting_imp right 10 px 0 0
+sting_imp right 10 reach 43 14
+sting_imp right 11 shape 17 -9 346 26.5 0 0.00
+sting_imp right 11 px 0 0
+sting_imp right 11 reach 43 14
+throw_imp down 0 shape -7 1 104 26.5 0 0.00
+throw_imp down 0 px 0 0
+throw_imp down 0 reach 43 14
+throw_imp down 1 shape -8 -3 104 26.5 0 0.00
+throw_imp down 1 px 0 0
+throw_imp down 1 reach 43 14
+throw_imp down 2 shape -11 -12 104 26.5 0 0.00
+throw_imp down 2 px 0 0
+throw_imp down 2 reach 43 14
+throw_imp down 3 shape -12 -17 104 26.5 0 0.00
+throw_imp down 3 px 0 0
+throw_imp down 3 reach 43 14
+throw_imp down 4 shape -7 -3 104 26.5 0 0.00
+throw_imp down 4 px 20 11
+throw_imp down 4 reach 43 14
+throw_imp down 5 shape -6 -2 104 26.5 0 0.00
+throw_imp down 5 px 22 14
+throw_imp down 5 reach 43 14
+throw_imp down 6 shape -6 -1 104 26.5 0 0.00
+throw_imp down 6 px 25 16
+throw_imp down 6 reach 43 14
+throw_imp down 7 shape -6 -1 104 26.5 0 0.00
+throw_imp down 7 px 18 13
+throw_imp down 7 reach 43 14
+throw_imp down 8 shape -6 -2 104 26.5 0 0.00
+throw_imp down 8 px 8 7
+throw_imp down 8 reach 43 14
+throw_imp down 9 shape -6 -2 104 26.5 0 0.00
+throw_imp down 9 px 0 0
+throw_imp down 9 reach 43 14
+throw_imp down 10 shape -6 -2 104 26.5 0 0.00
+throw_imp down 10 px 0 0
+throw_imp down 10 reach 43 14
+throw_imp down 11 shape -7 -2 104 26.5 0 0.00
+throw_imp down 11 px 0 0
+throw_imp down 11 reach 43 14
+throw_imp down 12 shape -7 -3 104 26.5 0 0.00
+throw_imp down 12 px 0 0
+throw_imp down 12 reach 43 14
+throw_imp down 13 shape -8 -3 104 26.5 0 0.00
+throw_imp down 13 px 0 0
+throw_imp down 13 reach 43 14
+throw_imp down 14 shape -8 -3 104 26.5 0 0.00
+throw_imp down 14 px 0 0
+throw_imp down 14 reach 43 14
+throw_imp down 15 shape -9 -6 136 26.5 0 0.00
+throw_imp down 15 px 0 0
+throw_imp down 15 reach 43 14
+throw_imp down 16 shape -10 -7 167 26.5 0 0.00
+throw_imp down 16 px 0 0
+throw_imp down 16 reach 43 14
+throw_imp down 17 shape -10 -7 199 26.5 0 0.00
+throw_imp down 17 px 0 0
+throw_imp down 17 reach 43 14
+throw_imp down 18 shape -11 -6 231 26.5 0 0.00
+throw_imp down 18 px 0 0
+throw_imp down 18 reach 43 14
+throw_imp up 0 shape 7 -15 284 26.5 0 0.00
+throw_imp up 0 px 0 0
+throw_imp up 0 reach 43 14
+throw_imp up 1 shape 8 -15 284 26.5 0 0.00
+throw_imp up 1 px 0 0
+throw_imp up 1 reach 43 14
+throw_imp up 2 shape 11 -16 284 26.5 0 0.00
+throw_imp up 2 px 0 0
+throw_imp up 2 reach 43 14
+throw_imp up 3 shape 12 -17 284 26.5 0 0.00
+throw_imp up 3 px 0 0
+throw_imp up 3 reach 43 14
+throw_imp up 4 shape 7 -22 284 26.5 0 0.00
+throw_imp up 4 px 19 13
+throw_imp up 4 reach 43 14
+throw_imp up 5 shape 6 -23 284 26.5 0 0.00
+throw_imp up 5 px 22 16
+throw_imp up 5 reach 43 14
+throw_imp up 6 shape 6 -23 284 26.5 0 0.00
+throw_imp up 6 px 22 15
+throw_imp up 6 reach 43 14
+throw_imp up 7 shape 6 -22 284 26.5 0 0.00
+throw_imp up 7 px 11 9
+throw_imp up 7 reach 43 14
+throw_imp up 8 shape 6 -22 284 26.5 0 0.00
+throw_imp up 8 px 12 9
+throw_imp up 8 reach 43 14
+throw_imp up 9 shape 6 -22 284 26.5 0 0.00
+throw_imp up 9 px 0 0
+throw_imp up 9 reach 43 14
+throw_imp up 10 shape 6 -21 284 26.5 0 0.00
+throw_imp up 10 px 0 0
+throw_imp up 10 reach 43 14
+throw_imp up 11 shape 7 -20 284 26.5 0 0.00
+throw_imp up 11 px 0 0
+throw_imp up 11 reach 43 14
+throw_imp up 12 shape 7 -18 284 26.5 0 0.00
+throw_imp up 12 px 0 0
+throw_imp up 12 reach 43 14
+throw_imp up 13 shape 8 -17 284 26.5 0 0.00
+throw_imp up 13 px 0 0
+throw_imp up 13 reach 43 14
+throw_imp up 14 shape 8 -17 284 26.5 0 0.00
+throw_imp up 14 px 0 0
+throw_imp up 14 reach 43 14
+throw_imp up 15 shape 9 -16 286 26.5 0 0.00
+throw_imp up 15 px 0 0
+throw_imp up 15 reach 43 14
+throw_imp up 16 shape 10 -14 288 26.5 0 0.00
+throw_imp up 16 px 0 0
+throw_imp up 16 reach 43 14
+throw_imp up 17 shape 10 -12 289 26.5 0 0.00
+throw_imp up 17 px 0 0
+throw_imp up 17 reach 43 14
+throw_imp up 18 shape 11 -7 291 26.5 0 0.00
+throw_imp up 18 px 0 0
+throw_imp up 18 reach 43 14
+throw_imp right 0 shape 16 -10 346 26.5 0 0.00
+throw_imp right 0 px 0 0
+throw_imp right 0 reach 43 14
+throw_imp right 1 shape 13 -12 346 26.5 0 0.00
+throw_imp right 1 px 0 0
+throw_imp right 1 reach 43 14
+throw_imp right 2 shape 6 -17 346 26.5 0 0.00
+throw_imp right 2 px 0 0
+throw_imp right 2 reach 43 14
+throw_imp right 3 shape 2 -20 346 26.5 0 0.00
+throw_imp right 3 px 0 0
+throw_imp right 3 reach 43 14
+throw_imp right 4 shape 4 -19 346 26.5 0 0.00
+throw_imp right 4 px 0 0
+throw_imp right 4 reach 43 14
+throw_imp right 5 shape 9 -18 346 26.5 0 0.00
+throw_imp right 5 px 0 0
+throw_imp right 5 reach 43 14
+throw_imp right 6 shape 21 -15 346 26.5 0 0.00
+throw_imp right 6 px 90 38
+throw_imp right 6 reach 43 14
+throw_imp right 7 shape 21 -15 346 26.5 0 0.00
+throw_imp right 7 px 70 32
+throw_imp right 7 reach 43 14
+throw_imp right 8 shape 20 -15 346 26.5 0 0.00
+throw_imp right 8 px 35 21
+throw_imp right 8 reach 43 14
+throw_imp right 9 shape 20 -15 346 26.5 0 0.00
+throw_imp right 9 px 24 14
+throw_imp right 9 reach 43 14
+throw_imp right 10 shape 19 -14 346 26.5 0 0.00
+throw_imp right 10 px 12 7
+throw_imp right 10 reach 43 14
+throw_imp right 11 shape 18 -14 346 26.5 0 0.00
+throw_imp right 11 px 0 0
+throw_imp right 11 reach 43 14
+throw_imp right 12 shape 16 -14 346 26.5 0 0.00
+throw_imp right 12 px 0 0
+throw_imp right 12 reach 43 14
+throw_imp right 13 shape 15 -13 346 26.5 0 0.00
+throw_imp right 13 px 0 0
+throw_imp right 13 reach 43 14
+throw_imp right 14 shape 14 -13 346 26.5 0 0.00
+throw_imp right 14 px 0 0
+throw_imp right 14 reach 43 14
+throw_imp right 15 shape 13 -14 346 26.5 0 0.00
+throw_imp right 15 px 0 0
+throw_imp right 15 reach 43 14
+throw_imp right 16 shape 12 -15 346 26.5 0 0.00
+throw_imp right 16 px 0 0
+throw_imp right 16 reach 43 14
+throw_imp right 17 shape 12 -15 346 26.5 0 0.00
+throw_imp right 17 px 0 0
+throw_imp right 17 reach 43 14
+throw_imp right 18 shape 12 -15 346 26.5 0 0.00
+throw_imp right 18 px 0 0
+throw_imp right 18 reach 43 14
+miss_imp down 0 shape -6 2 104 26.5 0 0.00
+miss_imp down 0 px 0 0
+miss_imp down 0 reach 43 14
+miss_imp down 1 shape -6 3 104 26.5 0 0.00
+miss_imp down 1 px 0 0
+miss_imp down 1 reach 43 14
+miss_imp down 2 shape -6 3 104 26.5 0 0.00
+miss_imp down 2 px 0 0
+miss_imp down 2 reach 43 14
+miss_imp down 3 shape -6 3 104 26.5 0 0.00
+miss_imp down 3 px 0 0
+miss_imp down 3 reach 43 14
+miss_imp down 4 shape -6 3 104 26.5 0 0.00
+miss_imp down 4 px 0 0
+miss_imp down 4 reach 43 14
+miss_imp down 5 shape -6 3 104 26.5 0 0.00
+miss_imp down 5 px 0 0
+miss_imp down 5 reach 43 14
+miss_imp down 6 shape -6 3 120 26.5 0 0.00
+miss_imp down 6 px 0 0
+miss_imp down 6 reach 43 14
+miss_imp down 7 shape -8 0 152 26.5 0 0.00
+miss_imp down 7 px 0 0
+miss_imp down 7 reach 43 14
+miss_imp down 8 shape -10 -5 183 26.5 0 0.00
+miss_imp down 8 px 0 0
+miss_imp down 8 reach 43 14
+miss_imp down 9 shape -10 -7 215 26.5 0 0.00
+miss_imp down 9 px 0 0
+miss_imp down 9 reach 43 14
+miss_imp down 10 shape -11 -6 247 26.5 0 0.00
+miss_imp down 10 px 0 0
+miss_imp down 10 reach 43 14
+miss_imp down 11 shape -11 -6 248 26.5 0 0.00
+miss_imp down 11 px 0 0
+miss_imp down 11 reach 43 14
+miss_imp up 0 shape 6 -14 284 26.5 0 0.00
+miss_imp up 0 px 0 0
+miss_imp up 0 reach 43 14
+miss_imp up 1 shape 6 -14 284 26.5 0 0.00
+miss_imp up 1 px 0 0
+miss_imp up 1 reach 43 14
+miss_imp up 2 shape 6 -14 284 26.5 0 0.00
+miss_imp up 2 px 0 0
+miss_imp up 2 reach 43 14
+miss_imp up 3 shape 6 -14 284 26.5 0 0.00
+miss_imp up 3 px 0 0
+miss_imp up 3 reach 43 14
+miss_imp up 4 shape 6 -14 284 26.5 0 0.00
+miss_imp up 4 px 0 0
+miss_imp up 4 reach 43 14
+miss_imp up 5 shape 6 -14 284 26.5 0 0.00
+miss_imp up 5 px 0 0
+miss_imp up 5 reach 43 14
+miss_imp up 6 shape 6 -13 285 26.5 0 0.00
+miss_imp up 6 px 0 0
+miss_imp up 6 reach 43 14
+miss_imp up 7 shape 8 -13 287 26.5 0 0.00
+miss_imp up 7 px 0 0
+miss_imp up 7 reach 43 14
+miss_imp up 8 shape 10 -12 288 26.5 0 0.00
+miss_imp up 8 px 0 0
+miss_imp up 8 reach 43 14
+miss_imp up 9 shape 10 -10 290 26.5 0 0.00
+miss_imp up 9 px 0 0
+miss_imp up 9 reach 43 14
+miss_imp up 10 shape 11 -7 292 26.5 0 0.00
+miss_imp up 10 px 0 0
+miss_imp up 10 reach 43 14
+miss_imp up 11 shape 11 -7 292 26.5 0 0.00
+miss_imp up 11 px 0 0
+miss_imp up 11 reach 43 14
+miss_imp right 0 shape 18 -8 346 26.5 0 0.00
+miss_imp right 0 px 0 0
+miss_imp right 0 reach 43 14
+miss_imp right 1 shape 19 -8 346 26.5 0 0.00
+miss_imp right 1 px 0 0
+miss_imp right 1 reach 43 14
+miss_imp right 2 shape 19 -7 346 26.5 0 0.00
+miss_imp right 2 px 0 0
+miss_imp right 2 reach 43 14
+miss_imp right 3 shape 19 -7 346 26.5 0 0.00
+miss_imp right 3 px 0 0
+miss_imp right 3 reach 43 14
+miss_imp right 4 shape 19 -7 346 26.5 0 0.00
+miss_imp right 4 px 0 0
+miss_imp right 4 reach 43 14
+miss_imp right 5 shape 19 -7 346 26.5 0 0.00
+miss_imp right 5 px 0 0
+miss_imp right 5 reach 43 14
+miss_imp right 6 shape 19 -7 346 26.5 0 0.00
+miss_imp right 6 px 0 0
+miss_imp right 6 reach 43 14
+miss_imp right 7 shape 18 -9 346 26.5 0 0.00
+miss_imp right 7 px 0 0
+miss_imp right 7 reach 43 14
+miss_imp right 8 shape 15 -13 346 26.5 0 0.00
+miss_imp right 8 px 0 0
+miss_imp right 8 reach 43 14
+miss_imp right 9 shape 12 -16 346 26.5 0 0.00
+miss_imp right 9 px 0 0
+miss_imp right 9 reach 43 14
+miss_imp right 10 shape 12 -15 346 26.5 0 0.00
+miss_imp right 10 px 0 0
+miss_imp right 10 reach 43 14
+miss_imp right 11 shape 12 -15 346 26.5 0 0.00
+miss_imp right 11 px 0 0
+miss_imp right 11 reach 43 14
+catch_beekeeper down 0 shape -11 -7 138 31.9 0 1.00
+catch_beekeeper down 0 px 12 10
+catch_beekeeper down 0 reach 18 14
+catch_beekeeper down 1 shape -10 -7 137 31.9 0 1.00
+catch_beekeeper down 1 px 25 16
+catch_beekeeper down 1 reach 19 14
+catch_beekeeper down 2 shape -10 -6 136 31.8 0 1.00
+catch_beekeeper down 2 px 24 13
+catch_beekeeper down 2 reach 20 14
+catch_beekeeper down 3 shape -11 -7 135 31.8 0 1.00
+catch_beekeeper down 3 px 17 5
+catch_beekeeper down 3 reach 19 14
+catch_beekeeper down 4 shape -11 -7 137 31.9 0 1.00
+catch_beekeeper down 4 px 19 11
+catch_beekeeper down 4 reach 19 14
+catch_beekeeper down 5 shape -11 -7 139 31.9 0 1.00
+catch_beekeeper down 5 px 8 7
+catch_beekeeper down 5 reach 18 14
+catch_beekeeper down 6 shape -11 -7 142 32.0 0 1.00
+catch_beekeeper down 6 px 0 0
+catch_beekeeper down 6 reach 17 14
+catch_beekeeper up 0 shape 11 -9 11 32.6 0 1.00
+catch_beekeeper up 0 px 12 10
+catch_beekeeper up 0 reach 18 14
+catch_beekeeper up 1 shape 10 -10 5 32.2 0 1.00
+catch_beekeeper up 1 px 25 16
+catch_beekeeper up 1 reach 20 14
+catch_beekeeper up 2 shape 10 -11 2 32.1 0 1.00
+catch_beekeeper up 2 px 26 13
+catch_beekeeper up 2 reach 22 14
+catch_beekeeper up 3 shape 11 -10 2 32.0 0 1.00
+catch_beekeeper up 3 px 17 5
+catch_beekeeper up 3 reach 21 14
+catch_beekeeper up 4 shape 11 -8 7 32.2 0 1.00
+catch_beekeeper up 4 px 23 13
+catch_beekeeper up 4 reach 18 14
+catch_beekeeper up 5 shape 11 -8 14 32.0 0 1.00
+catch_beekeeper up 5 px 6 6
+catch_beekeeper up 5 reach 16 14
+catch_beekeeper up 6 shape 11 -8 23 32.3 0 1.00
+catch_beekeeper up 6 px 2 2
+catch_beekeeper up 6 reach 13 14
+catch_beekeeper right 0 shape 11 -14 36 31.4 0 1.00
+catch_beekeeper right 0 px 24 20
+catch_beekeeper right 0 reach 38 14
+catch_beekeeper right 1 shape 10 -13 34 31.6 0 1.00
+catch_beekeeper right 1 px 26 21
+catch_beekeeper right 1 reach 38 14
+catch_beekeeper right 2 shape 10 -13 34 31.6 0 1.00
+catch_beekeeper right 2 px 24 20
+catch_beekeeper right 2 reach 38 14
+catch_beekeeper right 3 shape 11 -14 33 31.6 0 1.00
+catch_beekeeper right 3 px 17 17
+catch_beekeeper right 3 reach 39 14
+catch_beekeeper right 4 shape 12 -16 35 31.6 0 1.00
+catch_beekeeper right 4 px 23 18
+catch_beekeeper right 4 reach 40 14
+catch_beekeeper right 5 shape 12 -16 37 31.4 0 1.00
+catch_beekeeper right 5 px 26 19
+catch_beekeeper right 5 reach 39 14
+catch_beekeeper right 6 shape 12 -16 39 31.2 0 1.00
+catch_beekeeper right 6 px 23 18
+catch_beekeeper right 6 reach 39 14
+up_skeleton down 0 shape 0 0 254 16.4 0 1
+up_skeleton up 0 shape 0 0 286 16.4 0 1
+up_skeleton right 0 shape 0 0 284 16.4 0 1
+up_berserker down 0 shape 0 0 254 21.6 0 1
+up_berserker up 0 shape 0 0 286 21.6 0 1
+up_berserker right 0 shape 0 0 284 21.6 0 1
+up_headless down 0 shape 0 0 254 16.4 0 1
+up_headless up 0 shape 0 0 286 16.4 0 1
+up_headless right 0 shape 0 0 284 16.4 0 1
+up_beekeeper down 0 shape 0 0 254 18.2 0 1
+up_beekeeper up 0 shape 0 0 286 18.2 0 1
+up_beekeeper right 0 shape 0 0 284 18.2 0 1
+up_mecha down 0 shape 0 0 254 27.2 0 1
+up_mecha up 0 shape 0 0 286 27.2 0 1
+up_mecha right 0 shape 0 0 284 27.2 0 1
+up_hellhound down 0 shape 0 0 254 16.4 0 1
+up_hellhound up 0 shape 0 0 286 16.4 0 1
+up_hellhound right 0 shape 0 0 284 16.4 0 1
+up_hag down 0 shape 0 0 254 17.0 0 1
+up_hag up 0 shape 0 0 286 17.0 0 1
+up_hag right 0 shape 0 0 284 17.0 0 1

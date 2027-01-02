@@ -1,0 +1,2708 @@
+body 0 653 563 22 29
+body 1 675 563 22 29
+body 2 359 621 22 28
+body 3 381 621 22 28
+body 4 697 563 22 29
+body 5 719 563 22 29
+body 6 403 621 22 28
+body 7 425 621 22 28
+body 8 216 563 23 29
+body 9 239 563 23 29
+body 10 290 621 23 28
+body 11 313 621 23 28
+body 12 234 534 25 29
+body 13 869 505 26 29
+body 14 140 505 27 29
+body 15 90 329 29 30
+body 16 119 329 29 30
+body 17 406 299 30 30
+body 18 436 299 30 30
+body 19 148 329 29 30
+body 20 351 329 28 30
+body 21 790 329 26 30
+body 22 350 359 24 30
+body 23 614 359 23 30
+body 24 637 359 23 30
+body 25 262 563 23 29
+body 26 734 534 24 29
+body 27 259 534 25 29
+body 28 895 505 26 29
+body 29 167 505 27 29
+body 30 177 329 29 30
+body 31 206 329 29 30
+body 32 466 299 30 30
+body 33 496 299 30 30
+body 34 235 329 29 30
+body 35 379 329 28 30
+body 36 816 329 26 30
+body 37 374 359 24 30
+body 38 660 359 23 30
+body 39 683 359 23 30
+body 40 706 359 23 30
+body 41 285 563 23 29
+body 42 758 534 24 29
+body 43 0 359 25 30
+body 44 842 329 26 30
+body 45 407 329 28 30
+body 46 945 115 29 31
+body 47 465 115 30 31
+body 48 495 115 30 31
+body 49 525 115 30 31
+body 50 974 115 29 31
+body 51 319 146 28 31
+body 52 714 177 26 31
+body 53 844 177 25 31
+body 54 969 177 24 31
+body 55 993 177 24 31
+body 56 398 359 24 30
+body 57 422 359 24 30
+body 58 25 359 25 30
+body 59 868 329 26 30
+body 60 435 329 28 30
+body 61 0 146 29 31
+body 62 555 115 30 31
+body 63 585 115 30 31
+body 64 615 115 30 31
+body 65 29 146 29 31
+body 66 347 146 28 31
+body 67 740 177 26 31
+body 68 869 177 25 31
+body 69 0 208 24 31
+body 70 24 208 24 31
+body 71 48 208 24 31
+body 72 446 359 24 30
+body 73 470 359 24 30
+body 74 240 476 29 29
+body 75 269 476 29 29
+body 76 933 447 30 29
+body 77 716 447 31 29
+body 78 396 447 32 29
+body 79 428 447 32 29
+body 80 460 447 32 29
+body 81 492 447 32 29
+body 82 524 447 32 29
+body 83 747 447 31 29
+body 84 963 447 30 29
+body 85 993 447 30 29
+body 86 298 476 29 29
+body 87 327 476 29 29
+body 88 559 476 28 29
+body 89 921 505 26 29
+body 90 194 505 27 29
+body 91 587 476 28 29
+body 92 526 299 30 30
+body 93 96 299 31 30
+body 94 127 299 31 30
+body 95 158 299 31 30
+body 96 556 299 30 30
+body 97 264 329 29 30
+body 98 547 329 27 30
+body 99 894 329 26 30
+body 100 50 359 25 30
+body 101 494 359 24 30
+body 102 284 534 25 29
+body 103 309 534 25 29
+body 104 947 505 26 29
+body 105 221 505 27 29
+body 106 615 476 28 29
+body 107 586 299 30 30
+body 108 189 299 31 30
+body 109 220 299 31 30
+body 110 251 299 31 30
+body 111 616 299 30 30
+body 112 293 329 29 30
+body 113 574 329 27 30
+body 114 920 329 26 30
+body 115 75 359 25 30
+body 116 518 359 24 30
+body 117 100 359 25 30
+body 118 334 534 25 29
+body 119 359 534 25 29
+body 120 125 359 25 30
+body 121 601 329 27 30
+body 122 463 329 28 30
+body 123 645 115 30 31
+body 124 922 83 31 31
+body 125 953 83 31 31
+body 126 984 83 31 31
+body 127 675 115 30 31
+body 128 58 146 29 31
+body 129 336 177 27 31
+body 130 766 177 26 31
+body 131 894 177 25 31
+body 132 72 208 24 31
+body 133 150 359 25 30
+body 134 175 359 25 30
+body 135 200 359 25 30
+body 136 628 329 27 30
+body 137 491 329 28 30
+body 138 705 115 30 31
+body 139 0 115 31 31
+body 140 31 115 31 31
+body 141 62 115 31 31
+body 142 735 115 30 31
+body 143 87 146 29 31
+body 144 363 177 27 31
+body 145 792 177 26 31
+body 146 919 177 25 31
+body 147 96 208 24 31
+body 148 944 177 25 31
+body 149 225 359 25 30
+body 150 250 359 25 30
+body 151 0 447 33 29
+body 152 644 418 34 29
+body 153 678 418 34 29
+body 154 399 418 35 29
+body 155 111 418 36 29
+body 156 147 418 36 29
+body 157 784 389 37 29
+body 158 821 389 37 29
+body 159 183 418 36 29
+body 160 219 418 36 29
+body 161 434 418 35 29
+body 162 712 418 34 29
+body 163 33 447 33 29
+body 164 66 447 33 29
+body 165 99 447 33 29
+body 166 542 359 24 30
+body 167 301 208 21 31
+body 168 213 208 22 31
+body 169 322 208 21 31
+body 170 343 208 21 31
+body 171 235 208 22 31
+body 172 110 592 21 29
+body 173 782 534 24 29
+body 174 131 592 21 29
+body 175 152 592 21 29
+body 176 173 592 21 29
+body 177 579 621 21 28
+body 178 447 621 22 28
+body 179 194 592 21 29
+body 180 746 418 34 29
+body 181 0 476 30 29
+body 182 643 476 28 29
+body 183 308 563 23 29
+body 184 741 563 22 29
+body 185 763 563 22 29
+body 186 785 563 22 29
+body 187 215 592 21 29
+body 188 236 592 21 29
+body 189 807 563 22 29
+body 190 806 534 24 29
+body 191 203 703 26 25
+body 192 143 703 32 25
+body 193 600 649 34 27
+body 194 805 239 34 30
+body 195 905 269 32 30
+body 196 937 269 32 30
+body 197 969 269 32 30
+body 198 282 299 31 30
+body 199 116 146 29 31
+body 200 145 146 29 31
+body 201 390 177 27 31
+body 202 120 208 24 31
+body 203 144 208 23 31
+body 204 364 208 21 31
+body 205 257 208 22 31
+body 206 204 676 22 27
+body 207 226 676 22 27
+body 208 469 621 22 28
+body 209 175 703 28 25
+body 210 109 703 34 25
+body 211 156 649 38 27
+body 212 149 0 42 44
+body 213 0 0 40 50
+body 214 328 0 38 39
+body 215 366 0 38 36
+body 216 404 0 38 36
+body 217 442 0 38 36
+body 218 495 50 36 32
+body 219 93 115 31 31
+body 220 818 177 26 31
+body 221 167 208 23 31
+body 222 279 208 22 31
+body 223 190 208 23 31
+body 224 248 676 22 27
+body 225 270 676 22 27
+body 226 491 621 22 28
+body 227 254 703 22 25
+body 228 229 703 25 25
+body 229 989 649 27 27
+body 230 288 0 40 39
+body 231 191 0 49 43
+body 232 93 0 56 45
+body 233 40 0 53 47
+body 234 240 0 48 42
+body 235 889 83 33 31
+body 236 313 299 31 30
+body 237 0 299 32 30
+body 238 344 299 31 30
+body 239 275 359 25 30
+body 240 775 359 20 30
+body 241 795 359 19 30
+body 242 332 676 19 27
+body 243 292 676 20 27
+body 244 312 676 20 27
+body 245 600 621 21 28
+body 246 829 563 22 29
+body 247 267 239 37 30
+body 248 39 239 38 30
+body 249 77 239 38 30
+body 250 115 239 38 30
+body 251 153 239 38 30
+body 252 191 239 38 30
+body 253 476 269 33 30
+body 254 655 329 27 30
+body 255 973 505 26 29
+body 256 591 676 47 26
+body 257 351 676 48 26
+body 258 399 676 48 26
+body 259 447 676 48 26
+body 260 495 676 48 26
+body 261 543 676 48 26
+body 262 638 676 42 26
+body 263 60 621 28 28
+body 264 851 563 22 29
+body 265 793 649 28 27
+body 266 821 649 28 27
+body 267 849 649 28 27
+body 268 877 649 28 27
+body 269 905 649 28 27
+body 270 933 649 28 27
+body 271 0 676 27 27
+body 272 0 534 26 29
+body 273 830 534 24 29
+body 274 384 534 25 29
+body 275 854 534 24 29
+body 276 878 534 24 29
+body 277 946 329 26 30
+body 278 124 115 31 31
+body 279 953 50 34 32
+body 280 531 50 36 32
+body 281 567 50 36 32
+body 282 255 418 36 29
+body 283 565 649 35 27
+body 284 291 418 36 29
+body 285 858 389 37 29
+body 286 895 389 37 29
+body 287 873 563 22 29
+body 288 409 534 25 29
+body 289 434 534 25 29
+body 290 732 649 31 27
+body 291 700 649 32 27
+body 292 529 649 36 27
+body 293 953 621 39 27
+body 294 0 649 39 27
+body 295 39 649 39 27
+body 296 0 239 39 30
+body 297 480 0 39 35
+body 298 519 0 39 35
+body 299 558 0 39 35
+body 300 902 534 24 29
+body 301 926 534 24 29
+body 302 331 563 23 29
+body 303 729 359 23 30
+body 304 566 359 24 30
+body 305 590 359 24 30
+body 306 300 359 25 30
+body 307 752 359 23 30
+body 308 682 329 27 30
+body 309 518 389 38 29
+body 310 123 389 40 29
+body 311 323 389 39 29
+body 312 932 389 37 29
+body 313 634 649 33 27
+body 314 852 676 29 26
+body 315 27 676 27 27
+body 316 156 676 24 27
+body 317 26 534 26 29
+body 318 636 0 38 35
+body 319 921 0 33 33
+body 320 372 83 27 32
+body 321 972 329 26 30
+body 322 354 563 23 29
+body 323 895 563 22 29
+body 324 969 389 37 29
+body 325 780 418 34 29
+body 326 778 447 31 29
+body 327 248 505 27 29
+body 328 950 534 24 29
+body 329 377 563 23 29
+body 330 0 418 37 29
+body 331 717 676 35 26
+body 332 455 703 34 23
+body 333 654 703 33 22
+body 334 749 703 30 22
+body 335 687 703 31 22
+body 336 718 703 31 22
+body 337 625 703 29 23
+body 338 881 676 29 26
+body 339 745 0 36 33
+body 340 781 0 36 33
+body 341 817 0 36 33
+body 342 597 0 39 35
+body 343 415 239 36 30
+body 344 689 592 38 28
+body 345 752 676 35 26
+body 346 489 703 34 23
+body 347 523 703 34 23
+body 348 557 703 34 23
+body 349 591 703 34 23
+body 350 680 676 37 26
+body 351 776 208 44 30
+body 352 820 208 44 30
+body 353 864 208 44 30
+body 354 327 418 36 29
+body 355 939 592 31 28
+body 356 961 649 28 27
+body 357 992 676 26 26
+body 358 938 676 27 26
+body 359 0 703 26 26
+body 360 965 676 27 26
+body 361 106 676 25 27
+body 362 452 83 25 32
+body 363 426 83 26 32
+body 364 399 83 27 32
+body 365 853 0 34 33
+body 366 155 115 31 31
+body 367 998 329 26 30
+body 368 671 476 28 29
+body 369 459 534 25 29
+body 370 908 208 43 30
+body 371 229 239 38 30
+body 372 375 299 31 30
+body 373 699 476 28 29
+body 374 917 563 22 29
+body 375 939 563 22 29
+body 376 375 146 28 31
+body 377 709 329 27 30
+body 378 325 359 25 30
+body 379 400 563 23 29
+body 380 423 563 23 29
+body 381 446 563 23 29
+body 382 484 534 25 29
+body 383 509 534 25 29
+body 384 52 534 26 29
+body 385 974 534 24 29
+body 386 168 621 25 28
+body 387 736 329 27 30
+body 388 403 146 28 31
+body 389 431 146 28 31
+body 390 961 563 22 29
+body 391 469 563 23 29
+body 392 275 505 27 29
+body 393 727 476 28 29
+body 394 30 476 30 29
+body 395 509 269 33 30
+body 396 839 239 34 30
+body 397 998 534 24 29
+body 398 534 534 25 29
+body 399 78 534 26 29
+body 400 755 476 28 29
+body 401 809 447 31 29
+body 402 132 447 33 29
+body 403 814 418 34 29
+body 404 469 418 35 29
+body 405 459 146 28 31
+body 406 487 146 28 31
+body 407 515 146 28 31
+body 408 543 146 28 31
+body 409 571 146 28 31
+body 410 599 146 28 31
+body 411 627 146 28 31
+body 412 655 146 28 31
+body 413 683 146 28 31
+body 414 711 146 28 31
+body 415 739 146 28 31
+body 416 767 146 28 31
+body 417 795 146 28 31
+body 418 823 146 28 31
+body 419 873 239 34 30
+body 420 907 239 34 30
+body 421 941 239 34 30
+body 422 975 239 34 30
+body 423 0 269 34 30
+body 424 34 269 34 30
+body 425 68 269 34 30
+body 426 102 269 34 30
+body 427 136 269 34 30
+body 428 170 269 34 30
+body 429 204 269 34 30
+body 430 238 269 34 30
+body 431 272 269 34 30
+body 432 306 269 34 30
+body 433 165 447 33 29
+body 434 198 447 33 29
+body 435 231 447 33 29
+body 436 504 418 35 29
+body 437 539 418 35 29
+body 438 574 418 35 29
+body 439 609 418 35 29
+body 440 848 418 34 29
+body 441 882 418 34 29
+body 442 264 447 33 29
+body 443 297 447 33 29
+body 444 556 447 32 29
+body 445 588 447 32 29
+body 446 851 146 28 31
+body 447 879 146 28 31
+body 448 174 146 29 31
+body 449 765 115 30 31
+body 450 795 115 30 31
+body 451 186 115 31 31
+body 452 217 115 31 31
+body 453 248 115 31 31
+body 454 279 115 31 31
+body 455 825 115 30 31
+body 456 203 146 29 31
+body 457 907 146 28 31
+body 458 935 146 28 31
+body 459 963 146 28 31
+body 460 991 146 28 31
+body 461 0 177 28 31
+body 462 28 177 28 31
+body 463 232 146 29 31
+body 464 855 115 30 31
+body 465 885 115 30 31
+body 466 310 115 31 31
+body 467 341 115 31 31
+body 468 372 115 31 31
+body 469 403 115 31 31
+body 470 915 115 30 31
+body 471 261 146 29 31
+body 472 56 177 28 31
+body 473 84 177 28 31
+body 474 112 177 28 31
+body 475 140 177 28 31
+body 476 168 177 28 31
+body 477 549 83 34 31
+body 478 583 83 34 31
+body 479 617 83 34 31
+body 480 987 50 34 32
+body 481 603 50 35 32
+body 482 638 50 35 32
+body 483 673 50 35 32
+body 484 708 50 35 32
+body 485 743 50 35 32
+body 486 0 83 34 32
+body 487 34 83 34 32
+body 488 68 83 34 32
+body 489 102 83 34 32
+body 490 651 83 34 31
+body 491 685 83 34 31
+body 492 719 83 34 31
+body 493 753 83 34 31
+body 494 787 83 34 31
+body 495 136 83 34 32
+body 496 778 50 35 32
+body 497 813 50 35 32
+body 498 848 50 35 32
+body 499 883 50 35 32
+body 500 918 50 35 32
+body 501 170 83 34 32
+body 502 204 83 34 32
+body 503 238 83 34 32
+body 504 272 83 34 32
+body 505 306 83 34 32
+body 506 821 83 34 31
+body 507 855 83 34 31
+body 508 556 389 38 29
+body 509 594 389 38 29
+body 510 362 389 39 29
+body 511 163 389 40 29
+body 512 903 359 41 29
+body 513 944 359 41 29
+body 514 0 389 41 29
+body 515 41 389 41 29
+body 516 82 389 41 29
+body 517 203 389 40 29
+body 518 401 389 39 29
+body 519 440 389 39 29
+body 520 632 389 38 29
+body 521 670 389 38 29
+body 522 37 418 37 29
+body 523 196 177 28 31
+body 524 783 476 28 29
+body 525 193 621 25 28
+body 526 492 563 23 29
+body 527 559 534 25 29
+body 528 542 269 33 30
+body 529 60 476 30 29
+body 530 356 476 29 29
+body 531 0 563 24 29
+body 532 24 563 24 29
+body 533 916 418 34 29
+body 534 950 418 34 29
+body 535 840 447 31 29
+body 536 811 476 28 29
+body 537 104 534 26 29
+body 538 48 563 24 29
+body 539 584 534 25 29
+body 540 130 534 26 29
+body 541 515 563 23 29
+body 542 538 563 23 29
+body 543 302 505 27 29
+body 544 620 447 32 29
+body 545 984 418 34 29
+body 546 363 418 36 29
+body 547 74 418 37 29
+body 548 708 389 38 29
+body 549 727 592 38 28
+body 550 802 592 36 28
+body 551 787 676 33 26
+body 552 983 563 22 29
+body 553 116 621 26 28
+body 554 131 676 25 27
+body 555 910 676 28 26
+body 556 820 676 32 26
+body 557 72 703 37 25
+body 558 413 703 42 24
+body 559 370 703 43 24
+body 560 276 703 47 24
+body 561 323 703 47 24
+body 562 26 703 46 25
+body 563 668 621 45 27
+body 564 861 359 42 29
+body 565 72 563 24 29
+body 566 561 563 23 29
+body 567 96 563 24 29
+body 568 584 563 23 29
+body 569 513 621 22 28
+body 570 535 621 22 28
+body 571 557 621 22 28
+body 572 336 621 23 28
+body 573 218 621 24 28
+body 574 242 621 24 28
+body 575 266 621 24 28
+body 576 142 621 26 28
+body 577 839 476 28 29
+body 578 243 389 40 29
+body 579 667 649 33 27
+body 580 970 592 31 28
+body 581 867 476 28 29
+body 582 895 476 28 29
+body 583 923 476 28 29
+body 584 674 0 37 34
+body 585 711 0 34 34
+body 586 887 0 34 33
+body 587 954 0 33 33
+body 588 987 0 33 33
+body 589 0 50 33 33
+body 590 479 389 39 29
+body 591 283 389 40 29
+body 592 746 389 38 29
+body 593 304 239 37 30
+body 594 451 239 36 30
+body 595 595 239 35 30
+body 596 329 505 27 29
+body 597 356 505 27 29
+body 598 383 505 27 29
+body 599 410 505 27 29
+body 600 437 505 27 29
+body 601 464 505 27 29
+body 602 951 476 28 29
+body 603 491 505 27 29
+body 604 518 505 27 29
+body 605 545 505 27 29
+body 606 572 505 27 29
+body 607 599 505 27 29
+body 608 626 505 27 29
+body 609 653 505 27 29
+body 610 33 50 33 33
+body 611 66 50 33 33
+body 612 99 50 33 33
+body 613 132 50 33 33
+body 614 165 50 33 33
+body 615 198 50 33 33
+body 616 231 50 33 33
+body 617 264 50 33 33
+body 618 297 50 33 33
+body 619 330 50 33 33
+body 620 363 50 33 33
+body 621 396 50 33 33
+body 622 429 50 33 33
+body 623 462 50 33 33
+body 624 575 269 33 30
+body 625 608 269 33 30
+body 626 340 269 34 30
+body 627 630 239 35 30
+body 628 665 239 35 30
+body 629 487 239 36 30
+body 630 523 239 36 30
+body 631 559 239 36 30
+body 632 700 239 35 30
+body 633 374 269 34 30
+body 634 641 269 33 30
+body 635 674 269 33 30
+body 636 707 269 33 30
+body 637 740 269 33 30
+body 638 680 505 27 29
+body 639 54 676 26 27
+body 640 180 676 24 27
+body 641 80 676 26 27
+body 642 609 534 25 29
+body 643 340 83 32 32
+body 644 290 146 29 31
+body 645 763 329 27 30
+body 646 120 563 24 29
+body 647 0 592 22 29
+body 648 22 592 22 29
+body 649 773 269 33 30
+body 650 652 447 32 29
+body 651 90 476 30 29
+body 652 385 476 29 29
+body 653 634 534 25 29
+body 654 156 534 26 29
+body 655 607 563 23 29
+body 656 659 534 25 29
+body 657 322 329 29 30
+body 658 408 269 34 30
+body 659 477 83 36 31
+body 660 44 592 22 29
+body 661 66 592 22 29
+body 662 979 476 28 29
+body 663 763 649 30 27
+body 664 735 239 35 30
+body 665 341 239 37 30
+body 666 144 563 24 29
+body 667 168 563 24 29
+body 668 684 534 25 29
+body 669 182 534 26 29
+body 670 707 505 27 29
+body 671 734 505 27 29
+body 672 513 83 36 31
+body 673 806 269 33 30
+body 674 330 447 33 29
+body 675 120 476 30 29
+body 676 31 621 29 28
+body 677 519 329 28 30
+body 678 761 505 27 29
+body 679 414 476 29 29
+body 680 88 621 28 28
+body 681 417 177 27 31
+body 682 444 177 27 31
+body 683 471 177 27 31
+body 684 498 177 27 31
+body 685 525 177 27 31
+body 686 552 177 27 31
+body 687 579 177 27 31
+body 688 378 239 37 30
+body 689 770 239 35 30
+body 690 839 269 33 30
+body 691 872 269 33 30
+body 692 32 299 32 30
+body 693 64 299 32 30
+body 694 434 115 31 31
+body 695 646 299 30 30
+body 696 676 299 30 30
+body 697 706 299 30 30
+body 698 736 299 30 30
+body 699 766 299 30 30
+body 700 796 299 30 30
+body 701 826 299 30 30
+body 702 0 505 28 29
+body 703 871 447 31 29
+body 704 0 621 31 28
+body 705 873 592 33 28
+body 706 838 592 35 28
+body 707 765 592 37 28
+body 708 270 649 37 27
+body 709 713 621 40 27
+body 710 753 621 40 27
+body 711 793 621 40 27
+body 712 78 649 39 27
+body 713 194 649 38 27
+body 714 307 649 37 27
+body 715 344 649 37 27
+body 716 381 649 37 27
+body 717 606 177 27 31
+body 718 633 177 27 31
+body 719 660 177 27 31
+body 720 224 177 28 31
+body 721 252 177 28 31
+body 722 280 177 28 31
+body 723 308 177 28 31
+body 724 687 177 27 31
+body 725 856 299 30 30
+body 726 886 299 30 30
+body 727 916 299 30 30
+body 728 946 299 30 30
+body 729 976 299 30 30
+body 730 0 329 30 30
+body 731 30 329 30 30
+body 732 60 329 30 30
+body 733 418 649 37 27
+body 734 455 649 37 27
+body 735 232 649 38 27
+body 736 117 649 39 27
+body 737 833 621 40 27
+body 738 873 621 40 27
+body 739 913 621 40 27
+body 740 492 649 37 27
+body 741 814 359 47 29
+body 742 385 208 49 30
+body 743 434 208 49 30
+body 744 483 208 49 30
+body 745 532 208 49 30
+body 746 581 208 49 30
+body 747 630 208 49 30
+body 748 679 208 49 30
+body 749 621 621 47 27
+body 750 257 592 49 28
+body 751 306 592 49 28
+body 752 355 592 49 28
+body 753 404 592 49 28
+body 754 453 592 49 28
+body 755 502 592 49 28
+body 756 551 592 49 28
+body 757 443 476 29 29
+body 758 28 505 28 29
+body 759 56 505 28 29
+body 760 84 505 28 29
+body 761 472 476 29 29
+body 762 501 476 29 29
+body 763 150 476 30 29
+body 764 180 476 30 29
+body 765 210 476 30 29
+body 766 902 447 31 29
+body 767 728 208 48 30
+body 768 951 208 43 30
+body 769 442 269 34 30
+body 770 530 476 29 29
+body 771 192 563 24 29
+body 772 208 534 26 29
+body 773 600 592 48 28
+body 774 648 592 41 28
+body 775 906 592 33 28
+body 776 788 505 27 29
+body 777 815 505 27 29
+body 778 88 592 22 29
+body 779 363 447 33 29
+body 780 684 447 32 29
+body 781 112 505 28 29
+body 782 842 505 27 29
+body 783 709 534 25 29
+body 784 630 563 23 29
+idle down 0 ticks 2 cord 97,119 stone 93,120 at body:0,93,97
+idle down 1 ticks 2 cord 97,119 stone 93,120 at body:0,93,97
+idle down 2 ticks 2 cord 97,119 stone 93,120 at body:0,93,97
+idle down 3 ticks 2 cord 97,119 stone 93,120 at body:0,93,97
+idle down 4 ticks 2 cord 97,119 stone 93,120 at body:0,93,97
+idle down 5 ticks 2 cord 97,119 stone 93,120 at body:0,93,97
+idle down 6 ticks 2 cord 97,119 stone 93,120 at body:0,93,97
+idle down 7 ticks 2 cord 97,119 stone 93,120 at body:0,93,97
+idle down 8 ticks 2 cord 97,119 stone 93,120 at body:1,93,97
+idle down 9 ticks 2 cord 97,119 stone 93,120 at body:1,93,97
+idle down 10 ticks 2 cord 97,119 stone 93,120 at body:1,93,97
+idle down 11 ticks 2 cord 97,119 stone 93,120 at body:1,93,97
+idle down 12 ticks 2 cord 97,119 stone 93,120 at body:1,93,97
+idle down 13 ticks 2 cord 97,119 stone 93,120 at body:1,93,97
+idle down 14 ticks 2 cord 97,119 stone 93,120 at body:1,93,97
+idle down 15 ticks 2 cord 97,119 stone 93,120 at body:1,93,97
+idle down 16 ticks 2 cord 97,119 stone 93,120 at body:1,93,97
+idle down 17 ticks 2 cord 97,119 stone 93,120 at body:1,93,97
+idle down 18 ticks 2 cord 97,119 stone 93,120 at body:1,93,97
+idle down 19 ticks 2 cord 97,119 stone 93,120 at body:1,93,97
+idle down 20 ticks 2 cord 97,119 stone 93,120 at body:1,93,97
+idle down 21 ticks 2 cord 97,119 stone 93,120 at body:1,93,97
+idle down 22 ticks 2 cord 97,119 stone 93,120 at body:1,93,97
+idle down 23 ticks 2 cord 97,119 stone 93,120 at body:1,93,97
+idle down 24 ticks 2 cord 97,119 stone 93,120 at body:1,93,97
+idle down 25 ticks 2 cord 97,119 stone 93,120 at body:1,93,97
+idle down 26 ticks 2 cord 97,119 stone 93,120 at body:1,93,97
+idle down 27 ticks 2 cord 97,119 stone 93,120 at body:1,93,97
+idle down 28 ticks 2 cord 97,119 stone 93,120 at body:1,93,97
+idle down 29 ticks 2 cord 97,119 stone 93,120 at body:1,93,97
+idle down 30 ticks 2 cord 97,119 stone 93,120 at body:2,93,98
+idle down 31 ticks 2 cord 97,119 stone 93,120 at body:2,93,98
+idle down 32 ticks 2 cord 97,119 stone 93,120 at body:2,93,98
+idle down 33 ticks 2 cord 97,119 stone 93,120 at body:2,93,98
+idle down 34 ticks 2 cord 97,119 stone 93,120 at body:2,93,98
+idle down 35 ticks 2 cord 97,119 stone 93,120 at body:2,93,98
+idle down 36 ticks 2 cord 97,119 stone 93,120 at body:2,93,98
+idle down 37 ticks 2 cord 97,119 stone 93,120 at body:2,93,98
+idle down 38 ticks 2 cord 97,119 stone 93,120 at body:3,93,98
+idle down 39 ticks 2 cord 97,119 stone 93,120 at body:3,93,98
+idle down 40 ticks 2 cord 97,119 stone 93,120 at body:3,93,98
+idle down 41 ticks 2 cord 97,119 stone 93,120 at body:3,93,98
+idle down 42 ticks 2 cord 97,119 stone 93,120 at body:3,93,98
+idle down 43 ticks 2 cord 97,119 stone 93,120 at body:3,93,98
+idle down 44 ticks 2 cord 97,119 stone 93,120 at body:3,93,98
+idle down 45 ticks 2 cord 97,119 stone 93,120 at body:3,93,98
+idle down 46 ticks 2 cord 97,119 stone 93,120 at body:3,93,98
+idle down 47 ticks 2 cord 97,119 stone 93,120 at body:3,93,98
+idle down 48 ticks 2 cord 97,119 stone 93,120 at body:3,93,98
+idle down 49 ticks 2 cord 97,119 stone 93,120 at body:3,93,98
+idle down 50 ticks 2 cord 97,119 stone 93,120 at body:3,93,98
+idle down 51 ticks 2 cord 97,119 stone 93,120 at body:3,93,98
+idle down 52 ticks 2 cord 97,119 stone 93,120 at body:3,93,98
+idle down 53 ticks 2 cord 97,119 stone 93,120 at body:3,93,98
+idle down 54 ticks 2 cord 97,119 stone 93,120 at body:3,93,98
+idle down 55 ticks 2 cord 97,119 stone 93,120 at body:3,93,98
+idle down 56 ticks 2 cord 97,119 stone 93,120 at body:3,93,98
+idle down 57 ticks 2 cord 97,119 stone 93,120 at body:3,93,98
+idle down 58 ticks 2 cord 97,119 stone 93,120 at body:3,93,98
+idle down 59 ticks 2 cord 97,119 stone 93,120 at body:3,93,98
+idle up 0 ticks 2 cord 111,119 stone 115,120 at body:4,93,97
+idle up 1 ticks 2 cord 111,119 stone 115,120 at body:4,93,97
+idle up 2 ticks 2 cord 111,119 stone 115,120 at body:4,93,97
+idle up 3 ticks 2 cord 111,119 stone 115,120 at body:4,93,97
+idle up 4 ticks 2 cord 111,119 stone 115,120 at body:4,93,97
+idle up 5 ticks 2 cord 111,119 stone 115,120 at body:4,93,97
+idle up 6 ticks 2 cord 111,119 stone 115,120 at body:4,93,97
+idle up 7 ticks 2 cord 111,119 stone 115,120 at body:4,93,97
+idle up 8 ticks 2 cord 111,119 stone 115,120 at body:5,93,97
+idle up 9 ticks 2 cord 111,119 stone 115,120 at body:5,93,97
+idle up 10 ticks 2 cord 111,119 stone 115,120 at body:5,93,97
+idle up 11 ticks 2 cord 111,119 stone 115,120 at body:5,93,97
+idle up 12 ticks 2 cord 111,119 stone 115,120 at body:5,93,97
+idle up 13 ticks 2 cord 111,119 stone 115,120 at body:5,93,97
+idle up 14 ticks 2 cord 111,119 stone 115,120 at body:5,93,97
+idle up 15 ticks 2 cord 111,119 stone 115,120 at body:5,93,97
+idle up 16 ticks 2 cord 111,119 stone 115,120 at body:5,93,97
+idle up 17 ticks 2 cord 111,119 stone 115,120 at body:5,93,97
+idle up 18 ticks 2 cord 111,119 stone 115,120 at body:5,93,97
+idle up 19 ticks 2 cord 111,119 stone 115,120 at body:5,93,97
+idle up 20 ticks 2 cord 111,119 stone 115,120 at body:5,93,97
+idle up 21 ticks 2 cord 111,119 stone 115,120 at body:5,93,97
+idle up 22 ticks 2 cord 111,119 stone 115,120 at body:5,93,97
+idle up 23 ticks 2 cord 111,119 stone 115,120 at body:5,93,97
+idle up 24 ticks 2 cord 111,119 stone 115,120 at body:5,93,97
+idle up 25 ticks 2 cord 111,119 stone 115,120 at body:5,93,97
+idle up 26 ticks 2 cord 111,119 stone 115,120 at body:5,93,97
+idle up 27 ticks 2 cord 111,119 stone 115,120 at body:5,93,97
+idle up 28 ticks 2 cord 111,119 stone 115,120 at body:5,93,97
+idle up 29 ticks 2 cord 111,119 stone 115,120 at body:5,93,97
+idle up 30 ticks 2 cord 111,119 stone 115,120 at body:6,93,98
+idle up 31 ticks 2 cord 111,119 stone 115,120 at body:6,93,98
+idle up 32 ticks 2 cord 111,119 stone 115,120 at body:6,93,98
+idle up 33 ticks 2 cord 111,119 stone 115,120 at body:6,93,98
+idle up 34 ticks 2 cord 111,119 stone 115,120 at body:6,93,98
+idle up 35 ticks 2 cord 111,119 stone 115,120 at body:6,93,98
+idle up 36 ticks 2 cord 111,119 stone 115,120 at body:6,93,98
+idle up 37 ticks 2 cord 111,119 stone 115,120 at body:6,93,98
+idle up 38 ticks 2 cord 111,119 stone 115,120 at body:7,93,98
+idle up 39 ticks 2 cord 111,119 stone 115,120 at body:7,93,98
+idle up 40 ticks 2 cord 111,119 stone 115,120 at body:7,93,98
+idle up 41 ticks 2 cord 111,119 stone 115,120 at body:7,93,98
+idle up 42 ticks 2 cord 111,119 stone 115,120 at body:7,93,98
+idle up 43 ticks 2 cord 111,119 stone 115,120 at body:7,93,98
+idle up 44 ticks 2 cord 111,119 stone 115,120 at body:7,93,98
+idle up 45 ticks 2 cord 111,119 stone 115,120 at body:7,93,98
+idle up 46 ticks 2 cord 111,119 stone 115,120 at body:7,93,98
+idle up 47 ticks 2 cord 111,119 stone 115,120 at body:7,93,98
+idle up 48 ticks 2 cord 111,119 stone 115,120 at body:7,93,98
+idle up 49 ticks 2 cord 111,119 stone 115,120 at body:7,93,98
+idle up 50 ticks 2 cord 111,119 stone 115,120 at body:7,93,98
+idle up 51 ticks 2 cord 111,119 stone 115,120 at body:7,93,98
+idle up 52 ticks 2 cord 111,119 stone 115,120 at body:7,93,98
+idle up 53 ticks 2 cord 111,119 stone 115,120 at body:7,93,98
+idle up 54 ticks 2 cord 111,119 stone 115,120 at body:7,93,98
+idle up 55 ticks 2 cord 111,119 stone 115,120 at body:7,93,98
+idle up 56 ticks 2 cord 111,119 stone 115,120 at body:7,93,98
+idle up 57 ticks 2 cord 111,119 stone 115,120 at body:7,93,98
+idle up 58 ticks 2 cord 111,119 stone 115,120 at body:7,93,98
+idle up 59 ticks 2 cord 111,119 stone 115,120 at body:7,93,98
+idle right 0 ticks 2 cord 108,115 stone 116,119 at body:8,89,97
+idle right 1 ticks 2 cord 108,115 stone 116,119 at body:8,89,97
+idle right 2 ticks 2 cord 108,115 stone 116,119 at body:8,89,97
+idle right 3 ticks 2 cord 108,115 stone 116,119 at body:8,89,97
+idle right 4 ticks 2 cord 108,115 stone 116,119 at body:8,89,97
+idle right 5 ticks 2 cord 108,115 stone 117,119 at body:8,89,97
+idle right 6 ticks 2 cord 108,115 stone 117,119 at body:8,89,97
+idle right 7 ticks 2 cord 108,115 stone 117,119 at body:8,89,97
+idle right 8 ticks 2 cord 108,115 stone 117,119 at body:9,89,97
+idle right 9 ticks 2 cord 108,115 stone 117,119 at body:9,89,97
+idle right 10 ticks 2 cord 108,115 stone 117,119 at body:9,89,97
+idle right 11 ticks 2 cord 108,115 stone 117,119 at body:9,89,97
+idle right 12 ticks 2 cord 108,115 stone 117,119 at body:9,89,97
+idle right 13 ticks 2 cord 108,115 stone 117,119 at body:9,89,97
+idle right 14 ticks 2 cord 108,115 stone 117,118 at body:9,89,97
+idle right 15 ticks 2 cord 108,115 stone 117,118 at body:9,89,97
+idle right 16 ticks 2 cord 108,115 stone 117,118 at body:9,89,97
+idle right 17 ticks 2 cord 108,115 stone 117,118 at body:9,89,97
+idle right 18 ticks 2 cord 108,115 stone 117,118 at body:9,89,97
+idle right 19 ticks 2 cord 108,115 stone 118,118 at body:9,89,97
+idle right 20 ticks 2 cord 108,115 stone 118,118 at body:9,89,97
+idle right 21 ticks 2 cord 108,115 stone 118,118 at body:9,89,97
+idle right 22 ticks 2 cord 108,115 stone 118,118 at body:9,89,97
+idle right 23 ticks 2 cord 108,115 stone 118,118 at body:9,89,97
+idle right 24 ticks 2 cord 108,115 stone 118,118 at body:9,89,97
+idle right 25 ticks 2 cord 108,115 stone 118,118 at body:9,89,97
+idle right 26 ticks 2 cord 108,115 stone 118,118 at body:9,89,97
+idle right 27 ticks 2 cord 108,115 stone 118,118 at body:9,89,97
+idle right 28 ticks 2 cord 108,115 stone 118,117 at body:9,89,97
+idle right 29 ticks 2 cord 108,115 stone 118,117 at body:9,89,97
+idle right 30 ticks 2 cord 108,115 stone 118,117 at body:10,89,98
+idle right 31 ticks 2 cord 108,115 stone 118,117 at body:10,89,98
+idle right 32 ticks 2 cord 108,115 stone 118,117 at body:10,89,98
+idle right 33 ticks 2 cord 108,115 stone 118,117 at body:10,89,98
+idle right 34 ticks 2 cord 108,115 stone 118,117 at body:10,89,98
+idle right 35 ticks 2 cord 108,115 stone 118,117 at body:10,89,98
+idle right 36 ticks 2 cord 108,115 stone 118,117 at body:10,89,98
+idle right 37 ticks 2 cord 108,115 stone 118,117 at body:10,89,98
+idle right 38 ticks 2 cord 108,115 stone 118,117 at body:11,89,98
+idle right 39 ticks 2 cord 108,115 stone 118,117 at body:11,89,98
+idle right 40 ticks 2 cord 108,115 stone 117,117 at body:11,89,98
+idle right 41 ticks 2 cord 108,115 stone 117,117 at body:11,89,98
+idle right 42 ticks 2 cord 108,115 stone 117,117 at body:11,89,98
+idle right 43 ticks 2 cord 108,115 stone 117,117 at body:11,89,98
+idle right 44 ticks 2 cord 108,115 stone 117,117 at body:11,89,98
+idle right 45 ticks 2 cord 108,115 stone 117,117 at body:11,89,98
+idle right 46 ticks 2 cord 108,115 stone 117,117 at body:11,89,98
+idle right 47 ticks 2 cord 108,115 stone 117,117 at body:11,89,98
+idle right 48 ticks 2 cord 108,115 stone 117,117 at body:11,89,98
+idle right 49 ticks 2 cord 108,115 stone 117,117 at body:11,89,98
+idle right 50 ticks 2 cord 108,115 stone 117,117 at body:11,89,98
+idle right 51 ticks 2 cord 108,115 stone 117,117 at body:11,89,98
+idle right 52 ticks 2 cord 108,115 stone 117,117 at body:11,89,98
+idle right 53 ticks 2 cord 108,115 stone 117,117 at body:11,89,98
+idle right 54 ticks 2 cord 108,115 stone 116,117 at body:11,89,98
+idle right 55 ticks 2 cord 108,115 stone 116,117 at body:11,89,98
+idle right 56 ticks 2 cord 108,115 stone 116,117 at body:11,89,98
+idle right 57 ticks 2 cord 108,115 stone 116,117 at body:11,89,98
+idle right 58 ticks 2 cord 108,115 stone 116,117 at body:11,89,98
+idle right 59 ticks 2 cord 108,115 stone 116,117 at body:11,89,98
+walk down 0 ticks 2 cord 97,116 stone 93,114 at body:12,92,95
+walk down 1 ticks 2 cord 97,116 stone 93,113 at body:13,92,95
+walk down 2 ticks 2 cord 97,116 stone 93,113 at body:14,91,95
+walk down 3 ticks 2 cord 97,116 stone 93,113 at body:14,91,95
+walk down 4 ticks 2 cord 97,116 stone 93,113 at body:15,90,95
+walk down 5 ticks 2 cord 97,116 stone 93,113 at body:16,90,95
+walk down 6 ticks 2 cord 97,116 stone 93,114 at body:17,89,95
+walk down 7 ticks 2 cord 97,116 stone 93,114 at body:18,89,95
+walk down 8 ticks 2 cord 97,116 stone 93,114 at body:19,89,95
+walk down 9 ticks 2 cord 97,116 stone 93,115 at body:20,89,95
+walk down 10 ticks 2 cord 97,116 stone 93,115 at body:20,89,95
+walk down 11 ticks 2 cord 97,116 stone 93,116 at body:21,90,95
+walk down 12 ticks 2 cord 97,116 stone 93,116 at body:22,91,95
+walk down 13 ticks 2 cord 97,116 stone 93,116 at body:23,92,95
+walk down 14 ticks 2 cord 97,116 stone 93,115 at body:24,93,95
+walk down 15 ticks 2 cord 97,116 stone 93,115 at body:24,93,95
+walk down 16 ticks 2 cord 97,116 stone 93,115 at body:25,93,95
+walk down 17 ticks 2 cord 97,116 stone 93,114 at body:26,92,95
+walk down 18 ticks 2 cord 97,116 stone 93,114 at body:27,92,95
+walk down 19 ticks 2 cord 97,116 stone 93,113 at body:28,92,95
+walk down 20 ticks 2 cord 97,116 stone 93,113 at body:29,91,95
+walk down 21 ticks 2 cord 97,116 stone 93,113 at body:29,91,95
+walk down 22 ticks 2 cord 97,116 stone 93,113 at body:30,90,95
+walk down 23 ticks 2 cord 97,116 stone 93,113 at body:31,90,95
+walk down 24 ticks 2 cord 97,116 stone 93,114 at body:32,89,95
+walk down 25 ticks 2 cord 97,116 stone 93,114 at body:33,89,95
+walk down 26 ticks 2 cord 97,116 stone 93,114 at body:34,89,95
+walk down 27 ticks 2 cord 97,116 stone 93,115 at body:35,89,95
+walk down 28 ticks 2 cord 97,116 stone 93,115 at body:35,89,95
+walk down 29 ticks 2 cord 97,116 stone 93,116 at body:36,90,95
+walk down 30 ticks 2 cord 97,116 stone 93,116 at body:37,91,95
+walk down 31 ticks 2 cord 97,116 stone 93,116 at body:38,92,95
+walk down 32 ticks 2 cord 97,116 stone 93,115 at body:39,93,95
+walk down 33 ticks 2 cord 97,116 stone 93,115 at body:40,93,95
+walk down 34 ticks 2 cord 97,116 stone 93,115 at body:41,93,95
+walk down 35 ticks 2 cord 97,116 stone 93,114 at body:42,92,95
+walk up 0 ticks 2 cord 111,116 stone 115,121 at body:43,92,94
+walk up 1 ticks 2 cord 111,116 stone 115,121 at body:44,92,94
+walk up 2 ticks 2 cord 111,116 stone 115,121 at body:45,91,94
+walk up 3 ticks 2 cord 111,116 stone 115,120 at body:45,91,94
+walk up 4 ticks 2 cord 111,116 stone 115,120 at body:46,90,94
+walk up 5 ticks 2 cord 111,116 stone 115,121 at body:47,89,94
+walk up 6 ticks 2 cord 111,116 stone 115,121 at body:48,89,94
+walk up 7 ticks 2 cord 111,116 stone 115,121 at body:49,89,94
+walk up 8 ticks 2 cord 111,116 stone 115,122 at body:50,89,94
+walk up 9 ticks 2 cord 111,116 stone 115,122 at body:51,89,94
+walk up 10 ticks 2 cord 111,116 stone 115,123 at body:51,89,94
+walk up 11 ticks 2 cord 111,116 stone 115,123 at body:52,90,94
+walk up 12 ticks 2 cord 111,116 stone 115,123 at body:53,91,94
+walk up 13 ticks 2 cord 111,116 stone 115,123 at body:54,92,94
+walk up 14 ticks 2 cord 111,116 stone 115,123 at body:55,92,94
+walk up 15 ticks 2 cord 111,116 stone 115,122 at body:55,92,94
+walk up 16 ticks 2 cord 111,116 stone 115,122 at body:56,92,94
+walk up 17 ticks 2 cord 111,116 stone 115,122 at body:57,92,94
+walk up 18 ticks 2 cord 111,116 stone 115,121 at body:58,92,94
+walk up 19 ticks 2 cord 111,116 stone 115,121 at body:59,92,94
+walk up 20 ticks 2 cord 111,116 stone 115,121 at body:60,91,94
+walk up 21 ticks 2 cord 111,116 stone 115,120 at body:60,91,94
+walk up 22 ticks 2 cord 111,116 stone 115,120 at body:61,90,94
+walk up 23 ticks 2 cord 111,116 stone 115,121 at body:62,89,94
+walk up 24 ticks 2 cord 111,116 stone 115,121 at body:63,89,94
+walk up 25 ticks 2 cord 111,116 stone 115,121 at body:64,89,94
+walk up 26 ticks 2 cord 111,116 stone 115,122 at body:65,89,94
+walk up 27 ticks 2 cord 111,116 stone 115,122 at body:66,89,94
+walk up 28 ticks 2 cord 111,116 stone 115,123 at body:66,89,94
+walk up 29 ticks 2 cord 111,116 stone 115,123 at body:67,90,94
+walk up 30 ticks 2 cord 111,116 stone 115,123 at body:68,91,94
+walk up 31 ticks 2 cord 111,116 stone 115,123 at body:69,92,94
+walk up 32 ticks 2 cord 111,116 stone 115,123 at body:70,92,94
+walk up 33 ticks 2 cord 111,116 stone 115,122 at body:71,92,94
+walk up 34 ticks 2 cord 111,116 stone 115,122 at body:72,92,94
+walk up 35 ticks 2 cord 111,116 stone 115,122 at body:73,92,94
+walk right 0 ticks 2 cord 108,112 stone 113,116 at body:74,84,94
+walk right 1 ticks 2 cord 108,112 stone 113,116 at body:75,84,94
+walk right 2 ticks 2 cord 108,112 stone 113,115 at body:76,83,94
+walk right 3 ticks 2 cord 108,112 stone 114,115 at body:76,83,94
+walk right 4 ticks 2 cord 108,112 stone 114,115 at body:77,82,94
+walk right 5 ticks 2 cord 108,112 stone 114,115 at body:78,81,94
+walk right 6 ticks 2 cord 108,112 stone 114,115 at body:79,81,94
+walk right 7 ticks 2 cord 108,112 stone 114,115 at body:80,81,94
+walk right 8 ticks 2 cord 108,112 stone 114,115 at body:81,81,94
+walk right 9 ticks 2 cord 108,112 stone 114,115 at body:82,81,94
+walk right 10 ticks 2 cord 108,112 stone 114,115 at body:82,81,94
+walk right 11 ticks 2 cord 108,112 stone 114,115 at body:83,82,94
+walk right 12 ticks 2 cord 108,112 stone 114,115 at body:84,83,94
+walk right 13 ticks 2 cord 108,112 stone 114,115 at body:85,83,94
+walk right 14 ticks 2 cord 108,112 stone 114,115 at body:86,84,94
+walk right 15 ticks 2 cord 108,112 stone 114,115 at body:86,84,94
+walk right 16 ticks 2 cord 108,112 stone 114,114 at body:87,84,94
+walk right 17 ticks 2 cord 108,112 stone 114,114 at body:88,85,94
+walk right 18 ticks 2 cord 108,112 stone 114,114 at body:74,84,94
+walk right 19 ticks 2 cord 108,112 stone 114,114 at body:75,84,94
+walk right 20 ticks 2 cord 108,112 stone 114,114 at body:76,83,94
+walk right 21 ticks 2 cord 108,112 stone 114,114 at body:76,83,94
+walk right 22 ticks 2 cord 108,112 stone 114,114 at body:77,82,94
+walk right 23 ticks 2 cord 108,112 stone 114,114 at body:78,81,94
+walk right 24 ticks 2 cord 108,112 stone 114,114 at body:79,81,94
+walk right 25 ticks 2 cord 108,112 stone 114,114 at body:80,81,94
+walk right 26 ticks 2 cord 108,112 stone 114,114 at body:81,81,94
+walk right 27 ticks 2 cord 108,112 stone 114,114 at body:82,81,94
+walk right 28 ticks 2 cord 108,112 stone 114,114 at body:82,81,94
+walk right 29 ticks 2 cord 108,112 stone 114,114 at body:83,82,94
+walk right 30 ticks 2 cord 108,112 stone 114,114 at body:84,83,94
+walk right 31 ticks 2 cord 108,112 stone 114,114 at body:85,83,94
+walk right 32 ticks 2 cord 108,112 stone 113,114 at body:86,84,94
+walk right 33 ticks 2 cord 108,112 stone 113,114 at body:87,84,94
+walk right 34 ticks 2 cord 108,112 stone 113,114 at body:87,84,94
+walk right 35 ticks 2 cord 108,112 stone 113,114 at body:88,85,94
+run down 0 ticks 2 cord 97,115 stone 92,110 at body:89,91,94
+run down 1 ticks 2 cord 97,115 stone 91,109 at body:90,91,94
+run down 2 ticks 2 cord 97,115 stone 91,109 at body:91,91,94
+run down 3 ticks 2 cord 97,115 stone 91,109 at body:91,91,94
+run down 4 ticks 2 cord 97,115 stone 91,109 at body:92,90,94
+run down 5 ticks 2 cord 97,115 stone 91,109 at body:93,89,94
+run down 6 ticks 2 cord 97,115 stone 91,110 at body:94,89,94
+run down 7 ticks 2 cord 97,115 stone 92,110 at body:95,88,94
+run down 8 ticks 2 cord 97,115 stone 92,110 at body:96,88,94
+run down 9 ticks 2 cord 97,115 stone 92,111 at body:97,89,94
+run down 10 ticks 2 cord 97,115 stone 93,111 at body:97,89,94
+run down 11 ticks 2 cord 97,115 stone 93,111 at body:98,89,94
+run down 12 ticks 2 cord 97,115 stone 93,112 at body:99,90,94
+run down 13 ticks 2 cord 97,115 stone 93,112 at body:100,91,94
+run down 14 ticks 2 cord 97,115 stone 93,111 at body:101,92,94
+run down 15 ticks 2 cord 97,115 stone 93,111 at body:101,92,94
+run down 16 ticks 2 cord 97,115 stone 92,111 at body:102,92,94
+run down 17 ticks 2 cord 97,115 stone 92,110 at body:103,92,94
+run down 18 ticks 2 cord 97,115 stone 92,110 at body:104,91,94
+run down 19 ticks 2 cord 97,115 stone 91,109 at body:105,91,94
+run down 20 ticks 2 cord 97,115 stone 91,109 at body:106,91,94
+run down 21 ticks 2 cord 97,115 stone 91,109 at body:106,91,94
+run down 22 ticks 2 cord 97,115 stone 91,109 at body:107,90,94
+run down 23 ticks 2 cord 97,115 stone 91,109 at body:108,89,94
+run down 24 ticks 2 cord 97,115 stone 91,110 at body:109,89,94
+run down 25 ticks 2 cord 97,115 stone 92,110 at body:110,88,94
+run down 26 ticks 2 cord 97,115 stone 92,110 at body:111,88,94
+run down 27 ticks 2 cord 97,115 stone 92,111 at body:112,89,94
+run down 28 ticks 2 cord 97,115 stone 93,111 at body:112,89,94
+run down 29 ticks 2 cord 97,115 stone 93,111 at body:113,89,94
+run down 30 ticks 2 cord 97,115 stone 93,112 at body:114,90,94
+run down 31 ticks 2 cord 97,115 stone 93,112 at body:115,91,94
+run down 32 ticks 2 cord 97,115 stone 93,111 at body:116,92,94
+run down 33 ticks 2 cord 97,115 stone 93,111 at body:117,92,94
+run down 34 ticks 2 cord 97,115 stone 92,111 at body:118,92,94
+run down 35 ticks 2 cord 97,115 stone 92,110 at body:119,92,94
+run up 0 ticks 2 cord 111,115 stone 115,123 at body:120,92,93
+run up 1 ticks 2 cord 111,115 stone 115,123 at body:121,91,93
+run up 2 ticks 2 cord 111,115 stone 115,123 at body:122,91,93
+run up 3 ticks 2 cord 111,115 stone 115,122 at body:122,91,93
+run up 4 ticks 2 cord 111,115 stone 115,122 at body:123,90,93
+run up 5 ticks 2 cord 111,115 stone 115,123 at body:124,89,93
+run up 6 ticks 2 cord 111,115 stone 115,123 at body:125,89,93
+run up 7 ticks 2 cord 111,115 stone 115,123 at body:126,88,93
+run up 8 ticks 2 cord 111,115 stone 115,124 at body:127,88,93
+run up 9 ticks 2 cord 111,115 stone 115,124 at body:128,89,93
+run up 10 ticks 2 cord 111,115 stone 115,125 at body:128,89,93
+run up 11 ticks 2 cord 111,115 stone 115,125 at body:129,89,93
+run up 12 ticks 2 cord 111,115 stone 115,125 at body:130,90,93
+run up 13 ticks 2 cord 111,115 stone 115,125 at body:131,91,93
+run up 14 ticks 2 cord 111,115 stone 115,125 at body:132,92,93
+run up 15 ticks 2 cord 111,115 stone 115,124 at body:132,92,93
+run up 16 ticks 2 cord 111,115 stone 115,124 at body:133,92,93
+run up 17 ticks 2 cord 111,115 stone 115,124 at body:134,92,93
+run up 18 ticks 2 cord 111,115 stone 115,123 at body:135,92,93
+run up 19 ticks 2 cord 111,115 stone 115,123 at body:136,91,93
+run up 20 ticks 2 cord 111,115 stone 115,123 at body:137,91,93
+run up 21 ticks 2 cord 111,115 stone 115,122 at body:137,91,93
+run up 22 ticks 2 cord 111,115 stone 115,122 at body:138,90,93
+run up 23 ticks 2 cord 111,115 stone 115,123 at body:139,89,93
+run up 24 ticks 2 cord 111,115 stone 115,123 at body:140,89,93
+run up 25 ticks 2 cord 111,115 stone 115,123 at body:141,88,93
+run up 26 ticks 2 cord 111,115 stone 115,124 at body:142,88,93
+run up 27 ticks 2 cord 111,115 stone 115,124 at body:143,89,93
+run up 28 ticks 2 cord 111,115 stone 115,125 at body:143,89,93
+run up 29 ticks 2 cord 111,115 stone 115,125 at body:144,89,93
+run up 30 ticks 2 cord 111,115 stone 115,125 at body:145,90,93
+run up 31 ticks 2 cord 111,115 stone 115,125 at body:146,91,93
+run up 32 ticks 2 cord 111,115 stone 115,125 at body:147,92,93
+run up 33 ticks 2 cord 111,115 stone 115,124 at body:148,92,93
+run up 34 ticks 2 cord 111,115 stone 115,124 at body:149,92,93
+run up 35 ticks 2 cord 111,115 stone 115,124 at body:150,92,93
+run right 0 ticks 2 cord 108,111 stone 110,115 at body:151,82,93
+run right 1 ticks 2 cord 108,111 stone 110,115 at body:152,81,93
+run right 2 ticks 2 cord 108,111 stone 110,114 at body:153,81,93
+run right 3 ticks 2 cord 108,111 stone 111,114 at body:153,81,93
+run right 4 ticks 2 cord 108,111 stone 111,114 at body:154,80,93
+run right 5 ticks 2 cord 108,111 stone 111,114 at body:155,79,93
+run right 6 ticks 2 cord 108,111 stone 111,114 at body:156,79,93
+run right 7 ticks 2 cord 108,111 stone 111,114 at body:157,78,93
+run right 8 ticks 2 cord 108,111 stone 111,114 at body:158,78,93
+run right 9 ticks 2 cord 108,111 stone 111,114 at body:159,79,93
+run right 10 ticks 2 cord 108,111 stone 111,114 at body:159,79,93
+run right 11 ticks 2 cord 108,111 stone 111,114 at body:160,79,93
+run right 12 ticks 2 cord 108,111 stone 111,114 at body:161,80,93
+run right 13 ticks 2 cord 108,111 stone 111,114 at body:162,81,93
+run right 14 ticks 2 cord 108,111 stone 111,114 at body:163,82,93
+run right 15 ticks 2 cord 108,111 stone 111,114 at body:163,82,93
+run right 16 ticks 2 cord 108,111 stone 111,113 at body:164,82,93
+run right 17 ticks 2 cord 108,111 stone 111,113 at body:165,82,93
+run right 18 ticks 2 cord 108,111 stone 111,113 at body:151,82,93
+run right 19 ticks 2 cord 108,111 stone 111,113 at body:152,81,93
+run right 20 ticks 2 cord 108,111 stone 111,113 at body:153,81,93
+run right 21 ticks 2 cord 108,111 stone 111,113 at body:153,81,93
+run right 22 ticks 2 cord 108,111 stone 111,113 at body:154,80,93
+run right 23 ticks 2 cord 108,111 stone 111,113 at body:155,79,93
+run right 24 ticks 2 cord 108,111 stone 111,113 at body:156,79,93
+run right 25 ticks 2 cord 108,111 stone 111,113 at body:157,78,93
+run right 26 ticks 2 cord 108,111 stone 111,113 at body:158,78,93
+run right 27 ticks 2 cord 108,111 stone 111,113 at body:159,79,93
+run right 28 ticks 2 cord 108,111 stone 111,113 at body:159,79,93
+run right 29 ticks 2 cord 108,111 stone 111,113 at body:160,79,93
+run right 30 ticks 2 cord 108,111 stone 111,113 at body:161,80,93
+run right 31 ticks 2 cord 108,111 stone 111,113 at body:162,81,93
+run right 32 ticks 2 cord 108,111 stone 110,113 at body:163,82,93
+run right 33 ticks 2 cord 108,111 stone 110,113 at body:164,82,93
+run right 34 ticks 2 cord 108,111 stone 110,113 at body:164,82,93
+run right 35 ticks 2 cord 108,111 stone 110,113 at body:165,82,93
+halt down 0 ticks 2 cord 97,115 stone 92,111 go 3.0 at body:166,91,92
+halt down 1 ticks 2 cord 97,116 stone 92,112 go 1.0 at body:167,93,92
+halt down 2 ticks 2 cord 97,116 stone 93,115 go 1.0 at body:168,93,92
+halt down 3 ticks 2 cord 97,117 stone 93,117 at body:169,94,93
+halt down 4 ticks 2 cord 97,117 stone 93,119 at body:169,94,93
+halt down 5 ticks 2 cord 97,118 stone 93,120 at body:170,94,94
+halt down 6 ticks 2 cord 97,119 stone 93,121 at body:171,93,95
+halt down 7 ticks 2 cord 97,119 stone 93,121 at body:172,94,97
+halt down 8 ticks 2 cord 97,119 stone 93,121 at body:0,93,97
+halt down 9 ticks 2 cord 97,119 stone 93,121 at body:0,93,97
+halt down 10 ticks 2 cord 97,119 stone 93,121 at body:0,93,97
+halt down 11 ticks 2 cord 97,119 stone 93,121 at body:0,93,97
+halt down 12 ticks 2 cord 97,119 stone 93,120 at body:0,93,97
+halt down 13 ticks 2 cord 97,119 stone 93,120 at body:0,93,97
+halt down 14 ticks 2 cord 97,119 stone 93,120 at body:0,93,97
+halt down 15 ticks 2 cord 97,119 stone 93,120 at body:0,93,97
+halt down 16 ticks 2 cord 97,119 stone 93,120 at body:0,93,97
+halt down 17 ticks 2 cord 97,119 stone 93,119 at body:0,93,97
+halt down 18 ticks 2 cord 97,119 stone 93,119 at body:0,93,97
+halt down 19 ticks 2 cord 97,119 stone 93,120 at body:0,93,97
+halt down 20 ticks 2 cord 97,119 stone 93,120 at body:0,93,97
+halt down 21 ticks 2 cord 97,119 stone 93,120 at body:0,93,97
+halt down 22 ticks 2 cord 97,119 stone 93,120 at body:0,93,97
+halt down 23 ticks 2 cord 97,119 stone 93,120 at body:0,93,97
+halt down 24 ticks 2 cord 97,119 stone 93,120 at body:0,93,97
+halt up 0 ticks 2 cord 111,115 stone 115,122 go 3.0 at body:173,91,93
+halt up 1 ticks 2 cord 111,116 stone 115,120 go 1.0 at body:174,93,94
+halt up 2 ticks 2 cord 111,116 stone 115,117 go 1.0 at body:175,94,94
+halt up 3 ticks 2 cord 111,117 stone 115,115 at body:176,94,95
+halt up 4 ticks 2 cord 111,117 stone 115,114 at body:176,94,95
+halt up 5 ticks 2 cord 111,118 stone 115,114 at body:177,94,97
+halt up 6 ticks 2 cord 111,119 stone 115,114 at body:178,93,98
+halt up 7 ticks 2 cord 111,119 stone 115,115 at body:179,94,97
+halt up 8 ticks 2 cord 111,119 stone 115,116 at body:4,93,97
+halt up 9 ticks 2 cord 111,119 stone 115,118 at body:4,93,97
+halt up 10 ticks 2 cord 111,119 stone 115,119 at body:4,93,97
+halt up 11 ticks 2 cord 111,119 stone 115,120 at body:4,93,97
+halt up 12 ticks 2 cord 111,119 stone 115,120 at body:4,93,97
+halt up 13 ticks 2 cord 111,119 stone 115,120 at body:4,93,97
+halt up 14 ticks 2 cord 111,119 stone 115,121 at body:4,93,97
+halt up 15 ticks 2 cord 111,119 stone 115,121 at body:4,93,97
+halt up 16 ticks 2 cord 111,119 stone 115,121 at body:4,93,97
+halt up 17 ticks 2 cord 111,119 stone 115,121 at body:4,93,97
+halt up 18 ticks 2 cord 111,119 stone 115,120 at body:4,93,97
+halt up 19 ticks 2 cord 111,119 stone 115,120 at body:4,93,97
+halt up 20 ticks 2 cord 111,119 stone 115,120 at body:4,93,97
+halt up 21 ticks 2 cord 111,119 stone 115,120 at body:4,93,97
+halt up 22 ticks 2 cord 111,119 stone 115,120 at body:4,93,97
+halt up 23 ticks 2 cord 111,119 stone 115,120 at body:4,93,97
+halt up 24 ticks 2 cord 111,119 stone 115,120 at body:4,93,97
+halt right 0 ticks 2 cord 108,111 stone 111,113 go 3.0 at body:180,78,93
+halt right 1 ticks 2 cord 108,112 stone 113,113 go 1.0 at body:181,82,94
+halt right 2 ticks 2 cord 108,112 stone 115,113 go 1.0 at body:182,84,94
+halt right 3 ticks 2 cord 108,113 stone 118,113 at body:183,88,95
+halt right 4 ticks 2 cord 108,113 stone 119,114 at body:184,89,95
+halt right 5 ticks 2 cord 108,114 stone 120,114 at body:185,90,96
+halt right 6 ticks 2 cord 108,115 stone 120,115 at body:186,90,97
+halt right 7 ticks 2 cord 108,115 stone 119,116 at body:187,91,97
+halt right 8 ticks 2 cord 108,115 stone 119,116 at body:188,91,97
+halt right 9 ticks 2 cord 108,115 stone 118,117 at body:189,90,97
+halt right 10 ticks 2 cord 108,115 stone 118,117 at body:8,89,97
+halt right 11 ticks 2 cord 108,115 stone 117,118 at body:8,89,97
+halt right 12 ticks 2 cord 108,115 stone 116,118 at body:190,88,97
+halt right 13 ticks 2 cord 108,115 stone 116,118 at body:190,88,97
+halt right 14 ticks 2 cord 108,115 stone 116,118 at body:190,88,97
+halt right 15 ticks 2 cord 108,115 stone 116,118 at body:190,88,97
+halt right 16 ticks 2 cord 108,115 stone 116,118 at body:8,89,97
+halt right 17 ticks 2 cord 108,115 stone 116,118 at body:8,89,97
+halt right 18 ticks 2 cord 108,115 stone 116,118 at body:8,89,97
+halt right 19 ticks 2 cord 108,115 stone 116,118 at body:8,89,97
+halt right 20 ticks 2 cord 108,115 stone 116,118 at body:8,89,97
+halt right 21 ticks 2 cord 108,115 stone 116,118 at body:8,89,97
+halt right 22 ticks 2 cord 108,115 stone 116,118 at body:8,89,97
+halt right 23 ticks 2 cord 108,115 stone 116,118 at body:8,89,97
+halt right 24 ticks 2 cord 108,115 stone 116,118 at body:8,89,97
+dash down 0 ticks 2 cord 97,119 stone 93,120 at body:191,91,101
+dash down 1 ticks 2 cord 97,119 stone 93,120 at body:192,88,102
+dash down 2 ticks 2 cord 97,119 stone 93,120 at body:193,87,102
+dash down 3 ticks 2 cord 97,113 stone 93,111 go 10.0 at body:194,87,92
+dash down 4 ticks 2 cord 97,109 stone 91,103 go 9.0 at body:195,88,88
+dash down 5 ticks 2 cord 97,106 stone 89,97 go 7.0 at body:196,88,85
+dash down 6 ticks 2 cord 97,105 stone 89,93 go 7.0 at body:197,88,84
+dash down 7 ticks 2 cord 97,104 stone 89,91 go 6.0 at body:198,89,83
+dash down 8 ticks 2 cord 97,104 stone 89,90 go 5.0 at body:199,89,82
+dash down 9 ticks 2 cord 97,106 stone 89,90 go 4.0 at body:200,89,84
+dash down 10 ticks 2 cord 97,108 stone 89,92 go 3.0 at body:201,90,86
+dash down 11 ticks 2 cord 97,110 stone 89,95 go 2.0 at body:202,92,88
+dash down 12 ticks 2 cord 97,113 stone 89,100 go 2.0 at body:203,92,91
+dash down 13 ticks 2 cord 97,116 stone 89,106 go 1.0 at body:204,94,94
+dash down 14 ticks 2 cord 97,119 stone 90,112 at body:205,93,97
+dash down 15 ticks 2 cord 97,119 stone 92,117 at body:206,93,99
+dash down 16 ticks 2 cord 97,119 stone 93,122 at body:207,93,99
+dash down 17 ticks 2 cord 97,119 stone 93,124 at body:207,93,99
+dash down 18 ticks 2 cord 97,119 stone 94,126 at body:208,93,98
+dash down 19 ticks 2 cord 97,119 stone 94,125 at body:0,93,97
+dash down 20 ticks 2 cord 97,119 stone 94,124 at body:0,93,97
+dash down 21 ticks 2 cord 97,119 stone 94,122 at body:0,93,97
+dash down 22 ticks 2 cord 97,119 stone 94,121 at body:0,93,97
+dash down 23 ticks 2 cord 97,119 stone 94,120 at body:0,93,97
+dash down 24 ticks 2 cord 97,119 stone 93,120 at body:0,93,97
+dash down 25 ticks 2 cord 97,119 stone 93,119 at body:0,93,97
+dash down 26 ticks 2 cord 97,119 stone 93,119 at body:0,93,97
+dash down 27 ticks 2 cord 97,119 stone 93,119 at body:0,93,97
+dash down 28 ticks 2 cord 97,119 stone 93,119 at body:0,93,97
+dash down 29 ticks 2 cord 97,119 stone 93,119 at body:0,93,97
+dash down 30 ticks 2 cord 97,119 stone 93,119 at body:0,93,97
+dash down 31 ticks 2 cord 97,119 stone 93,119 at body:0,93,97
+dash down 32 ticks 2 cord 97,119 stone 93,120 at body:0,93,97
+dash down 33 ticks 2 cord 97,119 stone 93,120 at body:0,93,97
+dash down 34 ticks 2 cord 97,119 stone 93,120 at body:0,93,97
+dash up 0 ticks 2 cord 111,119 stone 115,120 at body:209,90,101
+dash up 1 ticks 2 cord 111,119 stone 115,120 at body:210,87,102
+dash up 2 ticks 2 cord 111,119 stone 115,120 at body:211,85,102
+dash up 3 ticks 2 cord 111,113 stone 115,128 go 10.0 at body:212,83,92
+dash up 4 ticks 2 cord 111,109 stone 115,132 go 9.0 at body:213,84,88
+dash up 5 ticks 2 cord 111,106 stone 115,133 go 7.0 at body:214,85,85
+dash up 6 ticks 2 cord 111,105 stone 115,132 go 7.0 at body:215,85,84
+dash up 7 ticks 2 cord 111,104 stone 115,130 go 6.0 at body:216,85,83
+dash up 8 ticks 2 cord 111,104 stone 115,127 go 5.0 at body:217,85,82
+dash up 9 ticks 2 cord 111,106 stone 115,124 go 4.0 at body:218,86,84
+dash up 10 ticks 2 cord 111,108 stone 115,120 go 3.0 at body:219,88,86
+dash up 11 ticks 2 cord 111,110 stone 115,117 go 2.0 at body:220,91,88
+dash up 12 ticks 2 cord 111,113 stone 115,113 go 2.0 at body:221,92,91
+dash up 13 ticks 2 cord 111,116 stone 115,110 go 1.0 at body:222,93,94
+dash up 14 ticks 2 cord 111,119 stone 115,108 at body:223,93,97
+dash up 15 ticks 2 cord 111,119 stone 115,109 at body:224,93,99
+dash up 16 ticks 2 cord 111,119 stone 115,110 at body:225,93,99
+dash up 17 ticks 2 cord 111,119 stone 115,112 at body:225,93,99
+dash up 18 ticks 2 cord 111,119 stone 115,114 at body:226,93,98
+dash up 19 ticks 2 cord 111,119 stone 115,116 at body:4,93,97
+dash up 20 ticks 2 cord 111,119 stone 115,117 at body:4,93,97
+dash up 21 ticks 2 cord 111,119 stone 115,118 at body:4,93,97
+dash up 22 ticks 2 cord 111,119 stone 115,119 at body:4,93,97
+dash up 23 ticks 2 cord 111,119 stone 115,120 at body:4,93,97
+dash up 24 ticks 2 cord 111,119 stone 115,121 at body:4,93,97
+dash up 25 ticks 2 cord 111,119 stone 115,121 at body:4,93,97
+dash up 26 ticks 2 cord 111,119 stone 115,121 at body:4,93,97
+dash up 27 ticks 2 cord 111,119 stone 115,121 at body:4,93,97
+dash up 28 ticks 2 cord 111,119 stone 115,121 at body:4,93,97
+dash up 29 ticks 2 cord 111,119 stone 115,121 at body:4,93,97
+dash up 30 ticks 2 cord 111,119 stone 115,120 at body:4,93,97
+dash up 31 ticks 2 cord 111,119 stone 115,120 at body:4,93,97
+dash up 32 ticks 2 cord 111,119 stone 115,120 at body:4,93,97
+dash up 33 ticks 2 cord 111,119 stone 115,120 at body:4,93,97
+dash up 34 ticks 2 cord 111,119 stone 115,120 at body:4,93,97
+dash right 0 ticks 2 cord 108,115 stone 116,119 at body:227,91,101
+dash right 1 ticks 2 cord 108,115 stone 116,119 at body:228,88,102
+dash right 2 ticks 2 cord 108,115 stone 116,119 at body:229,86,102
+dash right 3 ticks 2 cord 108,109 stone 108,118 go 10.0 at body:230,76,91
+dash right 4 ticks 2 cord 108,105 stone 102,117 go 9.0 at body:231,67,87
+dash right 5 ticks 2 cord 108,102 stone 98,114 go 7.0 at body:232,59,84
+dash right 6 ticks 2 cord 108,101 stone 97,112 go 7.0 at body:233,62,83
+dash right 7 ticks 2 cord 108,100 stone 97,110 go 6.0 at body:234,66,82
+dash right 8 ticks 2 cord 108,100 stone 98,108 go 5.0 at body:235,81,82
+dash right 9 ticks 2 cord 108,102 stone 99,106 go 4.0 at body:236,83,84
+dash right 10 ticks 2 cord 108,104 stone 102,105 go 3.0 at body:237,81,86
+dash right 11 ticks 2 cord 108,106 stone 106,105 go 2.0 at body:238,82,88
+dash right 12 ticks 2 cord 108,109 stone 110,105 go 2.0 at body:239,87,91
+dash right 13 ticks 2 cord 108,112 stone 115,107 go 1.0 at body:240,92,94
+dash right 14 ticks 2 cord 108,115 stone 119,109 at body:241,93,97
+dash right 15 ticks 2 cord 108,115 stone 122,112 at body:242,93,99
+dash right 16 ticks 2 cord 108,115 stone 123,114 at body:243,93,99
+dash right 17 ticks 2 cord 108,115 stone 123,117 at body:244,93,99
+dash right 18 ticks 2 cord 108,115 stone 123,118 at body:245,92,98
+dash right 19 ticks 2 cord 108,115 stone 122,119 at body:246,90,97
+dash right 20 ticks 2 cord 108,115 stone 121,120 at body:8,89,97
+dash right 21 ticks 2 cord 108,115 stone 120,120 at body:190,88,97
+dash right 22 ticks 2 cord 108,115 stone 119,120 at body:190,88,97
+dash right 23 ticks 2 cord 108,115 stone 118,120 at body:190,88,97
+dash right 24 ticks 2 cord 108,115 stone 117,119 at body:190,88,97
+dash right 25 ticks 2 cord 108,115 stone 117,119 at body:8,89,97
+dash right 26 ticks 2 cord 108,115 stone 117,118 at body:8,89,97
+dash right 27 ticks 2 cord 108,115 stone 117,118 at body:8,89,97
+dash right 28 ticks 2 cord 108,115 stone 117,117 at body:8,89,97
+dash right 29 ticks 2 cord 108,115 stone 117,117 at body:8,89,97
+dash right 30 ticks 2 cord 108,115 stone 117,117 at body:8,89,97
+dash right 31 ticks 2 cord 108,115 stone 117,117 at body:8,89,97
+dash right 32 ticks 2 cord 108,115 stone 118,117 at body:8,89,97
+dash right 33 ticks 2 cord 108,115 stone 118,117 at body:8,89,97
+dash right 34 ticks 2 cord 108,115 stone 118,117 at body:8,89,97
+hurt down 0 ticks 2 cord 90,105 stone 93,124 go -5.0 at body:247,86,96
+hurt down 1 ticks 2 cord 89,105 stone 93,124 at body:248,85,96
+hurt down 2 ticks 2 cord 89,105 stone 93,123 go -1.0 at body:248,85,96
+hurt down 3 ticks 2 cord 89,105 stone 93,122 at body:249,85,96
+hurt down 4 ticks 2 cord 89,105 stone 93,122 go -1.0 at body:249,85,96
+hurt down 5 ticks 2 cord 89,105 stone 93,121 at body:250,85,96
+hurt down 6 ticks 2 cord 89,105 stone 93,120 at body:250,85,96
+hurt down 7 ticks 2 cord 89,105 stone 93,119 at body:251,85,96
+hurt down 8 ticks 2 cord 89,105 stone 93,119 at body:251,85,96
+hurt down 9 ticks 2 cord 89,105 stone 93,119 at body:252,85,96
+hurt down 10 ticks 2 cord 92,107 stone 93,119 at body:253,88,96
+hurt down 11 ticks 2 cord 98,111 stone 93,119 at body:254,92,96
+hurt down 12 ticks 2 cord 104,114 stone 93,119 at body:255,93,97
+hurt down 13 ticks 2 cord 97,119 stone 93,119 at body:0,93,97
+hurt down 14 ticks 2 cord 97,119 stone 93,119 at body:0,93,97
+hurt down 15 ticks 2 cord 97,119 stone 93,120 at body:0,93,97
+hurt down 16 ticks 2 cord 97,119 stone 93,120 at body:0,93,97
+hurt down 17 ticks 2 cord 97,119 stone 93,120 at body:0,93,97
+hurt down 18 ticks 2 cord 97,119 stone 93,120 at body:0,93,97
+hurt down 19 ticks 2 cord 97,119 stone 93,120 at body:0,93,97
+hurt down 20 ticks 2 cord 97,119 stone 93,120 at body:0,93,97
+hurt down 21 ticks 2 cord 97,119 stone 93,120 at body:0,93,97
+hurt down 22 ticks 2 cord 97,119 stone 93,120 at body:0,93,97
+hurt down 23 ticks 2 cord 97,119 stone 93,120 at body:0,93,97
+hurt down 24 ticks 2 cord 97,119 stone 93,120 at body:0,93,97
+hurt down 25 ticks 2 cord 97,119 stone 93,120 at body:0,93,97
+hurt down 26 ticks 2 cord 97,119 stone 93,120 at body:0,93,97
+hurt down 27 ticks 2 cord 97,119 stone 93,120 at body:0,93,97
+hurt up 0 ticks 2 cord 123,107 stone 115,116 go -5.0 at body:256,81,100
+hurt up 1 ticks 2 cord 124,107 stone 115,116 at body:257,81,100
+hurt up 2 ticks 2 cord 124,107 stone 115,117 go -1.0 at body:257,81,100
+hurt up 3 ticks 2 cord 124,107 stone 115,117 at body:258,81,100
+hurt up 4 ticks 2 cord 124,107 stone 115,118 go -1.0 at body:258,81,100
+hurt up 5 ticks 2 cord 124,107 stone 115,119 at body:259,81,100
+hurt up 6 ticks 2 cord 124,107 stone 115,120 at body:259,81,100
+hurt up 7 ticks 2 cord 124,107 stone 115,120 at body:260,81,100
+hurt up 8 ticks 2 cord 124,107 stone 115,120 at body:260,81,100
+hurt up 9 ticks 2 cord 124,107 stone 115,121 at body:261,81,100
+hurt up 10 ticks 2 cord 121,108 stone 115,121 at body:262,84,100
+hurt up 11 ticks 2 cord 116,112 stone 115,121 at body:263,92,98
+hurt up 12 ticks 2 cord 110,115 stone 115,120 at body:264,93,97
+hurt up 13 ticks 2 cord 111,119 stone 115,120 at body:4,93,97
+hurt up 14 ticks 2 cord 111,119 stone 115,120 at body:4,93,97
+hurt up 15 ticks 2 cord 111,119 stone 115,120 at body:4,93,97
+hurt up 16 ticks 2 cord 111,119 stone 115,120 at body:4,93,97
+hurt up 17 ticks 2 cord 111,119 stone 115,120 at body:4,93,97
+hurt up 18 ticks 2 cord 111,119 stone 115,120 at body:4,93,97
+hurt up 19 ticks 2 cord 111,119 stone 115,120 at body:4,93,97
+hurt up 20 ticks 2 cord 111,119 stone 115,120 at body:4,93,97
+hurt up 21 ticks 2 cord 111,119 stone 115,120 at body:4,93,97
+hurt up 22 ticks 2 cord 111,119 stone 115,120 at body:4,93,97
+hurt up 23 ticks 2 cord 111,119 stone 115,120 at body:4,93,97
+hurt up 24 ticks 2 cord 111,119 stone 115,120 at body:4,93,97
+hurt up 25 ticks 2 cord 111,119 stone 115,120 at body:4,93,97
+hurt up 26 ticks 2 cord 111,119 stone 115,120 at body:4,93,97
+hurt up 27 ticks 2 cord 111,119 stone 115,120 at body:4,93,97
+hurt right 0 ticks 2 cord 109,109 stone 121,119 go -5.0 at body:265,89,99
+hurt right 1 ticks 2 cord 109,109 stone 120,119 at body:266,89,99
+hurt right 2 ticks 2 cord 109,109 stone 120,119 go -1.0 at body:267,89,99
+hurt right 3 ticks 2 cord 109,109 stone 119,119 at body:267,89,99
+hurt right 4 ticks 2 cord 109,109 stone 118,119 go -1.0 at body:266,89,99
+hurt right 5 ticks 2 cord 109,109 stone 117,119 at body:265,89,99
+hurt right 6 ticks 2 cord 109,109 stone 117,119 at body:268,89,99
+hurt right 7 ticks 2 cord 109,109 stone 116,119 at body:269,89,99
+hurt right 8 ticks 2 cord 109,109 stone 116,119 at body:270,89,99
+hurt right 9 ticks 2 cord 109,109 stone 116,119 at body:270,89,99
+hurt right 10 ticks 2 cord 109,110 stone 116,119 at body:271,89,99
+hurt right 11 ticks 2 cord 108,113 stone 116,119 at body:272,89,97
+hurt right 12 ticks 2 cord 107,115 stone 116,119 at body:273,90,97
+hurt right 13 ticks 2 cord 108,115 stone 117,119 at body:8,89,97
+hurt right 14 ticks 2 cord 108,115 stone 117,118 at body:8,89,97
+hurt right 15 ticks 2 cord 108,115 stone 117,118 at body:8,89,97
+hurt right 16 ticks 2 cord 108,115 stone 117,118 at body:8,89,97
+hurt right 17 ticks 2 cord 108,115 stone 117,118 at body:8,89,97
+hurt right 18 ticks 2 cord 108,115 stone 118,118 at body:8,89,97
+hurt right 19 ticks 2 cord 108,115 stone 118,118 at body:8,89,97
+hurt right 20 ticks 2 cord 108,115 stone 118,118 at body:8,89,97
+hurt right 21 ticks 2 cord 108,115 stone 118,118 at body:8,89,97
+hurt right 22 ticks 2 cord 108,115 stone 118,118 at body:8,89,97
+hurt right 23 ticks 2 cord 108,115 stone 118,118 at body:8,89,97
+hurt right 24 ticks 2 cord 108,115 stone 118,118 at body:8,89,97
+hurt right 25 ticks 2 cord 108,115 stone 118,118 at body:8,89,97
+hurt right 26 ticks 2 cord 108,115 stone 118,118 at body:8,89,97
+hurt right 27 ticks 2 cord 108,115 stone 118,118 at body:8,89,97
+light1 down 0 ticks 2 cord 106,115 stone 91,117 at body:274,93,97
+light1 down 1 ticks 2 cord 103,113 stone 89,111 at body:275,94,97
+light1 down 2 ticks 2 cord 100,109 stone 86,105 at body:276,92,96
+light1 down 3 ticks 2 cord 95,106 stone 83,99 at body:277,91,95
+light1 down 4 ticks 2 cord 92,102 stone 80,94 at body:278,88,94
+light1 down 5 ticks 2 cord 89,100 stone 78,90 at body:279,86,94
+light1 down 6 ticks 2 cord 88,99 stone 77,87 at body:280,84,94
+light1 down 7 ticks 2 cord 88,99 stone 76,88 at body:281,84,94
+light1 down 8 ticks 2 cord 89,102 stone 76,96 go 1.0 at body:282,85,95
+light1 down 9 ticks 2 cord 92,109 stone 76,124 go 2.0 at body:283,88,97
+light1 down 10 ticks 2 cord 97,123 stone 108,152 go 3.0 hit light1 at body:284,90,99
+light1 down 11 ticks 2 cord 97,123 stone 108,151 go 1.0 at body:285,89,99
+light1 down 12 ticks 2 cord 97,123 stone 108,151 at body:285,89,99
+light1 down 13 ticks 2 cord 97,123 stone 108,151 at body:286,89,99
+light1 up 0 ticks 2 cord 108,116 stone 117,120 at body:287,93,97
+light1 up 1 ticks 2 cord 111,115 stone 119,120 at body:288,94,97
+light1 up 2 ticks 2 cord 114,113 stone 122,119 at body:289,93,96
+light1 up 3 ticks 2 cord 118,112 stone 125,119 at body:290,91,98
+light1 up 4 ticks 2 cord 121,110 stone 128,118 at body:291,94,97
+light1 up 5 ticks 2 cord 124,109 stone 130,118 at body:292,93,97
+light1 up 6 ticks 2 cord 125,109 stone 131,118 at body:293,91,97
+light1 up 7 ticks 2 cord 125,109 stone 132,117 at body:294,91,97
+light1 up 8 ticks 2 cord 124,107 stone 134,113 go 1.0 at body:295,90,97
+light1 up 9 ticks 2 cord 121,102 stone 135,97 go 2.0 at body:296,87,95
+light1 up 10 ticks 2 cord 116,94 stone 101,75 go 3.0 hit light1 at body:297,81,91
+light1 up 11 ticks 2 cord 116,94 stone 101,76 go 1.0 at body:298,81,91
+light1 up 12 ticks 2 cord 116,94 stone 101,76 at body:298,81,91
+light1 up 13 ticks 2 cord 116,94 stone 101,76 at body:299,81,91
+light1 right 0 ticks 2 cord 106,116 stone 113,117 at body:300,89,97
+light1 right 1 ticks 2 cord 105,114 stone 107,115 at body:301,89,97
+light1 right 2 ticks 2 cord 102,111 stone 102,112 at body:302,90,96
+light1 right 3 ticks 2 cord 100,110 stone 97,109 at body:303,90,96
+light1 right 4 ticks 2 cord 97,107 stone 91,107 at body:304,89,95
+light1 right 5 ticks 2 cord 96,105 stone 86,104 at body:305,90,95
+light1 right 6 ticks 2 cord 95,105 stone 82,102 at body:306,89,95
+light1 right 7 ticks 2 cord 95,105 stone 83,103 at body:306,89,95
+light1 right 8 ticks 2 cord 98,106 stone 87,107 go 1.0 at body:307,90,95
+light1 right 9 ticks 2 cord 105,107 stone 104,119 go 2.0 at body:308,86,95
+light1 right 10 ticks 2 cord 118,109 stone 141,112 go 3.0 hit light1 at body:309,85,95
+light1 right 11 ticks 2 cord 118,109 stone 140,112 go 1.0 at body:310,83,95
+light1 right 12 ticks 2 cord 118,109 stone 140,112 at body:310,83,95
+light1 right 13 ticks 2 cord 118,109 stone 140,112 at body:311,84,95
+light1_end down 0 ticks 2 cord 98,123 stone 105,148 at body:312,89,99
+light1_end down 1 ticks 2 cord 99,121 stone 101,144 at body:313,90,99
+light1_end down 2 ticks 2 cord 101,120 stone 97,139 at body:314,91,100
+light1_end down 3 ticks 2 cord 103,119 stone 93,135 at body:315,91,98
+light1_end down 4 ticks 2 cord 105,118 stone 89,131 at body:316,92,99
+light1_end down 5 ticks 2 cord 106,116 stone 86,126 at body:317,93,97
+light1_end down 6 ticks 2 cord 97,119 stone 84,122 at body:0,93,97
+light1_end down 7 ticks 2 cord 97,119 stone 84,118 at body:0,93,97
+light1_end down 8 ticks 2 cord 97,119 stone 85,116 at body:0,93,97
+light1_end down 9 ticks 2 cord 97,119 stone 86,115 at body:0,93,97
+light1_end down 10 ticks 2 cord 97,119 stone 88,114 at body:0,93,97
+light1_end down 11 ticks 2 cord 97,119 stone 90,114 at body:0,93,97
+light1_end down 12 ticks 2 cord 97,119 stone 91,115 at body:0,93,97
+light1_end down 13 ticks 2 cord 97,119 stone 93,116 at body:0,93,97
+light1_end down 14 ticks 2 cord 97,119 stone 94,117 at body:0,93,97
+light1_end down 15 ticks 2 cord 97,119 stone 94,118 at body:0,93,97
+light1_end down 16 ticks 2 cord 97,119 stone 95,119 at body:0,93,97
+light1_end down 17 ticks 2 cord 97,119 stone 95,120 at body:0,93,97
+light1_end down 18 ticks 2 cord 97,119 stone 94,120 at body:0,93,97
+light1_end down 19 ticks 2 cord 97,119 stone 94,121 at body:0,93,97
+light1_end down 20 ticks 2 cord 97,119 stone 94,121 at body:0,93,97
+light1_end up 0 ticks 2 cord 116,94 stone 104,79 at body:318,82,91
+light1_end up 1 ticks 2 cord 114,97 stone 108,84 at body:319,86,93
+light1_end up 2 ticks 2 cord 112,102 stone 112,89 at body:320,90,94
+light1_end up 3 ticks 2 cord 111,107 stone 116,93 at body:321,90,96
+light1_end up 4 ticks 2 cord 109,112 stone 121,98 at body:322,92,97
+light1_end up 5 ticks 2 cord 107,115 stone 123,104 at body:323,93,97
+light1_end up 6 ticks 2 cord 111,119 stone 125,111 at body:4,93,97
+light1_end up 7 ticks 2 cord 111,119 stone 125,116 at body:4,93,97
+light1_end up 8 ticks 2 cord 111,119 stone 124,121 at body:4,93,97
+light1_end up 9 ticks 2 cord 111,119 stone 122,124 at body:4,93,97
+light1_end up 10 ticks 2 cord 111,119 stone 120,125 at body:4,93,97
+light1_end up 11 ticks 2 cord 111,119 stone 118,125 at body:4,93,97
+light1_end up 12 ticks 2 cord 111,119 stone 116,125 at body:4,93,97
+light1_end up 13 ticks 2 cord 111,119 stone 115,124 at body:4,93,97
+light1_end up 14 ticks 2 cord 111,119 stone 114,123 at body:4,93,97
+light1_end up 15 ticks 2 cord 111,119 stone 113,122 at body:4,93,97
+light1_end up 16 ticks 2 cord 111,119 stone 113,121 at body:4,93,97
+light1_end up 17 ticks 2 cord 111,119 stone 113,120 at body:4,93,97
+light1_end up 18 ticks 2 cord 111,119 stone 114,119 at body:4,93,97
+light1_end up 19 ticks 2 cord 111,119 stone 114,119 at body:4,93,97
+light1_end up 20 ticks 2 cord 111,119 stone 114,119 at body:4,93,97
+light1_end right 0 ticks 2 cord 117,109 stone 138,112 at body:324,85,95
+light1_end right 1 ticks 2 cord 116,110 stone 134,113 at body:325,87,95
+light1_end right 2 ticks 2 cord 114,112 stone 129,114 at body:326,88,96
+light1_end right 3 ticks 2 cord 111,113 stone 125,115 at body:327,89,96
+light1_end right 4 ticks 2 cord 109,115 stone 121,116 at body:328,89,97
+light1_end right 5 ticks 2 cord 108,116 stone 118,117 at body:329,90,97
+light1_end right 6 ticks 2 cord 108,115 stone 115,118 at body:189,90,97
+light1_end right 7 ticks 2 cord 108,115 stone 114,118 at body:8,89,97
+light1_end right 8 ticks 2 cord 108,115 stone 114,119 at body:8,89,97
+light1_end right 9 ticks 2 cord 108,115 stone 114,119 at body:8,89,97
+light1_end right 10 ticks 2 cord 108,115 stone 114,119 at body:8,89,97
+light1_end right 11 ticks 2 cord 108,115 stone 115,118 at body:8,89,97
+light1_end right 12 ticks 2 cord 108,115 stone 116,118 at body:8,89,97
+light1_end right 13 ticks 2 cord 108,115 stone 117,118 at body:8,89,97
+light1_end right 14 ticks 2 cord 108,115 stone 117,118 at body:8,89,97
+light1_end right 15 ticks 2 cord 108,115 stone 118,118 at body:8,89,97
+light1_end right 16 ticks 2 cord 108,115 stone 118,117 at body:8,89,97
+light1_end right 17 ticks 2 cord 108,115 stone 118,117 at body:8,89,97
+light1_end right 18 ticks 2 cord 108,115 stone 119,117 at body:8,89,97
+light1_end right 19 ticks 2 cord 108,115 stone 118,117 at body:8,89,97
+light1_end right 20 ticks 2 cord 108,115 stone 118,117 at body:8,89,97
+light2 down 0 ticks 2 cord 98,123 stone 110,148 at body:330,90,99
+light2 down 1 ticks 2 cord 100,122 stone 114,144 at body:331,91,101
+light2 down 2 ticks 2 cord 104,121 stone 117,140 at body:332,91,102
+light2 down 3 ticks 2 cord 107,119 stone 120,136 at body:333,92,102
+light2 down 4 ticks 2 cord 109,118 stone 124,131 at body:334,93,102
+light2 down 5 ticks 2 cord 110,118 stone 104,127 at body:335,93,102
+light2 down 6 ticks 2 cord 110,118 stone 104,128 at body:336,93,102
+light2 down 7 ticks 2 cord 107,116 stone 112,133 go 1.0 at body:337,94,101
+light2 down 8 ticks 2 cord 100,110 stone 124,149 go 1.0 at body:338,92,98
+light2 down 9 ticks 2 cord 87,99 stone 85,136 go 2.0 hit light2 at body:339,83,94
+light2 down 10 ticks 2 cord 87,99 stone 85,135 go 1.0 at body:340,83,94
+light2 down 11 ticks 2 cord 87,99 stone 85,135 at body:341,83,94
+light2 down 12 ticks 2 cord 87,99 stone 85,135 at body:341,83,94
+light2 up 0 ticks 2 cord 115,95 stone 98,81 at body:342,81,91
+light2 up 1 ticks 2 cord 112,99 stone 96,87 at body:343,81,95
+light2 up 2 ticks 2 cord 108,105 stone 93,92 at body:344,80,97
+light2 up 3 ticks 2 cord 104,110 stone 90,98 at body:345,81,99
+light2 up 4 ticks 2 cord 101,114 stone 87,104 at body:346,81,101
+light2 up 5 ticks 2 cord 100,116 stone 84,110 at body:347,81,101
+light2 up 6 ticks 2 cord 100,116 stone 84,110 at body:348,81,101
+light2 up 7 ticks 2 cord 103,114 stone 80,110 go 1.0 at body:349,81,101
+light2 up 8 ticks 2 cord 110,108 stone 75,100 go 1.0 at body:350,82,98
+light2 up 9 ticks 2 cord 121,99 stone 117,54 go 2.0 hit light2 at body:351,82,94
+light2 up 10 ticks 2 cord 121,99 stone 117,55 go 1.0 at body:352,82,94
+light2 up 11 ticks 2 cord 121,99 stone 117,55 at body:353,82,94
+light2 up 12 ticks 2 cord 121,99 stone 117,55 at body:353,82,94
+light2 right 0 ticks 2 cord 117,110 stone 136,113 at body:354,86,95
+light2 right 1 ticks 2 cord 115,112 stone 130,114 at body:355,89,96
+light2 right 2 ticks 2 cord 113,114 stone 124,114 at body:356,89,97
+light2 right 3 ticks 2 cord 110,116 stone 118,115 at body:357,90,98
+light2 right 4 ticks 2 cord 108,118 stone 112,116 at body:358,90,99
+light2 right 5 ticks 2 cord 107,119 stone 106,117 at body:359,91,99
+light2 right 6 ticks 2 cord 107,119 stone 107,117 at body:359,91,99
+light2 right 7 ticks 2 cord 108,116 stone 112,119 go 1.0 at body:360,90,99
+light2 right 8 ticks 2 cord 109,109 stone 130,118 go 1.0 at body:361,90,97
+light2 right 9 ticks 2 cord 111,97 stone 139,90 go 2.0 hit light2 at body:362,90,93
+light2 right 10 ticks 2 cord 111,97 stone 138,90 go 1.0 at body:363,89,93
+light2 right 11 ticks 2 cord 111,97 stone 138,90 at body:364,88,93
+light2 right 12 ticks 2 cord 111,97 stone 138,90 at body:364,88,93
+light2_end down 0 ticks 2 cord 88,100 stone 84,134 at body:365,85,94
+light2_end down 1 ticks 2 cord 91,102 stone 83,131 at body:366,87,94
+light2_end down 2 ticks 2 cord 95,106 stone 81,128 at body:367,91,95
+light2_end down 3 ticks 2 cord 99,109 stone 80,125 at body:368,90,96
+light2_end down 4 ticks 2 cord 103,113 stone 79,122 at body:369,93,97
+light2_end down 5 ticks 2 cord 106,115 stone 80,119 at body:274,93,97
+light2_end down 6 ticks 2 cord 97,119 stone 82,118 at body:0,93,97
+light2_end down 7 ticks 2 cord 97,119 stone 84,117 at body:0,93,97
+light2_end down 8 ticks 2 cord 97,119 stone 87,117 at body:0,93,97
+light2_end down 9 ticks 2 cord 97,119 stone 90,116 at body:0,93,97
+light2_end down 10 ticks 2 cord 97,119 stone 92,116 at body:0,93,97
+light2_end down 11 ticks 2 cord 97,119 stone 94,116 at body:0,93,97
+light2_end down 12 ticks 2 cord 97,119 stone 95,117 at body:0,93,97
+light2_end down 13 ticks 2 cord 97,119 stone 95,118 at body:0,93,97
+light2_end down 14 ticks 2 cord 97,119 stone 95,119 at body:0,93,97
+light2_end down 15 ticks 2 cord 97,119 stone 95,119 at body:0,93,97
+light2_end down 16 ticks 2 cord 97,119 stone 95,120 at body:0,93,97
+light2_end down 17 ticks 2 cord 97,119 stone 94,120 at body:0,93,97
+light2_end down 18 ticks 2 cord 97,119 stone 94,121 at body:0,93,97
+light2_end down 19 ticks 2 cord 97,119 stone 93,121 at body:0,93,97
+light2_end down 20 ticks 2 cord 97,119 stone 93,121 at body:0,93,97
+light2_end up 0 ticks 2 cord 121,99 stone 118,61 at body:370,83,94
+light2_end up 1 ticks 2 cord 120,100 stone 120,69 at body:371,86,94
+light2_end up 2 ticks 2 cord 117,105 stone 122,77 at body:372,91,95
+light2_end up 3 ticks 2 cord 113,108 stone 124,85 at body:373,90,96
+light2_end up 4 ticks 2 cord 110,113 stone 126,92 at body:374,93,97
+light2_end up 5 ticks 2 cord 108,115 stone 127,101 at body:375,93,97
+light2_end up 6 ticks 2 cord 111,119 stone 126,109 at body:4,93,97
+light2_end up 7 ticks 2 cord 111,119 stone 124,117 at body:4,93,97
+light2_end up 8 ticks 2 cord 111,119 stone 122,122 at body:4,93,97
+light2_end up 9 ticks 2 cord 111,119 stone 119,124 at body:4,93,97
+light2_end up 10 ticks 2 cord 111,119 stone 117,125 at body:4,93,97
+light2_end up 11 ticks 2 cord 111,119 stone 115,125 at body:4,93,97
+light2_end up 12 ticks 2 cord 111,119 stone 114,125 at body:4,93,97
+light2_end up 13 ticks 2 cord 111,119 stone 113,124 at body:4,93,97
+light2_end up 14 ticks 2 cord 111,119 stone 113,123 at body:4,93,97
+light2_end up 15 ticks 2 cord 111,119 stone 113,122 at body:4,93,97
+light2_end up 16 ticks 2 cord 111,119 stone 113,121 at body:4,93,97
+light2_end up 17 ticks 2 cord 111,119 stone 114,120 at body:4,93,97
+light2_end up 18 ticks 2 cord 111,119 stone 114,120 at body:4,93,97
+light2_end up 19 ticks 2 cord 111,119 stone 114,119 at body:4,93,97
+light2_end up 20 ticks 2 cord 111,119 stone 115,119 at body:4,93,97
+light2_end right 0 ticks 2 cord 111,97 stone 136,93 at body:376,88,94
+light2_end right 1 ticks 2 cord 111,99 stone 133,97 at body:377,88,95
+light2_end right 2 ticks 2 cord 110,103 stone 129,102 at body:378,89,96
+light2_end right 3 ticks 2 cord 109,108 stone 125,107 at body:379,90,96
+light2_end right 4 ticks 2 cord 108,112 stone 122,112 at body:380,90,97
+light2_end right 5 ticks 2 cord 107,115 stone 118,116 at body:381,90,97
+light2_end right 6 ticks 2 cord 108,115 stone 116,119 at body:189,90,97
+light2_end right 7 ticks 2 cord 108,115 stone 115,120 at body:8,89,97
+light2_end right 8 ticks 2 cord 108,115 stone 114,120 at body:8,89,97
+light2_end right 9 ticks 2 cord 108,115 stone 114,120 at body:8,89,97
+light2_end right 10 ticks 2 cord 108,115 stone 114,120 at body:8,89,97
+light2_end right 11 ticks 2 cord 108,115 stone 115,120 at body:8,89,97
+light2_end right 12 ticks 2 cord 108,115 stone 116,119 at body:8,89,97
+light2_end right 13 ticks 2 cord 108,115 stone 116,118 at body:8,89,97
+light2_end right 14 ticks 2 cord 108,115 stone 117,118 at body:8,89,97
+light2_end right 15 ticks 2 cord 108,115 stone 117,117 at body:8,89,97
+light2_end right 16 ticks 2 cord 108,115 stone 118,117 at body:8,89,97
+light2_end right 17 ticks 2 cord 108,115 stone 118,116 at body:8,89,97
+light2_end right 18 ticks 2 cord 108,115 stone 118,116 at body:8,89,97
+light2_end right 19 ticks 2 cord 108,115 stone 118,116 at body:8,89,97
+light2_end right 20 ticks 2 cord 108,115 stone 118,116 at body:8,89,97
+held_in down 0 ticks 2 cord 106,116 stone 94,124 at body:382,93,97
+held_in down 1 ticks 2 cord 105,117 stone 96,128 at body:383,93,97
+held_in down 2 ticks 2 cord 103,118 stone 97,132 at body:384,93,96
+held_in down 3 ticks 2 cord 101,119 stone 98,136 at body:385,93,96
+held_in down 4 ticks 2 cord 99,120 stone 100,140 at body:386,93,97
+held_in down 5 ticks 2 cord 97,121 stone 101,144 at body:387,92,96
+held_in down 6 ticks 2 cord 96,122 stone 102,148 at body:388,92,96
+held_in down 7 ticks 2 cord 95,122 stone 104,152 at body:389,92,96
+held_in up 0 ticks 2 cord 108,115 stone 114,113 at body:375,93,97
+held_in up 1 ticks 2 cord 109,113 stone 112,106 at body:390,93,97
+held_in up 2 ticks 2 cord 111,110 stone 111,98 at body:391,93,96
+held_in up 3 ticks 2 cord 114,107 stone 110,91 at body:392,92,96
+held_in up 4 ticks 2 cord 116,103 stone 108,84 at body:393,93,96
+held_in up 5 ticks 2 cord 118,100 stone 107,77 at body:394,92,95
+held_in up 6 ticks 2 cord 119,98 stone 106,70 at body:395,91,94
+held_in up 7 ticks 2 cord 120,97 stone 104,62 at body:396,90,94
+held_in right 0 ticks 2 cord 107,116 stone 122,117 at body:397,89,97
+held_in right 1 ticks 2 cord 109,115 stone 128,115 at body:398,89,97
+held_in right 2 ticks 2 cord 110,112 stone 133,113 at body:399,89,96
+held_in right 3 ticks 2 cord 113,111 stone 139,111 at body:400,89,96
+held_in right 4 ticks 2 cord 115,109 stone 144,109 at body:401,89,96
+held_in right 5 ticks 2 cord 116,106 stone 150,107 at body:402,88,95
+held_in right 6 ticks 2 cord 117,105 stone 155,105 at body:403,88,95
+held_in right 7 ticks 2 cord 117,105 stone 158,104 at body:404,87,95
+held down 0 ticks 2 cord 95,122 stone 104,153 at body:405,92,96
+held down 1 ticks 2 cord 95,122 stone 104,153 at body:405,92,96
+held down 2 ticks 2 cord 95,122 stone 104,153 at body:406,92,96
+held down 3 ticks 2 cord 95,122 stone 104,153 at body:407,92,96
+held down 4 ticks 2 cord 95,122 stone 104,153 at body:407,92,96
+held down 5 ticks 2 cord 95,122 stone 104,153 at body:407,92,96
+held down 6 ticks 2 cord 95,122 stone 104,153 at body:408,92,96
+held down 7 ticks 2 cord 95,122 stone 104,153 at body:408,92,96
+held down 8 ticks 2 cord 95,122 stone 104,153 at body:389,92,96
+held down 9 ticks 2 cord 95,122 stone 104,153 at body:389,92,96
+held down 10 ticks 2 cord 95,122 stone 104,153 at body:409,92,96
+held down 11 ticks 2 cord 95,122 stone 104,153 at body:410,92,96
+held down 12 ticks 2 cord 95,122 stone 104,153 at body:410,92,96
+held down 13 ticks 2 cord 95,122 stone 104,153 at body:410,92,96
+held down 14 ticks 2 cord 95,122 stone 104,153 at body:411,92,96
+held down 15 ticks 2 cord 95,122 stone 104,153 at body:412,92,96
+held down 16 ticks 2 cord 95,122 stone 104,153 at body:412,92,96
+held down 17 ticks 2 cord 95,122 stone 104,153 at body:412,92,96
+held down 18 ticks 2 cord 95,122 stone 104,153 at body:413,92,96
+held down 19 ticks 2 cord 95,122 stone 104,153 at body:414,92,96
+held down 20 ticks 2 cord 95,122 stone 104,153 at body:414,92,96
+held down 21 ticks 2 cord 95,122 stone 104,153 at body:414,92,96
+held down 22 ticks 2 cord 95,122 stone 104,153 at body:415,92,96
+held down 23 ticks 2 cord 95,122 stone 104,153 at body:416,92,96
+held down 24 ticks 2 cord 95,122 stone 104,153 at body:416,92,96
+held down 25 ticks 2 cord 95,122 stone 104,153 at body:417,92,96
+held down 26 ticks 2 cord 95,122 stone 104,153 at body:417,92,96
+held down 27 ticks 2 cord 95,122 stone 104,153 at body:418,92,96
+held down 28 ticks 2 cord 95,122 stone 104,153 at body:418,92,96
+held down 29 ticks 2 cord 95,122 stone 104,153 at body:405,92,96
+held down 30 ticks 2 cord 95,122 stone 104,153 at body:405,92,96
+held down 31 ticks 2 cord 95,122 stone 104,153 at body:406,92,96
+held down 32 ticks 2 cord 95,122 stone 104,153 at body:406,92,96
+held down 33 ticks 2 cord 95,122 stone 104,153 at body:407,92,96
+held down 34 ticks 2 cord 95,122 stone 104,153 at body:407,92,96
+held down 35 ticks 2 cord 95,122 stone 104,153 at body:408,92,96
+held down 36 ticks 2 cord 95,122 stone 104,153 at body:408,92,96
+held down 37 ticks 2 cord 95,122 stone 104,153 at body:408,92,96
+held down 38 ticks 2 cord 95,122 stone 104,153 at body:389,92,96
+held down 39 ticks 2 cord 95,122 stone 104,153 at body:389,92,96
+held down 40 ticks 2 cord 95,122 stone 104,153 at body:409,92,96
+held down 41 ticks 2 cord 95,122 stone 104,153 at body:409,92,96
+held down 42 ticks 2 cord 95,122 stone 104,153 at body:410,92,96
+held down 43 ticks 2 cord 95,122 stone 104,153 at body:410,92,96
+held down 44 ticks 2 cord 95,122 stone 104,153 at body:411,92,96
+held down 45 ticks 2 cord 95,122 stone 104,153 at body:412,92,96
+held down 46 ticks 2 cord 95,122 stone 104,153 at body:412,92,96
+held down 47 ticks 2 cord 95,122 stone 104,153 at body:412,92,96
+held down 48 ticks 2 cord 95,122 stone 104,153 at body:413,92,96
+held down 49 ticks 2 cord 95,122 stone 104,153 at body:413,92,96
+held down 50 ticks 2 cord 95,122 stone 104,153 at body:414,92,96
+held down 51 ticks 2 cord 95,122 stone 104,153 at body:414,92,96
+held down 52 ticks 2 cord 95,122 stone 104,153 at body:415,92,96
+held down 53 ticks 2 cord 95,122 stone 104,153 at body:415,92,96
+held down 54 ticks 2 cord 95,122 stone 104,153 at body:416,92,96
+held down 55 ticks 2 cord 95,122 stone 104,153 at body:417,92,96
+held down 56 ticks 2 cord 95,122 stone 104,153 at body:417,92,96
+held down 57 ticks 2 cord 95,122 stone 104,153 at body:418,92,96
+held down 58 ticks 2 cord 95,122 stone 104,153 at body:418,92,96
+held down 59 ticks 2 cord 95,122 stone 104,153 at body:418,92,96
+held up 0 ticks 2 cord 120,97 stone 104,61 at body:419,90,94
+held up 1 ticks 2 cord 120,97 stone 104,61 at body:419,90,94
+held up 2 ticks 2 cord 120,97 stone 104,61 at body:420,90,94
+held up 3 ticks 2 cord 120,97 stone 104,61 at body:421,90,94
+held up 4 ticks 2 cord 120,97 stone 104,61 at body:421,90,94
+held up 5 ticks 2 cord 120,97 stone 104,61 at body:421,90,94
+held up 6 ticks 2 cord 120,97 stone 104,61 at body:422,90,94
+held up 7 ticks 2 cord 120,97 stone 104,61 at body:422,90,94
+held up 8 ticks 2 cord 120,97 stone 104,61 at body:396,90,94
+held up 9 ticks 2 cord 120,97 stone 104,61 at body:396,90,94
+held up 10 ticks 2 cord 120,97 stone 104,61 at body:423,90,94
+held up 11 ticks 2 cord 120,97 stone 104,61 at body:424,90,94
+held up 12 ticks 2 cord 120,97 stone 104,61 at body:424,90,94
+held up 13 ticks 2 cord 120,97 stone 104,61 at body:424,90,94
+held up 14 ticks 2 cord 120,97 stone 104,61 at body:425,90,94
+held up 15 ticks 2 cord 120,97 stone 104,61 at body:426,90,94
+held up 16 ticks 2 cord 120,97 stone 104,61 at body:426,90,94
+held up 17 ticks 2 cord 120,97 stone 104,61 at body:426,90,94
+held up 18 ticks 2 cord 120,97 stone 104,61 at body:427,90,94
+held up 19 ticks 2 cord 120,97 stone 104,61 at body:428,90,94
+held up 20 ticks 2 cord 120,97 stone 104,61 at body:428,90,94
+held up 21 ticks 2 cord 120,97 stone 104,61 at body:428,90,94
+held up 22 ticks 2 cord 120,97 stone 104,61 at body:429,90,94
+held up 23 ticks 2 cord 120,97 stone 104,61 at body:430,90,94
+held up 24 ticks 2 cord 120,97 stone 104,61 at body:430,90,94
+held up 25 ticks 2 cord 120,97 stone 104,61 at body:431,90,94
+held up 26 ticks 2 cord 120,97 stone 104,61 at body:431,90,94
+held up 27 ticks 2 cord 120,97 stone 104,61 at body:432,90,94
+held up 28 ticks 2 cord 120,97 stone 104,61 at body:432,90,94
+held up 29 ticks 2 cord 120,97 stone 104,61 at body:419,90,94
+held up 30 ticks 2 cord 120,97 stone 104,61 at body:419,90,94
+held up 31 ticks 2 cord 120,97 stone 104,61 at body:420,90,94
+held up 32 ticks 2 cord 120,97 stone 104,61 at body:420,90,94
+held up 33 ticks 2 cord 120,97 stone 104,61 at body:421,90,94
+held up 34 ticks 2 cord 120,97 stone 104,61 at body:421,90,94
+held up 35 ticks 2 cord 120,97 stone 104,61 at body:422,90,94
+held up 36 ticks 2 cord 120,97 stone 104,61 at body:422,90,94
+held up 37 ticks 2 cord 120,97 stone 104,61 at body:422,90,94
+held up 38 ticks 2 cord 120,97 stone 104,61 at body:396,90,94
+held up 39 ticks 2 cord 120,97 stone 104,61 at body:396,90,94
+held up 40 ticks 2 cord 120,97 stone 104,61 at body:423,90,94
+held up 41 ticks 2 cord 120,97 stone 104,61 at body:423,90,94
+held up 42 ticks 2 cord 120,97 stone 104,61 at body:424,90,94
+held up 43 ticks 2 cord 120,97 stone 104,61 at body:424,90,94
+held up 44 ticks 2 cord 120,97 stone 104,61 at body:425,90,94
+held up 45 ticks 2 cord 120,97 stone 104,61 at body:426,90,94
+held up 46 ticks 2 cord 120,97 stone 104,61 at body:426,90,94
+held up 47 ticks 2 cord 120,97 stone 104,61 at body:426,90,94
+held up 48 ticks 2 cord 120,97 stone 104,61 at body:427,90,94
+held up 49 ticks 2 cord 120,97 stone 104,61 at body:427,90,94
+held up 50 ticks 2 cord 120,97 stone 104,61 at body:428,90,94
+held up 51 ticks 2 cord 120,97 stone 104,61 at body:428,90,94
+held up 52 ticks 2 cord 120,97 stone 104,61 at body:429,90,94
+held up 53 ticks 2 cord 120,97 stone 104,61 at body:429,90,94
+held up 54 ticks 2 cord 120,97 stone 104,61 at body:430,90,94
+held up 55 ticks 2 cord 120,97 stone 104,61 at body:431,90,94
+held up 56 ticks 2 cord 120,97 stone 104,61 at body:431,90,94
+held up 57 ticks 2 cord 120,97 stone 104,61 at body:432,90,94
+held up 58 ticks 2 cord 120,97 stone 104,61 at body:432,90,94
+held up 59 ticks 2 cord 120,97 stone 104,61 at body:432,90,94
+held right 0 ticks 2 cord 117,105 stone 150,107 at body:433,89,95
+held right 1 ticks 2 cord 117,105 stone 150,107 at body:433,89,95
+held right 2 ticks 2 cord 117,105 stone 150,107 at body:434,89,95
+held right 3 ticks 2 cord 117,105 stone 150,107 at body:435,89,95
+held right 4 ticks 2 cord 117,105 stone 150,107 at body:435,89,95
+held right 5 ticks 2 cord 117,105 stone 150,107 at body:435,89,95
+held right 6 ticks 2 cord 117,105 stone 150,107 at body:403,88,95
+held right 7 ticks 2 cord 117,105 stone 150,107 at body:403,88,95
+held right 8 ticks 2 cord 117,105 stone 150,107 at body:404,87,95
+held right 9 ticks 2 cord 117,105 stone 150,107 at body:404,87,95
+held right 10 ticks 2 cord 117,105 stone 150,107 at body:436,87,95
+held right 11 ticks 2 cord 117,105 stone 150,107 at body:437,87,95
+held right 12 ticks 2 cord 117,105 stone 150,107 at body:437,87,95
+held right 13 ticks 2 cord 117,105 stone 150,107 at body:437,87,95
+held right 14 ticks 2 cord 117,105 stone 150,107 at body:438,87,95
+held right 15 ticks 2 cord 117,105 stone 150,107 at body:439,87,95
+held right 16 ticks 2 cord 117,105 stone 150,107 at body:439,87,95
+held right 17 ticks 2 cord 117,105 stone 150,107 at body:439,87,95
+held right 18 ticks 2 cord 117,105 stone 150,107 at body:440,88,95
+held right 19 ticks 2 cord 117,105 stone 150,107 at body:441,88,95
+held right 20 ticks 2 cord 117,105 stone 150,107 at body:441,88,95
+held right 21 ticks 2 cord 117,105 stone 150,107 at body:441,88,95
+held right 22 ticks 2 cord 117,105 stone 150,107 at body:442,89,95
+held right 23 ticks 2 cord 117,105 stone 150,107 at body:443,89,95
+held right 24 ticks 2 cord 117,105 stone 150,107 at body:443,89,95
+held right 25 ticks 2 cord 117,105 stone 150,107 at body:444,90,95
+held right 26 ticks 2 cord 117,105 stone 150,107 at body:444,90,95
+held right 27 ticks 2 cord 117,105 stone 150,107 at body:445,90,95
+held right 28 ticks 2 cord 117,105 stone 150,107 at body:445,90,95
+held right 29 ticks 2 cord 117,105 stone 150,107 at body:433,89,95
+held right 30 ticks 2 cord 117,105 stone 150,107 at body:433,89,95
+held right 31 ticks 2 cord 117,105 stone 150,107 at body:434,89,95
+held right 32 ticks 2 cord 117,105 stone 150,107 at body:434,89,95
+held right 33 ticks 2 cord 117,105 stone 150,107 at body:435,89,95
+held right 34 ticks 2 cord 117,105 stone 150,107 at body:435,89,95
+held right 35 ticks 2 cord 117,105 stone 150,107 at body:403,88,95
+held right 36 ticks 2 cord 117,105 stone 150,107 at body:403,88,95
+held right 37 ticks 2 cord 117,105 stone 150,107 at body:403,88,95
+held right 38 ticks 2 cord 117,105 stone 150,107 at body:404,87,95
+held right 39 ticks 2 cord 117,105 stone 150,107 at body:404,87,95
+held right 40 ticks 2 cord 117,105 stone 150,107 at body:436,87,95
+held right 41 ticks 2 cord 117,105 stone 150,107 at body:436,87,95
+held right 42 ticks 2 cord 117,105 stone 150,107 at body:437,87,95
+held right 43 ticks 2 cord 117,105 stone 150,107 at body:437,87,95
+held right 44 ticks 2 cord 117,105 stone 150,107 at body:438,87,95
+held right 45 ticks 2 cord 117,105 stone 150,107 at body:439,87,95
+held right 46 ticks 2 cord 117,105 stone 150,107 at body:439,87,95
+held right 47 ticks 2 cord 117,105 stone 150,107 at body:439,87,95
+held right 48 ticks 2 cord 117,105 stone 150,107 at body:440,88,95
+held right 49 ticks 2 cord 117,105 stone 150,107 at body:440,88,95
+held right 50 ticks 2 cord 117,105 stone 150,107 at body:441,88,95
+held right 51 ticks 2 cord 117,105 stone 150,107 at body:441,88,95
+held right 52 ticks 2 cord 117,105 stone 150,107 at body:442,89,95
+held right 53 ticks 2 cord 117,105 stone 150,107 at body:442,89,95
+held right 54 ticks 2 cord 117,105 stone 150,107 at body:443,89,95
+held right 55 ticks 2 cord 117,105 stone 150,107 at body:444,90,95
+held right 56 ticks 2 cord 117,105 stone 150,107 at body:444,90,95
+held right 57 ticks 2 cord 117,105 stone 150,107 at body:445,90,95
+held right 58 ticks 2 cord 117,105 stone 150,107 at body:445,90,95
+held right 59 ticks 2 cord 117,105 stone 150,107 at body:445,90,95
+held_walk down 0 ticks 2 cord 95,121 stone 104,155 at body:446,92,95
+held_walk down 1 ticks 2 cord 95,121 stone 104,155 at body:447,92,95
+held_walk down 2 ticks 2 cord 95,121 stone 104,155 at body:448,91,95
+held_walk down 3 ticks 2 cord 95,121 stone 104,155 at body:448,91,95
+held_walk down 4 ticks 2 cord 95,121 stone 104,155 at body:449,90,95
+held_walk down 5 ticks 2 cord 95,121 stone 104,155 at body:450,90,95
+held_walk down 6 ticks 2 cord 95,121 stone 104,155 at body:451,89,95
+held_walk down 7 ticks 2 cord 95,121 stone 104,155 at body:452,89,95
+held_walk down 8 ticks 2 cord 95,121 stone 104,155 at body:453,89,95
+held_walk down 9 ticks 2 cord 95,121 stone 104,155 at body:454,89,95
+held_walk down 10 ticks 2 cord 95,121 stone 104,155 at body:454,89,95
+held_walk down 11 ticks 2 cord 95,121 stone 104,155 at body:455,90,95
+held_walk down 12 ticks 2 cord 95,121 stone 104,155 at body:456,91,95
+held_walk down 13 ticks 2 cord 95,121 stone 104,155 at body:457,92,95
+held_walk down 14 ticks 2 cord 95,121 stone 104,155 at body:458,92,95
+held_walk down 15 ticks 2 cord 95,121 stone 104,155 at body:458,92,95
+held_walk down 16 ticks 2 cord 95,121 stone 104,155 at body:459,92,95
+held_walk down 17 ticks 2 cord 95,121 stone 104,155 at body:460,92,95
+held_walk down 18 ticks 2 cord 95,121 stone 104,155 at body:461,92,95
+held_walk down 19 ticks 2 cord 95,121 stone 104,155 at body:462,92,95
+held_walk down 20 ticks 2 cord 95,121 stone 104,155 at body:463,91,95
+held_walk down 21 ticks 2 cord 95,121 stone 104,155 at body:463,91,95
+held_walk down 22 ticks 2 cord 95,121 stone 104,155 at body:464,90,95
+held_walk down 23 ticks 2 cord 95,121 stone 104,155 at body:465,90,95
+held_walk down 24 ticks 2 cord 95,121 stone 104,155 at body:466,89,95
+held_walk down 25 ticks 2 cord 95,121 stone 104,155 at body:467,89,95
+held_walk down 26 ticks 2 cord 95,121 stone 104,155 at body:468,89,95
+held_walk down 27 ticks 2 cord 95,121 stone 104,155 at body:469,89,95
+held_walk down 28 ticks 2 cord 95,121 stone 104,155 at body:469,89,95
+held_walk down 29 ticks 2 cord 95,121 stone 104,155 at body:470,90,95
+held_walk down 30 ticks 2 cord 95,121 stone 104,155 at body:471,91,95
+held_walk down 31 ticks 2 cord 95,121 stone 104,155 at body:472,92,95
+held_walk down 32 ticks 2 cord 95,121 stone 104,155 at body:473,92,95
+held_walk down 33 ticks 2 cord 95,121 stone 104,155 at body:474,92,95
+held_walk down 34 ticks 2 cord 95,121 stone 104,155 at body:475,92,95
+held_walk down 35 ticks 2 cord 95,121 stone 104,155 at body:476,92,95
+held_walk up 0 ticks 2 cord 120,96 stone 104,59 at body:477,90,93
+held_walk up 1 ticks 2 cord 120,96 stone 104,59 at body:478,90,93
+held_walk up 2 ticks 2 cord 120,96 stone 104,59 at body:479,90,93
+held_walk up 3 ticks 2 cord 120,96 stone 104,59 at body:479,90,93
+held_walk up 4 ticks 2 cord 120,96 stone 104,59 at body:480,90,93
+held_walk up 5 ticks 2 cord 120,96 stone 104,59 at body:481,89,93
+held_walk up 6 ticks 2 cord 120,96 stone 104,59 at body:482,89,93
+held_walk up 7 ticks 2 cord 120,96 stone 104,59 at body:483,89,93
+held_walk up 8 ticks 2 cord 120,96 stone 104,59 at body:484,89,93
+held_walk up 9 ticks 2 cord 120,96 stone 104,59 at body:485,89,93
+held_walk up 10 ticks 2 cord 120,96 stone 104,59 at body:485,89,93
+held_walk up 11 ticks 2 cord 120,96 stone 104,59 at body:486,90,93
+held_walk up 12 ticks 2 cord 120,96 stone 104,59 at body:487,90,93
+held_walk up 13 ticks 2 cord 120,96 stone 104,59 at body:488,90,93
+held_walk up 14 ticks 2 cord 120,96 stone 104,59 at body:489,90,93
+held_walk up 15 ticks 2 cord 120,96 stone 104,59 at body:489,90,93
+held_walk up 16 ticks 2 cord 120,96 stone 104,59 at body:490,90,93
+held_walk up 17 ticks 2 cord 120,96 stone 104,59 at body:491,90,93
+held_walk up 18 ticks 2 cord 120,96 stone 104,59 at body:492,90,93
+held_walk up 19 ticks 2 cord 120,96 stone 104,59 at body:493,90,93
+held_walk up 20 ticks 2 cord 120,96 stone 104,59 at body:494,90,93
+held_walk up 21 ticks 2 cord 120,96 stone 104,59 at body:494,90,93
+held_walk up 22 ticks 2 cord 120,96 stone 104,59 at body:495,90,93
+held_walk up 23 ticks 2 cord 120,96 stone 104,59 at body:496,89,93
+held_walk up 24 ticks 2 cord 120,96 stone 104,59 at body:497,89,93
+held_walk up 25 ticks 2 cord 120,96 stone 104,59 at body:498,89,93
+held_walk up 26 ticks 2 cord 120,96 stone 104,59 at body:499,89,93
+held_walk up 27 ticks 2 cord 120,96 stone 104,59 at body:500,89,93
+held_walk up 28 ticks 2 cord 120,96 stone 104,59 at body:500,89,93
+held_walk up 29 ticks 2 cord 120,96 stone 104,59 at body:501,90,93
+held_walk up 30 ticks 2 cord 120,96 stone 104,59 at body:502,90,93
+held_walk up 31 ticks 2 cord 120,96 stone 104,59 at body:503,90,93
+held_walk up 32 ticks 2 cord 120,96 stone 104,59 at body:504,90,93
+held_walk up 33 ticks 2 cord 120,96 stone 104,59 at body:505,90,93
+held_walk up 34 ticks 2 cord 120,96 stone 104,59 at body:506,90,93
+held_walk up 35 ticks 2 cord 120,96 stone 104,59 at body:507,90,93
+held_walk right 0 ticks 2 cord 118,104 stone 152,107 at body:508,84,94
+held_walk right 1 ticks 2 cord 118,104 stone 152,107 at body:509,84,94
+held_walk right 2 ticks 2 cord 118,104 stone 152,107 at body:510,83,94
+held_walk right 3 ticks 2 cord 118,104 stone 152,107 at body:510,83,94
+held_walk right 4 ticks 2 cord 118,104 stone 152,107 at body:511,82,94
+held_walk right 5 ticks 2 cord 118,104 stone 152,107 at body:512,81,94
+held_walk right 6 ticks 2 cord 118,104 stone 152,107 at body:513,81,94
+held_walk right 7 ticks 2 cord 118,104 stone 152,107 at body:514,81,94
+held_walk right 8 ticks 2 cord 118,104 stone 152,107 at body:515,81,94
+held_walk right 9 ticks 2 cord 118,104 stone 152,107 at body:516,81,94
+held_walk right 10 ticks 2 cord 118,104 stone 152,107 at body:516,81,94
+held_walk right 11 ticks 2 cord 118,104 stone 152,107 at body:517,82,94
+held_walk right 12 ticks 2 cord 118,104 stone 152,107 at body:518,83,94
+held_walk right 13 ticks 2 cord 118,104 stone 152,107 at body:519,83,94
+held_walk right 14 ticks 2 cord 118,104 stone 152,107 at body:520,84,94
+held_walk right 15 ticks 2 cord 118,104 stone 152,107 at body:520,84,94
+held_walk right 16 ticks 2 cord 118,104 stone 152,107 at body:521,84,94
+held_walk right 17 ticks 2 cord 118,104 stone 152,107 at body:522,85,94
+held_walk right 18 ticks 2 cord 118,104 stone 152,107 at body:508,84,94
+held_walk right 19 ticks 2 cord 118,104 stone 152,107 at body:509,84,94
+held_walk right 20 ticks 2 cord 118,104 stone 152,107 at body:510,83,94
+held_walk right 21 ticks 2 cord 118,104 stone 152,107 at body:510,83,94
+held_walk right 22 ticks 2 cord 118,104 stone 152,107 at body:511,82,94
+held_walk right 23 ticks 2 cord 118,104 stone 152,107 at body:512,81,94
+held_walk right 24 ticks 2 cord 118,104 stone 152,107 at body:513,81,94
+held_walk right 25 ticks 2 cord 118,104 stone 152,107 at body:514,81,94
+held_walk right 26 ticks 2 cord 118,104 stone 152,107 at body:515,81,94
+held_walk right 27 ticks 2 cord 118,104 stone 152,107 at body:516,81,94
+held_walk right 28 ticks 2 cord 118,104 stone 152,107 at body:516,81,94
+held_walk right 29 ticks 2 cord 118,104 stone 152,107 at body:517,82,94
+held_walk right 30 ticks 2 cord 118,104 stone 152,107 at body:518,83,94
+held_walk right 31 ticks 2 cord 118,104 stone 152,107 at body:519,83,94
+held_walk right 32 ticks 2 cord 118,104 stone 152,107 at body:520,84,94
+held_walk right 33 ticks 2 cord 118,104 stone 152,107 at body:521,84,94
+held_walk right 34 ticks 2 cord 118,104 stone 152,107 at body:521,84,94
+held_walk right 35 ticks 2 cord 118,104 stone 152,107 at body:522,85,94
+held_out down 0 ticks 2 cord 96,122 stone 102,153 at body:523,92,96
+held_out down 1 ticks 2 cord 97,120 stone 99,150 at body:524,91,96
+held_out down 2 ticks 2 cord 100,120 stone 95,146 at body:525,92,97
+held_out down 3 ticks 2 cord 102,118 stone 92,141 at body:526,93,96
+held_out down 4 ticks 2 cord 105,118 stone 89,137 at body:527,93,97
+held_out down 5 ticks 2 cord 106,116 stone 87,133 at body:382,93,97
+held_out down 6 ticks 2 cord 97,119 stone 86,129 at body:0,93,97
+held_out down 7 ticks 2 cord 97,119 stone 86,125 at body:0,93,97
+held_out down 8 ticks 2 cord 97,119 stone 86,122 at body:0,93,97
+held_out down 9 ticks 2 cord 97,119 stone 87,119 at body:0,93,97
+held_out down 10 ticks 2 cord 97,119 stone 89,116 at body:0,93,97
+held_out down 11 ticks 2 cord 97,119 stone 90,114 at body:0,93,97
+held_out down 12 ticks 2 cord 97,119 stone 92,113 at body:0,93,97
+held_out down 13 ticks 2 cord 97,119 stone 92,113 at body:0,93,97
+held_out down 14 ticks 2 cord 97,119 stone 92,114 at body:0,93,97
+held_out down 15 ticks 2 cord 97,119 stone 93,115 at body:0,93,97
+held_out down 16 ticks 2 cord 97,119 stone 93,117 at body:0,93,97
+held_out down 17 ticks 2 cord 97,119 stone 94,118 at body:0,93,97
+held_out down 18 ticks 2 cord 97,119 stone 94,119 at body:0,93,97
+held_out down 19 ticks 2 cord 97,119 stone 94,120 at body:0,93,97
+held_out down 20 ticks 2 cord 97,119 stone 94,121 at body:0,93,97
+held_out up 0 ticks 2 cord 119,98 stone 106,59 at body:528,91,94
+held_out up 1 ticks 2 cord 117,100 stone 109,63 at body:529,91,95
+held_out up 2 ticks 2 cord 115,105 stone 113,69 at body:530,91,96
+held_out up 3 ticks 2 cord 112,108 stone 116,74 at body:531,92,96
+held_out up 4 ticks 2 cord 110,113 stone 119,80 at body:532,92,97
+held_out up 5 ticks 2 cord 108,115 stone 121,87 at body:375,93,97
+held_out up 6 ticks 2 cord 111,119 stone 122,95 at body:4,93,97
+held_out up 7 ticks 2 cord 111,119 stone 122,102 at body:4,93,97
+held_out up 8 ticks 2 cord 111,119 stone 122,110 at body:4,93,97
+held_out up 9 ticks 2 cord 111,119 stone 121,118 at body:4,93,97
+held_out up 10 ticks 2 cord 111,119 stone 119,123 at body:4,93,97
+held_out up 11 ticks 2 cord 111,119 stone 118,126 at body:4,93,97
+held_out up 12 ticks 2 cord 111,119 stone 116,127 at body:4,93,97
+held_out up 13 ticks 2 cord 111,119 stone 115,127 at body:4,93,97
+held_out up 14 ticks 2 cord 111,119 stone 115,126 at body:4,93,97
+held_out up 15 ticks 2 cord 111,119 stone 114,125 at body:4,93,97
+held_out up 16 ticks 2 cord 111,119 stone 114,124 at body:4,93,97
+held_out up 17 ticks 2 cord 111,119 stone 114,122 at body:4,93,97
+held_out up 18 ticks 2 cord 111,119 stone 114,121 at body:4,93,97
+held_out up 19 ticks 2 cord 111,119 stone 114,120 at body:4,93,97
+held_out up 20 ticks 2 cord 111,119 stone 114,119 at body:4,93,97
+held_out right 0 ticks 2 cord 117,106 stone 155,105 at body:533,87,95
+held_out right 1 ticks 2 cord 116,107 stone 149,107 at body:534,87,95
+held_out right 2 ticks 2 cord 114,110 stone 143,109 at body:535,88,96
+held_out right 3 ticks 2 cord 111,111 stone 138,110 at body:536,88,96
+held_out right 4 ticks 2 cord 109,114 stone 132,112 at body:537,88,97
+held_out right 5 ticks 2 cord 108,116 stone 126,114 at body:538,89,97
+held_out right 6 ticks 2 cord 108,115 stone 121,116 at body:8,89,97
+held_out right 7 ticks 2 cord 108,115 stone 116,118 at body:8,89,97
+held_out right 8 ticks 2 cord 108,115 stone 113,119 at body:8,89,97
+held_out right 9 ticks 2 cord 108,115 stone 111,120 at body:8,89,97
+held_out right 10 ticks 2 cord 108,115 stone 111,120 at body:8,89,97
+held_out right 11 ticks 2 cord 108,115 stone 111,120 at body:8,89,97
+held_out right 12 ticks 2 cord 108,115 stone 112,120 at body:8,89,97
+held_out right 13 ticks 2 cord 108,115 stone 114,119 at body:8,89,97
+held_out right 14 ticks 2 cord 108,115 stone 115,119 at body:8,89,97
+held_out right 15 ticks 2 cord 108,115 stone 116,118 at body:8,89,97
+held_out right 16 ticks 2 cord 108,115 stone 117,118 at body:8,89,97
+held_out right 17 ticks 2 cord 108,115 stone 118,118 at body:8,89,97
+held_out right 18 ticks 2 cord 108,115 stone 119,117 at body:8,89,97
+held_out right 19 ticks 2 cord 108,115 stone 119,117 at body:8,89,97
+held_out right 20 ticks 2 cord 108,115 stone 119,117 at body:8,89,97
+heavy down 0 ticks 2 cord 106,116 stone 91,116 at body:382,93,97
+heavy down 1 ticks 2 cord 105,115 stone 89,109 at body:539,93,97
+heavy down 2 ticks 2 cord 103,113 stone 86,102 at body:540,93,97
+heavy down 3 ticks 2 cord 100,111 stone 83,95 go -1.0 at body:541,92,97
+heavy down 4 ticks 2 cord 97,110 stone 80,88 at body:542,93,97
+heavy down 5 ticks 2 cord 94,107 stone 78,83 at body:543,90,96
+heavy down 6 ticks 2 cord 91,105 stone 77,79 go -1.0 at body:544,87,96
+heavy down 7 ticks 2 cord 89,103 stone 76,77 at body:545,86,96
+heavy down 8 ticks 2 cord 88,102 stone 75,76 at body:546,84,96
+heavy down 9 ticks 2 cord 87,102 stone 75,76 at body:547,83,96
+heavy down 10 ticks 2 cord 87,102 stone 75,76 at body:547,83,96
+heavy down 11 ticks 2 cord 87,103 stone 75,79 at body:548,83,96
+heavy down 12 ticks 2 cord 88,105 stone 74,87 go 1.0 at body:549,84,97
+heavy down 13 ticks 2 cord 90,109 stone 72,108 go 1.0 at body:550,86,97
+heavy down 14 ticks 2 cord 93,116 stone 79,136 go 1.0 at body:551,90,101
+heavy down 15 ticks 2 cord 97,125 stone 104,160 go 3.0 hit heavy at body:286,89,101
+heavy up 0 ticks 2 cord 108,116 stone 117,121 at body:287,93,97
+heavy up 1 ticks 2 cord 109,116 stone 119,123 at body:552,93,97
+heavy up 2 ticks 2 cord 111,116 stone 122,125 at body:553,93,98
+heavy up 3 ticks 2 cord 113,116 stone 125,126 go -1.0 at body:554,94,99
+heavy up 4 ticks 2 cord 116,116 stone 128,128 at body:555,92,100
+heavy up 5 ticks 2 cord 119,114 stone 130,129 at body:556,91,99
+heavy up 6 ticks 2 cord 121,114 stone 131,130 go -1.0 at body:557,89,100
+heavy up 7 ticks 2 cord 123,114 stone 132,131 at body:558,86,101
+heavy up 8 ticks 2 cord 124,114 stone 133,131 at body:559,85,101
+heavy up 9 ticks 2 cord 125,114 stone 133,131 at body:560,83,101
+heavy up 10 ticks 2 cord 125,114 stone 133,131 at body:560,83,101
+heavy up 11 ticks 2 cord 125,113 stone 133,129 at body:561,83,101
+heavy up 12 ticks 2 cord 124,112 stone 135,124 go 1.0 at body:562,83,100
+heavy up 13 ticks 2 cord 122,108 stone 138,110 go 1.0 at body:563,82,99
+heavy up 14 ticks 2 cord 120,103 stone 129,82 go 1.0 at body:564,82,98
+heavy up 15 ticks 2 cord 116,96 stone 104,37 go 3.0 hit heavy at body:299,81,93
+heavy right 0 ticks 2 cord 107,116 stone 113,117 at body:397,89,97
+heavy right 1 ticks 2 cord 106,115 stone 108,115 at body:565,89,97
+heavy right 2 ticks 2 cord 105,114 stone 103,112 at body:566,90,97
+heavy right 3 ticks 2 cord 103,114 stone 97,109 go -1.0 at body:567,89,97
+heavy right 4 ticks 2 cord 102,112 stone 92,107 at body:568,90,97
+heavy right 5 ticks 2 cord 101,110 stone 88,105 at body:569,90,97
+heavy right 6 ticks 2 cord 99,110 stone 85,103 go -1.0 at body:570,89,97
+heavy right 7 ticks 2 cord 98,109 stone 83,102 at body:571,89,97
+heavy right 8 ticks 2 cord 97,108 stone 81,101 at body:572,89,97
+heavy right 9 ticks 2 cord 97,108 stone 81,101 at body:573,88,97
+heavy right 10 ticks 2 cord 97,108 stone 81,102 at body:573,88,97
+heavy right 11 ticks 2 cord 98,108 stone 83,103 at body:574,88,97
+heavy right 12 ticks 2 cord 100,108 stone 89,109 go 1.0 at body:575,87,97
+heavy right 13 ticks 2 cord 103,109 stone 106,112 go 1.0 at body:576,86,97
+heavy right 14 ticks 2 cord 109,110 stone 137,110 go 1.0 at body:577,85,97
+heavy right 15 ticks 2 cord 118,111 stone 176,94 go 3.0 hit heavy at body:578,83,97
+heavy_in down 0 ticks 2 cord 96,125 stone 104,159 at body:579,89,103
+heavy_in down 1 ticks 2 cord 96,125 stone 104,158 at body:580,90,101
+heavy_in down 2 ticks 2 cord 95,125 stone 104,157 at body:581,90,101
+heavy_in down 3 ticks 2 cord 95,125 stone 104,156 at body:582,90,101
+heavy_in down 4 ticks 2 cord 95,125 stone 104,155 at body:583,90,101
+heavy_in down 5 ticks 2 cord 95,125 stone 104,154 at body:583,90,101
+heavy_in up 0 ticks 2 cord 116,96 stone 104,38 at body:584,83,93
+heavy_in up 1 ticks 2 cord 115,97 stone 104,39 at body:585,86,93
+heavy_in up 2 ticks 2 cord 115,97 stone 104,40 at body:586,86,93
+heavy_in up 3 ticks 2 cord 115,97 stone 104,41 at body:587,87,93
+heavy_in up 4 ticks 2 cord 115,97 stone 104,42 at body:588,87,93
+heavy_in up 5 ticks 2 cord 115,97 stone 104,43 at body:589,87,93
+heavy_in right 0 ticks 2 cord 118,110 stone 176,94 at body:590,84,97
+heavy_in right 1 ticks 2 cord 119,110 stone 175,94 at body:591,84,97
+heavy_in right 2 ticks 2 cord 119,109 stone 174,94 at body:592,86,97
+heavy_in right 3 ticks 2 cord 119,109 stone 173,94 at body:593,87,96
+heavy_in right 4 ticks 2 cord 119,109 stone 173,94 at body:594,88,96
+heavy_in right 5 ticks 2 cord 119,109 stone 172,94 at body:595,89,96
+heavy_on down 0 ticks 2 cord 95,125 stone 104,154 at body:596,91,101
+heavy_on down 1 ticks 2 cord 95,125 stone 104,154 at body:596,91,101
+heavy_on down 2 ticks 2 cord 95,125 stone 104,154 at body:597,91,101
+heavy_on down 3 ticks 2 cord 95,125 stone 104,154 at body:598,91,101
+heavy_on down 4 ticks 2 cord 95,125 stone 104,154 at body:598,91,101
+heavy_on down 5 ticks 2 cord 95,125 stone 104,154 at body:598,91,101
+heavy_on down 6 ticks 2 cord 95,125 stone 104,154 at body:599,91,101
+heavy_on down 7 ticks 2 cord 95,125 stone 104,154 at body:599,91,101
+heavy_on down 8 ticks 2 cord 95,125 stone 104,154 at body:600,91,101
+heavy_on down 9 ticks 2 cord 95,125 stone 104,154 at body:600,91,101
+heavy_on down 10 ticks 2 cord 95,125 stone 104,154 at body:601,91,101
+heavy_on down 11 ticks 2 cord 95,125 stone 104,154 at body:602,90,101
+heavy_on down 12 ticks 2 cord 95,125 stone 104,154 at body:602,90,101
+heavy_on down 13 ticks 2 cord 95,125 stone 104,154 at body:602,90,101
+heavy_on down 14 ticks 2 cord 95,125 stone 104,154 at body:583,90,101
+heavy_on down 15 ticks 2 cord 95,125 stone 104,154 at body:603,91,101
+heavy_on down 16 ticks 2 cord 95,125 stone 104,154 at body:603,91,101
+heavy_on down 17 ticks 2 cord 95,125 stone 104,154 at body:603,91,101
+heavy_on down 18 ticks 2 cord 95,125 stone 104,154 at body:604,91,101
+heavy_on down 19 ticks 2 cord 95,125 stone 104,154 at body:605,91,101
+heavy_on down 20 ticks 2 cord 95,125 stone 104,154 at body:605,91,101
+heavy_on down 21 ticks 2 cord 95,125 stone 104,154 at body:605,91,101
+heavy_on down 22 ticks 2 cord 95,125 stone 104,154 at body:606,91,101
+heavy_on down 23 ticks 2 cord 95,125 stone 104,154 at body:607,91,101
+heavy_on down 24 ticks 2 cord 95,125 stone 104,154 at body:607,91,101
+heavy_on down 25 ticks 2 cord 95,125 stone 104,154 at body:608,91,101
+heavy_on down 26 ticks 2 cord 95,125 stone 104,154 at body:608,91,101
+heavy_on down 27 ticks 2 cord 95,125 stone 104,154 at body:609,91,101
+heavy_on down 28 ticks 2 cord 95,125 stone 104,154 at body:609,91,101
+heavy_on down 29 ticks 2 cord 95,125 stone 104,154 at body:596,91,101
+heavy_on down 30 ticks 2 cord 95,125 stone 104,154 at body:596,91,101
+heavy_on down 31 ticks 2 cord 95,125 stone 104,154 at body:597,91,101
+heavy_on down 32 ticks 2 cord 95,125 stone 104,154 at body:597,91,101
+heavy_on down 33 ticks 2 cord 95,125 stone 104,154 at body:598,91,101
+heavy_on down 34 ticks 2 cord 95,125 stone 104,154 at body:598,91,101
+heavy_on down 35 ticks 2 cord 95,125 stone 104,154 at body:599,91,101
+heavy_on down 36 ticks 2 cord 95,125 stone 104,154 at body:599,91,101
+heavy_on down 37 ticks 2 cord 95,125 stone 104,154 at body:599,91,101
+heavy_on down 38 ticks 2 cord 95,125 stone 104,154 at body:600,91,101
+heavy_on down 39 ticks 2 cord 95,125 stone 104,154 at body:600,91,101
+heavy_on down 40 ticks 2 cord 95,125 stone 104,154 at body:601,91,101
+heavy_on down 41 ticks 2 cord 95,125 stone 104,154 at body:601,91,101
+heavy_on down 42 ticks 2 cord 95,125 stone 104,154 at body:602,90,101
+heavy_on down 43 ticks 2 cord 95,125 stone 104,154 at body:602,90,101
+heavy_on down 44 ticks 2 cord 95,125 stone 104,154 at body:583,90,101
+heavy_on down 45 ticks 2 cord 95,125 stone 104,154 at body:603,91,101
+heavy_on down 46 ticks 2 cord 95,125 stone 104,154 at body:603,91,101
+heavy_on down 47 ticks 2 cord 95,125 stone 104,154 at body:603,91,101
+heavy_on down 48 ticks 2 cord 95,125 stone 104,154 at body:604,91,101
+heavy_on down 49 ticks 2 cord 95,125 stone 104,154 at body:604,91,101
+heavy_on down 50 ticks 2 cord 95,125 stone 104,154 at body:605,91,101
+heavy_on down 51 ticks 2 cord 95,125 stone 104,154 at body:605,91,101
+heavy_on down 52 ticks 2 cord 95,125 stone 104,154 at body:606,91,101
+heavy_on down 53 ticks 2 cord 95,125 stone 104,154 at body:606,91,101
+heavy_on down 54 ticks 2 cord 95,125 stone 104,154 at body:607,91,101
+heavy_on down 55 ticks 2 cord 95,125 stone 104,154 at body:608,91,101
+heavy_on down 56 ticks 2 cord 95,125 stone 104,154 at body:608,91,101
+heavy_on down 57 ticks 2 cord 95,125 stone 104,154 at body:609,91,101
+heavy_on down 58 ticks 2 cord 95,125 stone 104,154 at body:609,91,101
+heavy_on down 59 ticks 2 cord 95,125 stone 104,154 at body:609,91,101
+heavy_on up 0 ticks 2 cord 115,97 stone 104,43 at body:610,87,93
+heavy_on up 1 ticks 2 cord 115,97 stone 104,43 at body:610,87,93
+heavy_on up 2 ticks 2 cord 115,97 stone 104,43 at body:611,87,93
+heavy_on up 3 ticks 2 cord 115,97 stone 104,43 at body:612,87,93
+heavy_on up 4 ticks 2 cord 115,97 stone 104,43 at body:612,87,93
+heavy_on up 5 ticks 2 cord 115,97 stone 104,43 at body:612,87,93
+heavy_on up 6 ticks 2 cord 115,97 stone 104,43 at body:613,87,93
+heavy_on up 7 ticks 2 cord 115,97 stone 104,43 at body:613,87,93
+heavy_on up 8 ticks 2 cord 115,97 stone 104,43 at body:614,87,93
+heavy_on up 9 ticks 2 cord 115,97 stone 104,43 at body:614,87,93
+heavy_on up 10 ticks 2 cord 115,97 stone 104,43 at body:615,87,93
+heavy_on up 11 ticks 2 cord 115,97 stone 104,43 at body:616,87,93
+heavy_on up 12 ticks 2 cord 115,97 stone 104,43 at body:616,87,93
+heavy_on up 13 ticks 2 cord 115,97 stone 104,43 at body:616,87,93
+heavy_on up 14 ticks 2 cord 115,97 stone 104,43 at body:589,87,93
+heavy_on up 15 ticks 2 cord 115,97 stone 104,43 at body:617,87,93
+heavy_on up 16 ticks 2 cord 115,97 stone 104,43 at body:617,87,93
+heavy_on up 17 ticks 2 cord 115,97 stone 104,43 at body:617,87,93
+heavy_on up 18 ticks 2 cord 115,97 stone 104,43 at body:618,87,93
+heavy_on up 19 ticks 2 cord 115,97 stone 104,43 at body:619,87,93
+heavy_on up 20 ticks 2 cord 115,97 stone 104,43 at body:619,87,93
+heavy_on up 21 ticks 2 cord 115,97 stone 104,43 at body:619,87,93
+heavy_on up 22 ticks 2 cord 115,97 stone 104,43 at body:620,87,93
+heavy_on up 23 ticks 2 cord 115,97 stone 104,43 at body:621,87,93
+heavy_on up 24 ticks 2 cord 115,97 stone 104,43 at body:621,87,93
+heavy_on up 25 ticks 2 cord 115,97 stone 104,43 at body:622,87,93
+heavy_on up 26 ticks 2 cord 115,97 stone 104,43 at body:622,87,93
+heavy_on up 27 ticks 2 cord 115,97 stone 104,43 at body:623,87,93
+heavy_on up 28 ticks 2 cord 115,97 stone 104,43 at body:623,87,93
+heavy_on up 29 ticks 2 cord 115,97 stone 104,43 at body:610,87,93
+heavy_on up 30 ticks 2 cord 115,97 stone 104,43 at body:610,87,93
+heavy_on up 31 ticks 2 cord 115,97 stone 104,43 at body:611,87,93
+heavy_on up 32 ticks 2 cord 115,97 stone 104,43 at body:611,87,93
+heavy_on up 33 ticks 2 cord 115,97 stone 104,43 at body:612,87,93
+heavy_on up 34 ticks 2 cord 115,97 stone 104,43 at body:612,87,93
+heavy_on up 35 ticks 2 cord 115,97 stone 104,43 at body:613,87,93
+heavy_on up 36 ticks 2 cord 115,97 stone 104,43 at body:613,87,93
+heavy_on up 37 ticks 2 cord 115,97 stone 104,43 at body:613,87,93
+heavy_on up 38 ticks 2 cord 115,97 stone 104,43 at body:614,87,93
+heavy_on up 39 ticks 2 cord 115,97 stone 104,43 at body:614,87,93
+heavy_on up 40 ticks 2 cord 115,97 stone 104,43 at body:615,87,93
+heavy_on up 41 ticks 2 cord 115,97 stone 104,43 at body:615,87,93
+heavy_on up 42 ticks 2 cord 115,97 stone 104,43 at body:616,87,93
+heavy_on up 43 ticks 2 cord 115,97 stone 104,43 at body:616,87,93
+heavy_on up 44 ticks 2 cord 115,97 stone 104,43 at body:589,87,93
+heavy_on up 45 ticks 2 cord 115,97 stone 104,43 at body:617,87,93
+heavy_on up 46 ticks 2 cord 115,97 stone 104,43 at body:617,87,93
+heavy_on up 47 ticks 2 cord 115,97 stone 104,43 at body:617,87,93
+heavy_on up 48 ticks 2 cord 115,97 stone 104,43 at body:618,87,93
+heavy_on up 49 ticks 2 cord 115,97 stone 104,43 at body:618,87,93
+heavy_on up 50 ticks 2 cord 115,97 stone 104,43 at body:619,87,93
+heavy_on up 51 ticks 2 cord 115,97 stone 104,43 at body:619,87,93
+heavy_on up 52 ticks 2 cord 115,97 stone 104,43 at body:620,87,93
+heavy_on up 53 ticks 2 cord 115,97 stone 104,43 at body:620,87,93
+heavy_on up 54 ticks 2 cord 115,97 stone 104,43 at body:621,87,93
+heavy_on up 55 ticks 2 cord 115,97 stone 104,43 at body:622,87,93
+heavy_on up 56 ticks 2 cord 115,97 stone 104,43 at body:622,87,93
+heavy_on up 57 ticks 2 cord 115,97 stone 104,43 at body:623,87,93
+heavy_on up 58 ticks 2 cord 115,97 stone 104,43 at body:623,87,93
+heavy_on up 59 ticks 2 cord 115,97 stone 104,43 at body:623,87,93
+heavy_on right 0 ticks 2 cord 119,109 stone 172,94 at body:624,91,96
+heavy_on right 1 ticks 2 cord 119,109 stone 172,94 at body:624,91,96
+heavy_on right 2 ticks 2 cord 119,109 stone 172,94 at body:625,91,96
+heavy_on right 3 ticks 2 cord 119,109 stone 172,94 at body:626,90,96
+heavy_on right 4 ticks 2 cord 119,109 stone 172,94 at body:626,90,96
+heavy_on right 5 ticks 2 cord 119,109 stone 172,94 at body:626,90,96
+heavy_on right 6 ticks 2 cord 119,109 stone 172,94 at body:627,89,96
+heavy_on right 7 ticks 2 cord 119,109 stone 172,94 at body:627,89,96
+heavy_on right 8 ticks 2 cord 119,109 stone 172,94 at body:628,89,96
+heavy_on right 9 ticks 2 cord 119,109 stone 172,94 at body:628,89,96
+heavy_on right 10 ticks 2 cord 119,109 stone 172,94 at body:629,88,96
+heavy_on right 11 ticks 2 cord 119,109 stone 172,94 at body:630,88,96
+heavy_on right 12 ticks 2 cord 119,109 stone 172,94 at body:630,88,96
+heavy_on right 13 ticks 2 cord 119,109 stone 172,94 at body:630,88,96
+heavy_on right 14 ticks 2 cord 119,109 stone 172,94 at body:594,88,96
+heavy_on right 15 ticks 2 cord 119,109 stone 172,94 at body:631,88,96
+heavy_on right 16 ticks 2 cord 119,109 stone 172,94 at body:631,88,96
+heavy_on right 17 ticks 2 cord 119,109 stone 172,94 at body:631,88,96
+heavy_on right 18 ticks 2 cord 119,109 stone 172,94 at body:632,89,96
+heavy_on right 19 ticks 2 cord 119,109 stone 172,94 at body:633,90,96
+heavy_on right 20 ticks 2 cord 119,109 stone 172,94 at body:633,90,96
+heavy_on right 21 ticks 2 cord 119,109 stone 172,94 at body:633,90,96
+heavy_on right 22 ticks 2 cord 119,109 stone 172,94 at body:634,91,96
+heavy_on right 23 ticks 2 cord 119,109 stone 172,94 at body:635,91,96
+heavy_on right 24 ticks 2 cord 119,109 stone 172,94 at body:635,91,96
+heavy_on right 25 ticks 2 cord 119,109 stone 172,94 at body:636,91,96
+heavy_on right 26 ticks 2 cord 119,109 stone 172,94 at body:636,91,96
+heavy_on right 27 ticks 2 cord 119,109 stone 172,94 at body:637,91,96
+heavy_on right 28 ticks 2 cord 119,109 stone 172,94 at body:637,91,96
+heavy_on right 29 ticks 2 cord 119,109 stone 172,94 at body:624,91,96
+heavy_on right 30 ticks 2 cord 119,109 stone 172,94 at body:624,91,96
+heavy_on right 31 ticks 2 cord 119,109 stone 172,94 at body:625,91,96
+heavy_on right 32 ticks 2 cord 119,109 stone 172,94 at body:625,91,96
+heavy_on right 33 ticks 2 cord 119,109 stone 172,94 at body:626,90,96
+heavy_on right 34 ticks 2 cord 119,109 stone 172,94 at body:626,90,96
+heavy_on right 35 ticks 2 cord 119,109 stone 172,94 at body:627,89,96
+heavy_on right 36 ticks 2 cord 119,109 stone 172,94 at body:627,89,96
+heavy_on right 37 ticks 2 cord 119,109 stone 172,94 at body:627,89,96
+heavy_on right 38 ticks 2 cord 119,109 stone 172,94 at body:628,89,96
+heavy_on right 39 ticks 2 cord 119,109 stone 172,94 at body:628,89,96
+heavy_on right 40 ticks 2 cord 119,109 stone 172,94 at body:629,88,96
+heavy_on right 41 ticks 2 cord 119,109 stone 172,94 at body:629,88,96
+heavy_on right 42 ticks 2 cord 119,109 stone 172,94 at body:630,88,96
+heavy_on right 43 ticks 2 cord 119,109 stone 172,94 at body:630,88,96
+heavy_on right 44 ticks 2 cord 119,109 stone 172,94 at body:594,88,96
+heavy_on right 45 ticks 2 cord 119,109 stone 172,94 at body:631,88,96
+heavy_on right 46 ticks 2 cord 119,109 stone 172,94 at body:631,88,96
+heavy_on right 47 ticks 2 cord 119,109 stone 172,94 at body:631,88,96
+heavy_on right 48 ticks 2 cord 119,109 stone 172,94 at body:632,89,96
+heavy_on right 49 ticks 2 cord 119,109 stone 172,94 at body:632,89,96
+heavy_on right 50 ticks 2 cord 119,109 stone 172,94 at body:633,90,96
+heavy_on right 51 ticks 2 cord 119,109 stone 172,94 at body:633,90,96
+heavy_on right 52 ticks 2 cord 119,109 stone 172,94 at body:634,91,96
+heavy_on right 53 ticks 2 cord 119,109 stone 172,94 at body:634,91,96
+heavy_on right 54 ticks 2 cord 119,109 stone 172,94 at body:635,91,96
+heavy_on right 55 ticks 2 cord 119,109 stone 172,94 at body:636,91,96
+heavy_on right 56 ticks 2 cord 119,109 stone 172,94 at body:636,91,96
+heavy_on right 57 ticks 2 cord 119,109 stone 172,94 at body:637,91,96
+heavy_on right 58 ticks 2 cord 119,109 stone 172,94 at body:637,91,96
+heavy_on right 59 ticks 2 cord 119,109 stone 172,94 at body:637,91,96
+heavy_end down 0 ticks 2 cord 96,125 stone 102,150 at body:638,91,101
+heavy_end down 1 ticks 2 cord 97,123 stone 99,147 at body:639,91,101
+heavy_end down 2 ticks 2 cord 100,121 stone 97,144 at body:640,92,99
+heavy_end down 3 ticks 2 cord 102,120 stone 95,140 at body:641,92,99
+heavy_end down 4 ticks 2 cord 105,118 stone 92,137 at body:642,93,97
+heavy_end down 5 ticks 2 cord 106,116 stone 90,134 at body:382,93,97
+heavy_end down 6 ticks 2 cord 97,119 stone 89,131 at body:0,93,97
+heavy_end down 7 ticks 2 cord 97,119 stone 88,128 at body:0,93,97
+heavy_end down 8 ticks 2 cord 97,119 stone 88,125 at body:0,93,97
+heavy_end down 9 ticks 2 cord 97,119 stone 88,122 at body:0,93,97
+heavy_end down 10 ticks 2 cord 97,119 stone 89,120 at body:0,93,97
+heavy_end down 11 ticks 2 cord 97,119 stone 90,117 at body:0,93,97
+heavy_end down 12 ticks 2 cord 97,119 stone 91,114 at body:0,93,97
+heavy_end down 13 ticks 2 cord 97,119 stone 90,113 at body:0,93,97
+heavy_end down 14 ticks 2 cord 97,119 stone 90,112 at body:0,93,97
+heavy_end down 15 ticks 2 cord 97,119 stone 90,113 at body:0,93,97
+heavy_end down 16 ticks 2 cord 97,119 stone 91,115 at body:0,93,97
+heavy_end down 17 ticks 2 cord 97,119 stone 92,116 at body:0,93,97
+heavy_end down 18 ticks 2 cord 97,119 stone 93,118 at body:0,93,97
+heavy_end down 19 ticks 2 cord 97,119 stone 93,119 at body:0,93,97
+heavy_end down 20 ticks 2 cord 97,119 stone 94,120 at body:0,93,97
+heavy_end up 0 ticks 2 cord 115,97 stone 107,50 at body:643,88,94
+heavy_end up 1 ticks 2 cord 114,99 stone 109,57 at body:644,90,95
+heavy_end up 2 ticks 2 cord 112,103 stone 112,64 at body:645,90,96
+heavy_end up 3 ticks 2 cord 111,108 stone 115,71 at body:646,92,97
+heavy_end up 4 ticks 2 cord 109,112 stone 118,78 at body:647,93,97
+heavy_end up 5 ticks 2 cord 107,115 stone 120,86 at body:648,93,97
+heavy_end up 6 ticks 2 cord 111,119 stone 121,94 at body:4,93,97
+heavy_end up 7 ticks 2 cord 111,119 stone 121,102 at body:4,93,97
+heavy_end up 8 ticks 2 cord 111,119 stone 121,110 at body:4,93,97
+heavy_end up 9 ticks 2 cord 111,119 stone 120,118 at body:4,93,97
+heavy_end up 10 ticks 2 cord 111,119 stone 119,124 at body:4,93,97
+heavy_end up 11 ticks 2 cord 111,119 stone 118,126 at body:4,93,97
+heavy_end up 12 ticks 2 cord 111,119 stone 117,127 at body:4,93,97
+heavy_end up 13 ticks 2 cord 111,119 stone 116,127 at body:4,93,97
+heavy_end up 14 ticks 2 cord 111,119 stone 115,126 at body:4,93,97
+heavy_end up 15 ticks 2 cord 111,119 stone 114,125 at body:4,93,97
+heavy_end up 16 ticks 2 cord 111,119 stone 114,123 at body:4,93,97
+heavy_end up 17 ticks 2 cord 111,119 stone 114,122 at body:4,93,97
+heavy_end up 18 ticks 2 cord 111,119 stone 114,121 at body:4,93,97
+heavy_end up 19 ticks 2 cord 111,119 stone 114,120 at body:4,93,97
+heavy_end up 20 ticks 2 cord 111,119 stone 114,119 at body:4,93,97
+heavy_end right 0 ticks 2 cord 118,109 stone 166,96 at body:649,89,96
+heavy_end right 1 ticks 2 cord 117,110 stone 161,99 at body:650,90,97
+heavy_end right 2 ticks 2 cord 114,112 stone 155,101 at body:651,89,97
+heavy_end right 3 ticks 2 cord 112,113 stone 150,103 at body:652,88,97
+heavy_end right 4 ticks 2 cord 109,115 stone 144,106 at body:653,89,97
+heavy_end right 5 ticks 2 cord 108,116 stone 139,108 at body:538,89,97
+heavy_end right 6 ticks 2 cord 108,115 stone 133,111 at body:8,89,97
+heavy_end right 7 ticks 2 cord 108,115 stone 128,113 at body:8,89,97
+heavy_end right 8 ticks 2 cord 108,115 stone 122,115 at body:8,89,97
+heavy_end right 9 ticks 2 cord 108,115 stone 117,118 at body:8,89,97
+heavy_end right 10 ticks 2 cord 108,115 stone 113,119 at body:8,89,97
+heavy_end right 11 ticks 2 cord 108,115 stone 111,120 at body:8,89,97
+heavy_end right 12 ticks 2 cord 108,115 stone 110,120 at body:8,89,97
+heavy_end right 13 ticks 2 cord 108,115 stone 110,120 at body:8,89,97
+heavy_end right 14 ticks 2 cord 108,115 stone 111,120 at body:8,89,97
+heavy_end right 15 ticks 2 cord 108,115 stone 113,119 at body:8,89,97
+heavy_end right 16 ticks 2 cord 108,115 stone 114,118 at body:8,89,97
+heavy_end right 17 ticks 2 cord 108,115 stone 116,118 at body:8,89,97
+heavy_end right 18 ticks 2 cord 108,115 stone 117,117 at body:8,89,97
+heavy_end right 19 ticks 2 cord 108,115 stone 118,117 at body:8,89,97
+heavy_end right 20 ticks 2 cord 108,115 stone 118,116 at body:8,89,97
+pull_in down 0 ticks 2 cord 106,115 stone 94,124 at body:654,93,97
+pull_in down 1 ticks 2 cord 103,112 stone 95,127 at body:655,93,97
+pull_in down 2 ticks 2 cord 99,108 stone 96,130 at body:656,93,97
+pull_in down 3 ticks 2 cord 94,102 stone 97,134 at body:657,90,95
+pull_in down 4 ticks 2 cord 91,99 stone 98,137 at body:658,87,95
+pull_in down 5 ticks 2 cord 90,98 stone 99,140 at body:659,86,94
+pull_in up 0 ticks 2 cord 108,115 stone 114,112 at body:660,93,97
+pull_in up 1 ticks 2 cord 110,111 stone 112,104 at body:661,93,97
+pull_in up 2 ticks 2 cord 113,106 stone 111,96 at body:662,90,97
+pull_in up 3 ticks 2 cord 116,102 stone 109,88 at body:663,90,98
+pull_in up 4 ticks 2 cord 118,98 stone 108,80 at body:664,87,95
+pull_in up 5 ticks 2 cord 118,98 stone 106,72 at body:665,86,95
+pull_in right 0 ticks 2 cord 107,115 stone 121,116 at body:666,89,97
+pull_in right 1 ticks 2 cord 108,113 stone 126,113 at body:667,89,97
+pull_in right 2 ticks 2 cord 109,110 stone 132,110 at body:668,90,97
+pull_in right 3 ticks 2 cord 110,106 stone 137,107 at body:669,90,96
+pull_in right 4 ticks 2 cord 111,104 stone 142,103 at body:670,90,96
+pull_in right 5 ticks 2 cord 111,103 stone 147,100 at body:671,90,96
+pull1 down 0 ticks 2 cord 90,98 stone 100,144 at body:672,86,94
+pull1 down 1 ticks 2 cord 91,101 stone 101,147 at body:673,88,95
+pull1 down 2 ticks 2 cord 91,104 stone 102,150 at body:674,87,96
+pull1 down 3 ticks 2 cord 92,106 stone 103,154 at body:675,88,96
+pull1 down 4 ticks 2 cord 93,109 stone 104,157 at body:676,89,97
+pull1 down 5 ticks 2 cord 93,112 stone 105,161 at body:677,90,96
+pull1 down 6 ticks 2 cord 94,115 stone 106,164 at body:678,90,97
+pull1 down 7 ticks 2 cord 95,117 stone 106,165 at body:679,90,97
+pull1 down 8 ticks 2 cord 95,120 stone 106,164 at body:680,90,98
+pull1 down 9 ticks 2 cord 96,123 stone 105,163 at body:681,90,98
+pull1 down 10 ticks 2 cord 96,123 stone 105,161 at body:681,90,98
+pull1 down 11 ticks 2 cord 96,123 stone 104,159 at body:682,90,98
+pull1 down 12 ticks 2 cord 96,123 stone 104,158 at body:682,90,98
+pull1 down 13 ticks 2 cord 96,123 stone 104,157 at body:683,90,98
+pull1 down 14 ticks 2 cord 96,123 stone 103,156 at body:683,90,98
+pull1 down 15 ticks 2 cord 96,123 stone 103,156 at body:684,90,98
+pull1 down 16 ticks 2 cord 96,123 stone 104,157 at body:684,90,98
+pull1 down 17 ticks 2 cord 96,123 stone 104,157 at body:685,90,98
+pull1 down 18 ticks 2 cord 96,123 stone 104,158 at body:685,90,98
+pull1 down 19 ticks 2 cord 96,123 stone 104,158 at body:686,90,98
+pull1 down 20 ticks 2 cord 96,123 stone 104,158 at body:686,90,98
+pull1 down 21 ticks 2 cord 96,123 stone 104,158 at body:687,90,98
+pull1 up 0 ticks 2 cord 118,98 stone 105,64 at body:688,86,95
+pull1 up 1 ticks 2 cord 118,98 stone 104,56 at body:688,86,95
+pull1 up 2 ticks 2 cord 117,99 stone 102,48 at body:689,87,95
+pull1 up 3 ticks 2 cord 117,99 stone 102,44 at body:690,88,95
+pull1 up 4 ticks 2 cord 117,98 stone 102,44 at body:691,88,95
+pull1 up 5 ticks 2 cord 116,99 stone 102,47 at body:692,88,96
+pull1 up 6 ticks 2 cord 116,99 stone 103,50 at body:693,88,96
+pull1 up 7 ticks 2 cord 115,99 stone 103,54 at body:694,89,95
+pull1 up 8 ticks 2 cord 115,100 stone 104,58 at body:695,89,96
+pull1 up 9 ticks 2 cord 115,100 stone 104,60 at body:695,89,96
+pull1 up 10 ticks 2 cord 115,100 stone 105,62 at body:695,89,96
+pull1 up 11 ticks 2 cord 115,100 stone 105,62 at body:696,89,96
+pull1 up 12 ticks 2 cord 115,100 stone 105,61 at body:696,89,96
+pull1 up 13 ticks 2 cord 115,100 stone 104,60 at body:697,89,96
+pull1 up 14 ticks 2 cord 115,100 stone 104,59 at body:697,89,96
+pull1 up 15 ticks 2 cord 115,100 stone 104,58 at body:698,89,96
+pull1 up 16 ticks 2 cord 115,100 stone 104,57 at body:698,89,96
+pull1 up 17 ticks 2 cord 115,100 stone 104,57 at body:699,89,96
+pull1 up 18 ticks 2 cord 115,100 stone 104,57 at body:699,89,96
+pull1 up 19 ticks 2 cord 115,100 stone 104,57 at body:700,89,96
+pull1 up 20 ticks 2 cord 115,100 stone 104,57 at body:700,89,96
+pull1 up 21 ticks 2 cord 115,100 stone 104,58 at body:701,89,96
+pull1 right 0 ticks 2 cord 111,103 stone 152,97 at body:671,90,96
+pull1 right 1 ticks 2 cord 112,103 stone 157,94 at body:702,89,96
+pull1 right 2 ticks 2 cord 112,104 stone 161,92 at body:703,87,96
+pull1 right 3 ticks 2 cord 113,104 stone 163,91 at body:704,87,97
+pull1 right 4 ticks 2 cord 114,104 stone 162,91 at body:705,86,97
+pull1 right 5 ticks 2 cord 114,105 stone 160,92 at body:706,85,97
+pull1 right 6 ticks 2 cord 115,105 stone 158,94 at body:707,83,97
+pull1 right 7 ticks 2 cord 115,106 stone 155,95 at body:708,83,98
+pull1 right 8 ticks 2 cord 115,106 stone 153,96 at body:709,81,98
+pull1 right 9 ticks 2 cord 115,107 stone 152,97 at body:710,81,98
+pull1 right 10 ticks 2 cord 115,107 stone 152,97 at body:710,81,98
+pull1 right 11 ticks 2 cord 115,107 stone 152,97 at body:711,81,98
+pull1 right 12 ticks 2 cord 115,107 stone 152,97 at body:711,81,98
+pull1 right 13 ticks 2 cord 115,107 stone 153,97 at body:712,82,98
+pull1 right 14 ticks 2 cord 115,107 stone 153,96 at body:712,82,98
+pull1 right 15 ticks 2 cord 115,107 stone 154,96 at body:713,83,98
+pull1 right 16 ticks 2 cord 115,107 stone 154,96 at body:713,83,98
+pull1 right 17 ticks 2 cord 115,107 stone 155,96 at body:714,84,98
+pull1 right 18 ticks 2 cord 115,107 stone 155,96 at body:714,84,98
+pull1 right 19 ticks 2 cord 115,107 stone 155,96 at body:715,84,98
+pull1 right 20 ticks 2 cord 115,107 stone 154,96 at body:715,84,98
+pull1 right 21 ticks 2 cord 115,107 stone 154,96 at body:716,84,98
+pull_on down 0 ticks 2 cord 96,123 stone 104,158 at body:717,90,98
+pull_on down 1 ticks 2 cord 96,123 stone 104,158 at body:717,90,98
+pull_on down 2 ticks 2 cord 96,123 stone 104,158 at body:718,90,98
+pull_on down 3 ticks 2 cord 96,123 stone 104,158 at body:719,90,98
+pull_on down 4 ticks 2 cord 96,123 stone 104,158 at body:719,90,98
+pull_on down 5 ticks 2 cord 96,123 stone 104,158 at body:719,90,98
+pull_on down 6 ticks 2 cord 96,123 stone 104,158 at body:720,90,98
+pull_on down 7 ticks 2 cord 96,123 stone 104,158 at body:720,90,98
+pull_on down 8 ticks 2 cord 96,123 stone 104,158 at body:721,90,98
+pull_on down 9 ticks 2 cord 96,123 stone 104,158 at body:721,90,98
+pull_on down 10 ticks 2 cord 96,123 stone 104,158 at body:722,90,98
+pull_on down 11 ticks 2 cord 96,123 stone 104,158 at body:723,90,98
+pull_on down 12 ticks 2 cord 96,123 stone 104,158 at body:723,90,98
+pull_on down 13 ticks 2 cord 96,123 stone 104,158 at body:723,90,98
+pull_on down 14 ticks 2 cord 96,123 stone 104,158 at body:681,90,98
+pull_on down 15 ticks 2 cord 96,123 stone 104,158 at body:682,90,98
+pull_on down 16 ticks 2 cord 96,123 stone 104,158 at body:682,90,98
+pull_on down 17 ticks 2 cord 96,123 stone 104,158 at body:682,90,98
+pull_on down 18 ticks 2 cord 96,123 stone 104,158 at body:683,90,98
+pull_on down 19 ticks 2 cord 96,123 stone 104,158 at body:684,90,98
+pull_on down 20 ticks 2 cord 96,123 stone 104,158 at body:684,90,98
+pull_on down 21 ticks 2 cord 96,123 stone 104,158 at body:684,90,98
+pull_on down 22 ticks 2 cord 96,123 stone 104,158 at body:685,90,98
+pull_on down 23 ticks 2 cord 96,123 stone 104,158 at body:686,90,98
+pull_on down 24 ticks 2 cord 96,123 stone 104,158 at body:686,90,98
+pull_on down 25 ticks 2 cord 96,123 stone 104,158 at body:687,90,98
+pull_on down 26 ticks 2 cord 96,123 stone 104,158 at body:687,90,98
+pull_on down 27 ticks 2 cord 96,123 stone 104,158 at body:724,90,98
+pull_on down 28 ticks 2 cord 96,123 stone 104,158 at body:724,90,98
+pull_on down 29 ticks 2 cord 96,123 stone 104,158 at body:717,90,98
+pull_on down 30 ticks 2 cord 96,123 stone 104,158 at body:717,90,98
+pull_on down 31 ticks 2 cord 96,123 stone 104,158 at body:718,90,98
+pull_on down 32 ticks 2 cord 96,123 stone 104,158 at body:718,90,98
+pull_on down 33 ticks 2 cord 96,123 stone 104,158 at body:719,90,98
+pull_on down 34 ticks 2 cord 96,123 stone 104,158 at body:719,90,98
+pull_on down 35 ticks 2 cord 96,123 stone 104,158 at body:720,90,98
+pull_on down 36 ticks 2 cord 96,123 stone 104,158 at body:720,90,98
+pull_on down 37 ticks 2 cord 96,123 stone 104,158 at body:720,90,98
+pull_on down 38 ticks 2 cord 96,123 stone 104,158 at body:721,90,98
+pull_on down 39 ticks 2 cord 96,123 stone 104,158 at body:721,90,98
+pull_on down 40 ticks 2 cord 96,123 stone 104,158 at body:722,90,98
+pull_on down 41 ticks 2 cord 96,123 stone 104,158 at body:722,90,98
+pull_on down 42 ticks 2 cord 96,123 stone 104,158 at body:723,90,98
+pull_on down 43 ticks 2 cord 96,123 stone 104,158 at body:723,90,98
+pull_on down 44 ticks 2 cord 96,123 stone 104,158 at body:681,90,98
+pull_on down 45 ticks 2 cord 96,123 stone 104,158 at body:682,90,98
+pull_on down 46 ticks 2 cord 96,123 stone 104,158 at body:682,90,98
+pull_on down 47 ticks 2 cord 96,123 stone 104,158 at body:682,90,98
+pull_on down 48 ticks 2 cord 96,123 stone 104,158 at body:683,90,98
+pull_on down 49 ticks 2 cord 96,123 stone 104,158 at body:683,90,98
+pull_on down 50 ticks 2 cord 96,123 stone 104,158 at body:684,90,98
+pull_on down 51 ticks 2 cord 96,123 stone 104,158 at body:684,90,98
+pull_on down 52 ticks 2 cord 96,123 stone 104,158 at body:685,90,98
+pull_on down 53 ticks 2 cord 96,123 stone 104,158 at body:685,90,98
+pull_on down 54 ticks 2 cord 96,123 stone 104,158 at body:686,90,98
+pull_on down 55 ticks 2 cord 96,123 stone 104,158 at body:687,90,98
+pull_on down 56 ticks 2 cord 96,123 stone 104,158 at body:687,90,98
+pull_on down 57 ticks 2 cord 96,123 stone 104,158 at body:724,90,98
+pull_on down 58 ticks 2 cord 96,123 stone 104,158 at body:724,90,98
+pull_on down 59 ticks 2 cord 96,123 stone 104,158 at body:724,90,98
+pull_on up 0 ticks 2 cord 115,100 stone 104,58 at body:725,89,96
+pull_on up 1 ticks 2 cord 115,100 stone 104,58 at body:725,89,96
+pull_on up 2 ticks 2 cord 115,100 stone 104,58 at body:726,89,96
+pull_on up 3 ticks 2 cord 115,100 stone 104,58 at body:727,89,96
+pull_on up 4 ticks 2 cord 115,100 stone 104,58 at body:727,89,96
+pull_on up 5 ticks 2 cord 115,100 stone 104,58 at body:727,89,96
+pull_on up 6 ticks 2 cord 115,100 stone 104,58 at body:728,89,96
+pull_on up 7 ticks 2 cord 115,100 stone 104,58 at body:728,89,96
+pull_on up 8 ticks 2 cord 115,100 stone 104,58 at body:729,89,96
+pull_on up 9 ticks 2 cord 115,100 stone 104,58 at body:729,89,96
+pull_on up 10 ticks 2 cord 115,100 stone 104,58 at body:730,89,96
+pull_on up 11 ticks 2 cord 115,100 stone 104,58 at body:731,89,96
+pull_on up 12 ticks 2 cord 115,100 stone 104,58 at body:731,89,96
+pull_on up 13 ticks 2 cord 115,100 stone 104,58 at body:731,89,96
+pull_on up 14 ticks 2 cord 115,100 stone 104,58 at body:695,89,96
+pull_on up 15 ticks 2 cord 115,100 stone 104,58 at body:696,89,96
+pull_on up 16 ticks 2 cord 115,100 stone 104,58 at body:696,89,96
+pull_on up 17 ticks 2 cord 115,100 stone 104,58 at body:696,89,96
+pull_on up 18 ticks 2 cord 115,100 stone 104,58 at body:697,89,96
+pull_on up 19 ticks 2 cord 115,100 stone 104,58 at body:698,89,96
+pull_on up 20 ticks 2 cord 115,100 stone 104,58 at body:698,89,96
+pull_on up 21 ticks 2 cord 115,100 stone 104,58 at body:698,89,96
+pull_on up 22 ticks 2 cord 115,100 stone 104,58 at body:699,89,96
+pull_on up 23 ticks 2 cord 115,100 stone 104,58 at body:700,89,96
+pull_on up 24 ticks 2 cord 115,100 stone 104,58 at body:700,89,96
+pull_on up 25 ticks 2 cord 115,100 stone 104,58 at body:701,89,96
+pull_on up 26 ticks 2 cord 115,100 stone 104,58 at body:701,89,96
+pull_on up 27 ticks 2 cord 115,100 stone 104,58 at body:732,89,96
+pull_on up 28 ticks 2 cord 115,100 stone 104,58 at body:732,89,96
+pull_on up 29 ticks 2 cord 115,100 stone 104,58 at body:725,89,96
+pull_on up 30 ticks 2 cord 115,100 stone 104,58 at body:725,89,96
+pull_on up 31 ticks 2 cord 115,100 stone 104,58 at body:726,89,96
+pull_on up 32 ticks 2 cord 115,100 stone 104,58 at body:726,89,96
+pull_on up 33 ticks 2 cord 115,100 stone 104,58 at body:727,89,96
+pull_on up 34 ticks 2 cord 115,100 stone 104,58 at body:727,89,96
+pull_on up 35 ticks 2 cord 115,100 stone 104,58 at body:728,89,96
+pull_on up 36 ticks 2 cord 115,100 stone 104,58 at body:728,89,96
+pull_on up 37 ticks 2 cord 115,100 stone 104,58 at body:728,89,96
+pull_on up 38 ticks 2 cord 115,100 stone 104,58 at body:729,89,96
+pull_on up 39 ticks 2 cord 115,100 stone 104,58 at body:729,89,96
+pull_on up 40 ticks 2 cord 115,100 stone 104,58 at body:730,89,96
+pull_on up 41 ticks 2 cord 115,100 stone 104,58 at body:730,89,96
+pull_on up 42 ticks 2 cord 115,100 stone 104,58 at body:731,89,96
+pull_on up 43 ticks 2 cord 115,100 stone 104,58 at body:731,89,96
+pull_on up 44 ticks 2 cord 115,100 stone 104,58 at body:695,89,96
+pull_on up 45 ticks 2 cord 115,100 stone 104,58 at body:696,89,96
+pull_on up 46 ticks 2 cord 115,100 stone 104,58 at body:696,89,96
+pull_on up 47 ticks 2 cord 115,100 stone 104,58 at body:696,89,96
+pull_on up 48 ticks 2 cord 115,100 stone 104,58 at body:697,89,96
+pull_on up 49 ticks 2 cord 115,100 stone 104,58 at body:697,89,96
+pull_on up 50 ticks 2 cord 115,100 stone 104,58 at body:698,89,96
+pull_on up 51 ticks 2 cord 115,100 stone 104,58 at body:698,89,96
+pull_on up 52 ticks 2 cord 115,100 stone 104,58 at body:699,89,96
+pull_on up 53 ticks 2 cord 115,100 stone 104,58 at body:699,89,96
+pull_on up 54 ticks 2 cord 115,100 stone 104,58 at body:700,89,96
+pull_on up 55 ticks 2 cord 115,100 stone 104,58 at body:701,89,96
+pull_on up 56 ticks 2 cord 115,100 stone 104,58 at body:701,89,96
+pull_on up 57 ticks 2 cord 115,100 stone 104,58 at body:732,89,96
+pull_on up 58 ticks 2 cord 115,100 stone 104,58 at body:732,89,96
+pull_on up 59 ticks 2 cord 115,100 stone 104,58 at body:732,89,96
+pull_on right 0 ticks 2 cord 115,107 stone 154,96 at body:733,84,98
+pull_on right 1 ticks 2 cord 115,107 stone 154,96 at body:733,84,98
+pull_on right 2 ticks 2 cord 115,107 stone 154,96 at body:734,84,98
+pull_on right 3 ticks 2 cord 115,107 stone 154,96 at body:735,83,98
+pull_on right 4 ticks 2 cord 115,107 stone 154,96 at body:735,83,98
+pull_on right 5 ticks 2 cord 115,107 stone 154,96 at body:735,83,98
+pull_on right 6 ticks 2 cord 115,107 stone 154,96 at body:736,82,98
+pull_on right 7 ticks 2 cord 115,107 stone 154,96 at body:736,82,98
+pull_on right 8 ticks 2 cord 115,107 stone 154,96 at body:737,81,98
+pull_on right 9 ticks 2 cord 115,107 stone 154,96 at body:737,81,98
+pull_on right 10 ticks 2 cord 115,107 stone 154,96 at body:738,81,98
+pull_on right 11 ticks 2 cord 115,107 stone 154,96 at body:739,81,98
+pull_on right 12 ticks 2 cord 115,107 stone 154,96 at body:739,81,98
+pull_on right 13 ticks 2 cord 115,107 stone 154,96 at body:739,81,98
+pull_on right 14 ticks 2 cord 115,107 stone 154,96 at body:710,81,98
+pull_on right 15 ticks 2 cord 115,107 stone 154,96 at body:711,81,98
+pull_on right 16 ticks 2 cord 115,107 stone 154,96 at body:711,81,98
+pull_on right 17 ticks 2 cord 115,107 stone 154,96 at body:711,81,98
+pull_on right 18 ticks 2 cord 115,107 stone 154,96 at body:712,82,98
+pull_on right 19 ticks 2 cord 115,107 stone 154,96 at body:713,83,98
+pull_on right 20 ticks 2 cord 115,107 stone 154,96 at body:713,83,98
+pull_on right 21 ticks 2 cord 115,107 stone 154,96 at body:713,83,98
+pull_on right 22 ticks 2 cord 115,107 stone 154,96 at body:714,84,98
+pull_on right 23 ticks 2 cord 115,107 stone 154,96 at body:715,84,98
+pull_on right 24 ticks 2 cord 115,107 stone 154,96 at body:715,84,98
+pull_on right 25 ticks 2 cord 115,107 stone 154,96 at body:716,84,98
+pull_on right 26 ticks 2 cord 115,107 stone 154,96 at body:716,84,98
+pull_on right 27 ticks 2 cord 115,107 stone 154,96 at body:740,84,98
+pull_on right 28 ticks 2 cord 115,107 stone 154,96 at body:740,84,98
+pull_on right 29 ticks 2 cord 115,107 stone 154,96 at body:733,84,98
+pull_on right 30 ticks 2 cord 115,107 stone 154,96 at body:733,84,98
+pull_on right 31 ticks 2 cord 115,107 stone 154,96 at body:734,84,98
+pull_on right 32 ticks 2 cord 115,107 stone 154,96 at body:734,84,98
+pull_on right 33 ticks 2 cord 115,107 stone 154,96 at body:735,83,98
+pull_on right 34 ticks 2 cord 115,107 stone 154,96 at body:735,83,98
+pull_on right 35 ticks 2 cord 115,107 stone 154,96 at body:736,82,98
+pull_on right 36 ticks 2 cord 115,107 stone 154,96 at body:736,82,98
+pull_on right 37 ticks 2 cord 115,107 stone 154,96 at body:736,82,98
+pull_on right 38 ticks 2 cord 115,107 stone 154,96 at body:737,81,98
+pull_on right 39 ticks 2 cord 115,107 stone 154,96 at body:737,81,98
+pull_on right 40 ticks 2 cord 115,107 stone 154,96 at body:738,81,98
+pull_on right 41 ticks 2 cord 115,107 stone 154,96 at body:738,81,98
+pull_on right 42 ticks 2 cord 115,107 stone 154,96 at body:739,81,98
+pull_on right 43 ticks 2 cord 115,107 stone 154,96 at body:739,81,98
+pull_on right 44 ticks 2 cord 115,107 stone 154,96 at body:710,81,98
+pull_on right 45 ticks 2 cord 115,107 stone 154,96 at body:711,81,98
+pull_on right 46 ticks 2 cord 115,107 stone 154,96 at body:711,81,98
+pull_on right 47 ticks 2 cord 115,107 stone 154,96 at body:711,81,98
+pull_on right 48 ticks 2 cord 115,107 stone 154,96 at body:712,82,98
+pull_on right 49 ticks 2 cord 115,107 stone 154,96 at body:712,82,98
+pull_on right 50 ticks 2 cord 115,107 stone 154,96 at body:713,83,98
+pull_on right 51 ticks 2 cord 115,107 stone 154,96 at body:713,83,98
+pull_on right 52 ticks 2 cord 115,107 stone 154,96 at body:714,84,98
+pull_on right 53 ticks 2 cord 115,107 stone 154,96 at body:714,84,98
+pull_on right 54 ticks 2 cord 115,107 stone 154,96 at body:715,84,98
+pull_on right 55 ticks 2 cord 115,107 stone 154,96 at body:716,84,98
+pull_on right 56 ticks 2 cord 115,107 stone 154,96 at body:716,84,98
+pull_on right 57 ticks 2 cord 115,107 stone 154,96 at body:740,84,98
+pull_on right 58 ticks 2 cord 115,107 stone 154,96 at body:740,84,98
+pull_on right 59 ticks 2 cord 115,107 stone 154,96 at body:740,84,98
+fling down 0 ticks 2 cord 85,108 stone 104,162 go -3.0 at body:741,81,96
+fling down 1 ticks 2 cord 83,106 stone 104,162 go -1.0 hit fling at body:742,80,95
+fling down 2 ticks 2 cord 84,106 stone 104,162 at body:742,80,95
+fling down 3 ticks 2 cord 84,106 stone 104,162 at body:743,80,95
+fling down 4 ticks 2 cord 84,106 stone 104,162 at body:743,80,95
+fling down 5 ticks 2 cord 84,106 stone 104,163 go -1.0 at body:743,80,95
+fling down 6 ticks 2 cord 84,106 stone 104,163 at body:744,80,95
+fling down 7 ticks 2 cord 84,106 stone 104,163 at body:744,80,95
+fling down 8 ticks 2 cord 84,106 stone 104,163 at body:745,80,95
+fling down 9 ticks 2 cord 84,106 stone 104,163 at body:745,80,95
+fling down 10 ticks 2 cord 84,106 stone 104,163 at body:746,80,95
+fling down 11 ticks 2 cord 84,106 stone 104,163 at body:746,80,95
+fling down 12 ticks 2 cord 84,106 stone 104,163 at body:747,80,95
+fling down 13 ticks 2 cord 84,106 stone 104,163 at body:747,80,95
+fling down 14 ticks 2 cord 84,106 stone 104,163 at body:748,80,95
+fling up 0 ticks 2 cord 123,104 stone 104,54 go -3.0 at body:749,81,98
+fling up 1 ticks 2 cord 124,105 stone 104,54 go -1.0 hit fling at body:750,80,97
+fling up 2 ticks 2 cord 124,105 stone 104,54 at body:750,80,97
+fling up 3 ticks 2 cord 124,105 stone 104,54 at body:751,80,97
+fling up 4 ticks 2 cord 124,105 stone 104,54 at body:751,80,97
+fling up 5 ticks 2 cord 124,105 stone 104,54 go -1.0 at body:751,80,97
+fling up 6 ticks 2 cord 124,105 stone 104,53 at body:752,80,97
+fling up 7 ticks 2 cord 124,105 stone 104,53 at body:752,80,97
+fling up 8 ticks 2 cord 124,105 stone 104,53 at body:753,80,97
+fling up 9 ticks 2 cord 124,105 stone 104,53 at body:753,80,97
+fling up 10 ticks 2 cord 124,105 stone 104,53 at body:754,80,97
+fling up 11 ticks 2 cord 124,105 stone 104,53 at body:754,80,97
+fling up 12 ticks 2 cord 124,105 stone 104,53 at body:755,80,97
+fling up 13 ticks 2 cord 124,105 stone 104,53 at body:755,80,97
+fling up 14 ticks 2 cord 124,105 stone 104,53 at body:756,80,97
+fling right 0 ticks 2 cord 115,101 stone 157,96 go -3.0 at body:757,91,96
+fling right 1 ticks 2 cord 115,100 stone 158,96 go -1.0 hit fling at body:758,91,96
+fling right 2 ticks 2 cord 115,100 stone 158,96 at body:758,91,96
+fling right 3 ticks 2 cord 115,100 stone 158,96 at body:759,91,96
+fling right 4 ticks 2 cord 115,100 stone 158,96 at body:759,91,96
+fling right 5 ticks 2 cord 115,100 stone 158,96 go -1.0 at body:760,91,96
+fling right 6 ticks 2 cord 115,100 stone 159,96 at body:761,90,96
+fling right 7 ticks 2 cord 115,100 stone 159,96 at body:761,90,96
+fling right 8 ticks 2 cord 115,100 stone 159,96 at body:762,90,96
+fling right 9 ticks 2 cord 115,100 stone 159,96 at body:763,89,96
+fling right 10 ticks 2 cord 115,100 stone 159,96 at body:764,89,96
+fling right 11 ticks 2 cord 115,100 stone 159,96 at body:764,89,96
+fling right 12 ticks 2 cord 115,100 stone 159,96 at body:765,89,96
+fling right 13 ticks 2 cord 115,100 stone 159,96 at body:765,89,96
+fling right 14 ticks 2 cord 115,100 stone 159,96 at body:766,88,96
+fling_end down 0 ticks 2 cord 84,106 stone 102,159 at body:767,80,95
+fling_end down 1 ticks 2 cord 88,108 stone 100,155 at body:768,84,95
+fling_end down 2 ticks 2 cord 92,110 stone 97,152 at body:769,89,95
+fling_end down 3 ticks 2 cord 98,112 stone 95,148 at body:770,91,97
+fling_end down 4 ticks 2 cord 102,114 stone 93,144 at body:771,92,97
+fling_end down 5 ticks 2 cord 106,116 stone 91,140 at body:772,93,97
+fling_end down 6 ticks 2 cord 97,119 stone 90,137 at body:0,93,97
+fling_end down 7 ticks 2 cord 97,119 stone 89,133 at body:0,93,97
+fling_end down 8 ticks 2 cord 97,119 stone 89,130 at body:0,93,97
+fling_end down 9 ticks 2 cord 97,119 stone 89,126 at body:0,93,97
+fling_end down 10 ticks 2 cord 97,119 stone 89,123 at body:0,93,97
+fling_end down 11 ticks 2 cord 97,119 stone 90,120 at body:0,93,97
+fling_end down 12 ticks 2 cord 97,119 stone 91,117 at body:0,93,97
+fling_end down 13 ticks 2 cord 97,119 stone 92,114 at body:0,93,97
+fling_end down 14 ticks 2 cord 97,119 stone 91,112 at body:0,93,97
+fling_end down 15 ticks 2 cord 97,119 stone 91,112 at body:0,93,97
+fling_end down 16 ticks 2 cord 97,119 stone 91,113 at body:0,93,97
+fling_end down 17 ticks 2 cord 97,119 stone 92,114 at body:0,93,97
+fling_end down 18 ticks 2 cord 97,119 stone 93,116 at body:0,93,97
+fling_end down 19 ticks 2 cord 97,119 stone 93,118 at body:0,93,97
+fling_end down 20 ticks 2 cord 97,119 stone 93,119 at body:0,93,97
+fling_end up 0 ticks 2 cord 124,106 stone 107,59 at body:773,81,97
+fling_end up 1 ticks 2 cord 121,107 stone 110,66 at body:774,84,97
+fling_end up 2 ticks 2 cord 118,109 stone 113,73 at body:775,90,97
+fling_end up 3 ticks 2 cord 114,112 stone 116,80 at body:776,91,97
+fling_end up 4 ticks 2 cord 111,114 stone 120,86 at body:777,92,97
+fling_end up 5 ticks 2 cord 108,115 stone 122,94 at body:778,93,97
+fling_end up 6 ticks 2 cord 111,119 stone 123,102 at body:4,93,97
+fling_end up 7 ticks 2 cord 111,119 stone 123,110 at body:4,93,97
+fling_end up 8 ticks 2 cord 111,119 stone 122,118 at body:4,93,97
+fling_end up 9 ticks 2 cord 111,119 stone 121,124 at body:4,93,97
+fling_end up 10 ticks 2 cord 111,119 stone 119,126 at body:4,93,97
+fling_end up 11 ticks 2 cord 111,119 stone 118,126 at body:4,93,97
+fling_end up 12 ticks 2 cord 111,119 stone 116,126 at body:4,93,97
+fling_end up 13 ticks 2 cord 111,119 stone 115,125 at body:4,93,97
+fling_end up 14 ticks 2 cord 111,119 stone 114,124 at body:4,93,97
+fling_end up 15 ticks 2 cord 111,119 stone 114,123 at body:4,93,97
+fling_end up 16 ticks 2 cord 111,119 stone 114,122 at body:4,93,97
+fling_end up 17 ticks 2 cord 111,119 stone 114,121 at body:4,93,97
+fling_end up 18 ticks 2 cord 111,119 stone 114,120 at body:4,93,97
+fling_end up 19 ticks 2 cord 111,119 stone 114,119 at body:4,93,97
+fling_end up 20 ticks 2 cord 111,119 stone 114,119 at body:4,93,97
+fling_end right 0 ticks 2 cord 115,100 stone 154,98 at body:779,87,96
+fling_end right 1 ticks 2 cord 115,101 stone 149,101 at body:780,88,96
+fling_end right 2 ticks 2 cord 113,105 stone 143,103 at body:781,89,96
+fling_end right 3 ticks 2 cord 111,109 stone 138,106 at body:782,88,97
+fling_end right 4 ticks 2 cord 109,113 stone 133,109 at body:783,89,97
+fling_end right 5 ticks 2 cord 108,115 stone 127,111 at body:784,89,97
+fling_end right 6 ticks 2 cord 108,115 stone 122,114 at body:8,89,97
+fling_end right 7 ticks 2 cord 108,115 stone 117,117 at body:8,89,97
+fling_end right 8 ticks 2 cord 108,115 stone 113,119 at body:8,89,97
+fling_end right 9 ticks 2 cord 108,115 stone 111,120 at body:8,89,97
+fling_end right 10 ticks 2 cord 108,115 stone 110,120 at body:8,89,97
+fling_end right 11 ticks 2 cord 108,115 stone 110,120 at body:8,89,97
+fling_end right 12 ticks 2 cord 108,115 stone 111,120 at body:8,89,97
+fling_end right 13 ticks 2 cord 108,115 stone 112,119 at body:8,89,97
+fling_end right 14 ticks 2 cord 108,115 stone 113,119 at body:8,89,97
+fling_end right 15 ticks 2 cord 108,115 stone 114,118 at body:8,89,97
+fling_end right 16 ticks 2 cord 108,115 stone 116,118 at body:8,89,97
+fling_end right 17 ticks 2 cord 108,115 stone 116,117 at body:8,89,97
+fling_end right 18 ticks 2 cord 108,115 stone 117,117 at body:8,89,97
+fling_end right 19 ticks 2 cord 108,115 stone 117,117 at body:8,89,97
+fling_end right 20 ticks 2 cord 108,115 stone 117,117 at body:8,89,97

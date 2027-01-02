@@ -1,0 +1,61 @@
+# perf scene: the alien's Nerve at level 3 by night: six on it, lights out and home, held taut, a
+# tug, fed to the last lump by who runs into it, the burst with its fires, all of it torn
+pause
+tree bare
+fx impact off
+weather clear
+clock 0
+form alien
+level nerve 3
+weapon nerve
+tp 516 590
+tap right
+step 2
+spawn skeleton 518 590 0
+spawn crab 520 591 1
+spawn skeleton 522 590 2
+spawn ogre 524 591 3
+spawn skeleton 526 590 4
+spawn skeleton 526 593 5
+spawn grazer 516 592 6
+spawn imp 518 593 7
+mob 0 recover 60000
+mob 1 recover 60000
+mob 2 recover 60000
+mob 3 recover 60000
+mob 4 recover 60000
+mob 5 recover 60000
+step 30
+expect form=alien
+perf open
+tap attack
+step 30
+tap attack
+step 30
+tap attack
+step 30
+tap attack
+step 30
+tap attack
+step 30
+tap attack
+step 40
+tap attack
+step 60
+hold attack
+step 90
+release attack
+step 40
+tap heavy
+step 60
+hold heavy
+step 110
+release heavy
+step 120
+hold left run
+step 90
+release left run
+step 30
+tap roll
+step 60
+perf close

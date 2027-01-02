@@ -1,0 +1,57 @@
+# perf scene: the alien's Plumb at level 3 by night: lights through a crowd, all of it afloat, the
+# circle round the stone, the fall into it and on, the ring closed by three stages, flung out
+pause
+tree bare
+fx impact off
+weather clear
+clock 0
+form alien
+level plumb 3
+weapon plumb
+tp 516 590
+tap down
+step 2
+spawn crab 518 592 0
+spawn crab 514 592 1
+spawn grazer 517 593 2
+spawn ogre 516 595 3
+spawn grazer 515 592 4
+spawn crab 517 591 5
+step 30
+expect form=alien
+perf open
+tap attack
+step 27
+tap attack
+step 27
+tap attack
+step 27
+tap attack
+step 60
+hold attack
+step 150
+release attack
+step 40
+tap heavy
+step 50
+tap heavy
+step 110
+tap attack
+step 27
+tap attack
+step 27
+tap attack
+step 27
+tap attack
+step 60
+hold heavy
+step 170
+release heavy
+step 90
+hold left run
+step 60
+release left run
+step 30
+tap roll
+step 60
+perf close

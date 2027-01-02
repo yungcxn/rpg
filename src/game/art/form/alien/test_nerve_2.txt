@@ -1,0 +1,1809 @@
+level 2: x,y,h of a point (y the ground it hangs over, h its height); rows of px: y, then x:letters; him at 60,80. columns: rules.txt
+state alone t 0 next 0 strike 0 fray 0 dim 0 him 60 80
+tail 0 tight 0 gap 0 glow 0 age 0 : 51,80,22 50.62,80.09,18.77 50.22,80.16,15.95 49.74,80.22,13.18 49.14,80.27,10.49 48.39,80.33,7.88 47.44,80.41,5.39 46.2,80.58,3.08 44.42,80.93,1.23 41.97,81.59,0.69 39.5,82.33,0.66 37.08,83.14,1.01 35.01,83.8,2.35 33.29,84.32,4.15 31.84,84.71,6.19 30.82,84.93,8.47
+shade 81 47:ggggg
+shade 82 42:ggggg
+shade 83 39:gggg
+shade 84 36:gggg
+shade 85 33:gggg
+shade 86 31:gg
+px 57 48:kkkkk
+px 58 47:kbbiiik
+px 59 47:kbbiipnk
+px 60 47:kbbiipnk
+px 61 47:kbbiipnk
+px 62 47:kbbiinnk
+px 63 47:kbbiinnk
+px 64 48:kbpnkk
+px 65 48:kbpnk
+px 66 48:kbpnk
+px 67 47:kbbnnk
+px 68 47:kbpnnk
+px 69 47:kbpnnk
+px 70 46:kkbpnk
+px 71 30:k 45:kbbiink
+px 72 28:kkWk 45:kbbipnnk
+px 73 27:kWWk 45:kbpipnnk
+px 74 28:kWWk 44:kbbiipnnk
+px 75 29:kinkk 44:kbpipnnk
+px 76 29:kninnk 44:kbbpnnk
+px 77 28:kbiink 44:kbpnkk
+px 78 28:kbbbnbk 39:kk 43:kbbnnk
+px 79 29:kkbnbbk 37:kkbbkkbbpnk
+px 80 31:knnbbkbbbbbbnnnk
+px 81 32:knnbbpppinnnnk
+px 82 33:knnniiiiinnk
+px 83 34:kknpnnnnkk
+px 84 35:knnnnnnk
+px 85 36:kkkkkk
+dots 274 shade 24 rows 182 6
+state crack1 t 1 next 0 strike 1 fray 0 dim 0 him 60 80
+tail 0 tight 0 gap 0 glow 0 age 0 : 51,80,22 52.37,80.32,22.27 53.73,80.63,22.54 55.1,80.95,22.81 56.47,81.27,23.08 57.77,81.57,23.21 58.43,81.73,21.96 59.1,81.88,20.7 59.76,82.03,19.45 60.43,82.19,18.19 61.09,82.34,16.94 61.75,82.5,15.68 62.42,82.65,14.42 63.08,82.8,13.17 63.75,82.96,11.91 64.41,83.11,10.66
+ghost 0 : 51,80,22 50.62,80.09,18.77 50.22,80.16,15.95 49.74,80.22,13.18 49.14,80.27,10.49 48.39,80.33,7.88 47.44,80.41,5.39 46.2,80.58,3.08 44.42,80.93,1.23 41.97,81.59,0.69 39.5,82.33,0.66 37.08,83.14,1.01 35.01,83.8,2.35 33.29,84.32,4.15 31.84,84.71,6.19 30.82,84.93,8.47
+shade 81 51:ggg
+shade 82 53:ggggg
+shade 83 58:ggggg
+shade 84 62:ggg
+px 54 51:kkkkk
+px 55 50:kbbbbbk
+px 56 50:kbbbbbbkkk
+px 57 50:kiiiipbbbbk
+px 58 50:kiiiiipnpbk
+px 59 50:kpppnpnnnnk
+px 60 50:knnnnnnbpnnk
+px 61 51:kkkknkkbnnk
+px 62 55:k 57:kbpnnk
+px 63 58:kbnnkk
+px 64 58:kbpinnk
+px 65 58:kbpinnnk
+px 66 58:kbbiinnk
+px 67 58:kbbpinnk
+px 68 59:kbbipnk
+px 69 59:kbbbnnk
+px 70 60:kbbpnk
+px 71 61:kkbnnk
+px 72 62:kbnnk
+px 73 48:i 63:kbnk
+px 74 48:i 64:kikkk
+px 75 47:ii 64:kWWWWk
+px 76 31:i 47:i 64:kWWkk
+px 77 31:i 46:ii 64:kWk
+px 78 31:ii 46:i 65:k
+px 79 32:i 45:i
+px 80 33:ii 43:ii
+px 81 34:ii 40:iii
+px 82 35:iiiiii
+dots 206 shade 16 rows 126 4
+state crack2 t 2 next 0 strike 1 fray 0 dim 0 him 60 80
+tail 0 tight 0 gap 0 glow 0 age 0 : 51,80,22 53.27,80.13,21.33 55.53,80.27,20.67 57.8,80.4,20 60.07,80.53,19.33 62.33,80.67,18.67 64.6,80.8,18 66.87,80.93,17.33 69.13,81.07,16.67 71.4,81.2,16 73.67,81.33,15.33 75.93,81.47,14.67 78.2,81.6,14 80.47,81.73,13.33 82.73,81.87,12.67 85,82,12
+ghost 1 : 51,80,22 50.62,80.09,18.77 50.22,80.16,15.95 49.74,80.22,13.18 49.14,80.27,10.49 48.39,80.33,7.88 47.44,80.41,5.39 46.2,80.58,3.08 44.42,80.93,1.23 41.97,81.59,0.69 39.5,82.33,0.66 37.08,83.14,1.01 35.01,83.8,2.35 33.29,84.32,4.15 31.84,84.71,6.19 30.82,84.93,8.47
+ghost 0 : 51,80,22 52.37,80.32,22.27 53.73,80.63,22.54 55.1,80.95,22.81 56.47,81.27,23.08 57.77,81.57,23.21 58.43,81.73,21.96 59.1,81.88,20.7 59.76,82.03,19.45 60.43,82.19,18.19 61.09,82.34,16.94 61.75,82.5,15.68 62.42,82.65,14.42 63.08,82.8,13.17 63.75,82.96,11.91 64.41,83.11,10.66
+shade 81 51:ggggggggg
+shade 82 60:ggggggggggggggggg
+shade 83 77:ggggggggg
+px 55 52:kkkk
+px 56 51:kbbbbk
+px 57 50:kbbbbbbk
+px 58 50:kiiiipbkkk
+px 59 50:kpiiiipbbbkkk 65:k
+px 60 50:knnppipppbbbbkkbkkk
+px 61 50:knnnnnnnnpppbbbbbbbk
+px 62 51:kkknnknnnnnnpippbbbk
+px 63 54:kk 57:kkknnnpiiiipbkkk
+px 64 60:kkknnppiipbbbkkk 77:kkk
+px 65 62:knnnnnnnnppbbbkbbbkk
+px 66 63:kkknnkknnnnppppbbbbk
+px 67 62:i 66:kk 70:kknnnniiipbbkk
+px 68 62:i 72:kkknnppiibbbkk
+px 69 63:i 74:knnnnnpnnbbbk 89:kk
+px 70 63:i 75:kkkknnknnnnnkkWWk
+px 71 49:i 64:i 79:kk 82:kknnkiWWk
+px 72 48:ii 64:i 84:kk 87:kWk
+px 73 48:i 87:kWk
+px 74 48:i 88:k
+px 75 47:ii
+px 76 31:i 47:i
+px 77 31:i
+px 78 31:ii
+px 79 32:i
+px 80 33:ii 43:ii
+px 81 34:ii 40:iii
+px 82 35:iiiiii
+dots 294 shade 35 rows 135 3
+state feels t 20 next 1 strike 0 fray 0 dim 0 him 60 80
+tail 0 tight 0 gap 0 glow 0 age 0 : 68,80,22 68.6,79.91,19.04 69.33,79.78,16.41 70.42,79.57,13.95 71.99,79.3,11.81 74,79.01,10.12 76.3,78.79,8.88 78.73,78.65,7.95 81.2,78.6,7.22 83.7,78.57,6.72 85.7,78.17,8.25 85.31,77.58,10.73 85.45,76.89,13.21 85.95,76.16,15.62 86.87,75.42,17.88 88.35,74.74,19.81
+shade 76 87:gg
+shade 77 86:gg
+shade 78 85:gg
+shade 79 85:gg
+shade 80 71:gggggggggggggg
+shade 81 68:gggg
+px 49 89:k
+px 50 88:kWk
+px 51 87:kWkWkk
+px 52 87:kWkWkWk
+px 53 86:kkiikkWk
+px 54 85:kbbnnkWk
+px 55 86:kbinik
+px 56 86:kbnnnk
+px 57 67:kkkk 85:kbnnkk
+px 58 65:kkiipnk 85:kbnk
+px 59 64:kbbiiinnk 84:kbbnk
+px 60 65:kbbiinnk 84:kbnnk
+px 61 65:kbbiinnk 84:kbnnk
+px 62 65:kbbiipnk 84:kbnk
+px 63 65:kbbbpnnk 84:kbnk
+px 64 66:kkbpnnk 83:kbbnk
+px 65 68:kbppbk 75:k 82:kbbipnk
+px 66 68:knnpbbkbkk 82:kbbipnnk
+px 67 69:knnnbbbbbk 82:kbbipnnk
+px 68 69:knnnnipbbbk 82:kbbiinnk
+px 69 70:kknpiiippbkkkbbiinnk
+px 70 72:knppiinbbbbkbiinnk
+px 71 71:knnnnppnnnnbbbninnk
+px 72 72:kknnnnnnnnnnnnnkk
+px 73 74:kkkkkkkknnnkk
+px 74 82:kkk
+dots 301 shade 26 rows 190 6
+state hangs t 0 next 0 strike 0 fray 0 dim 0 him 60 80
+link 0 tight 0 gap 0 glow 0 age 0 : 68,80,22 70.85,79.42,17.91 73.59,78.83,14.34 76.54,78.16,10.98 79.72,77.4,7.93 83.2,76.56,5.27 86.99,75.65,3.14 91.06,74.72,1.69 95.33,73.81,0.98 99.67,72.94,0.94 103.99,72.11,1.56 108.14,71.32,2.94 112.02,70.57,5.03 115.57,69.85,7.68 118.79,69.15,10.73 121.8,68.48,14
+link 1 tight 0.43 gap 0 glow 0 age 0 : 121.8,68.48,14 124.33,69.39,11.07 126.69,70.23,8.61 129.2,71.12,6.36 131.9,72.07,4.41 134.79,73.08,2.84 137.85,74.16,1.73 141.04,75.3,1.17 144.27,76.46,1.19 147.46,77.63,1.78 150.53,78.78,2.9 153.44,79.89,4.49 156.14,80.92,6.48 158.63,81.88,8.8 160.94,82.75,11.35 163.14,83.57,14
+link 2 tight 0.43 gap 0 glow 0 age 0 : 163.14,83.57,14 165.57,82.43,11.06 167.82,81.34,8.59 170.21,80.15,6.36 172.77,78.85,4.41 175.5,77.45,2.85 178.39,75.97,1.75 181.42,74.47,1.18 184.52,72.99,1.19 187.6,71.57,1.77 190.59,70.21,2.88 193.41,68.92,4.49 196.03,67.7,6.49 198.43,66.56,8.81 200.65,65.47,11.35 202.76,64.43,14
+link 3 tight 0.43 gap 0 glow 0 age 0 : 202.76,64.43,14 205.12,65.7,11.07 207.33,66.88,8.61 209.68,68.13,6.36 212.2,69.48,4.41 214.9,70.93,2.83 217.76,72.46,1.73 220.74,74.06,1.17 223.76,75.69,1.19 226.75,77.31,1.78 229.62,78.9,2.9 232.33,80.42,4.49 234.85,81.85,6.49 237.17,83.17,8.8 239.32,84.38,11.35 241.37,85.52,14
+tail 4 tight 0 gap 0 glow 0 age 0 : 241.37,85.52,14 241.37,85.52,11.97 241.36,85.52,10.34 241.33,85.5,8.75 241.27,85.46,7.2 241.19,85.42,5.71 241.1,85.37,4.27 241.01,85.31,2.89 240.96,85.28,1.54 241.72,85.89,0.62 242.94,86.43,0.6 242.29,86.13,0.6 241.18,85.67,0.6 240.15,85.17,0.6 239.7,84.76,0.6 240.04,84.54,0.6
+ghost 0 : 51,80,22 50.62,80.09,18.77 50.22,80.16,15.95 49.74,80.22,13.18 49.14,80.27,10.49 48.39,80.32,7.88 47.44,80.41,5.39 46.2,80.58,3.08 44.42,80.93,1.23 41.97,81.59,0.69 39.5,82.33,0.66 37.08,83.14,1.01 35.01,83.8,2.35 33.29,84.32,4.15 31.84,84.71,6.19 30.82,84.93,8.47
+ghost 0 : 121.8,68.48,14 121.8,68.48,14 121.8,68.48,14 121.8,68.48,14 121.8,68.48,14 121.8,68.48,14 121.8,68.48,14 121.8,68.48,14 121.8,68.48,14 121.8,68.48,14 121.8,68.48,14 121.8,68.48,14 121.8,68.48,14 121.8,68.48,14 121.8,68.48,14 121.8,68.48,14
+ghost 0 : 163.14,83.57,14 163.14,83.57,14 163.14,83.57,14 163.14,83.57,14 163.14,83.57,14 163.14,83.57,14 163.14,83.57,14 163.14,83.57,14 163.14,83.57,14 163.14,83.57,14 163.14,83.57,14 163.14,83.57,14 163.14,83.57,14 163.14,83.57,14 163.14,83.57,14 163.14,83.57,14
+ghost 0 : 202.76,64.43,14 202.76,64.43,14 202.76,64.43,14 202.76,64.43,14 202.76,64.43,14 202.76,64.43,14 202.76,64.43,14 202.76,64.43,14 202.76,64.43,14 202.76,64.43,14 202.76,64.43,14 202.76,64.43,14 202.76,64.43,14 202.76,64.43,14 202.76,64.43,14 202.76,64.43,14
+shade 65 203:g
+shade 66 201:gggg
+shade 67 199:gg 205:gg
+shade 68 197:gg 207:gg
+shade 69 122:g 195:gg 209:gg
+shade 70 117:gggggggg 192:ggg 210:ggg
+shade 71 112:gggggg 125:ggg 190:ggg 213:gg
+shade 72 108:ggggg 128:ggg 188:ggg 214:ggg
+shade 73 102:gggggg 130:gggg 186:ggg 216:ggg
+shade 74 97:gggggg 134:ggg 184:gg 218:gg
+shade 75 92:ggggg 136:gggg 181:ggg 220:gg
+shade 76 88:ggggg 139:ggg 180:gg 222:gg
+shade 77 84:gggg 142:ggg 178:gg 224:gg
+shade 78 79:ggggg 145:ggg 176:gg 225:ggg
+shade 79 75:ggggg 147:gggg 174:gg 227:ggg
+shade 80 71:ggggg 150:ggg 172:gg 229:gg
+shade 81 68:ggg 153:ggg 170:gg 231:gg
+shade 82 155:gggg 168:ggg 233:gg
+shade 83 158:ggg 166:gg 235:gg
+shade 84 160:gggggg 236:gg
+shade 85 163:g 238:gg
+shade 86 240:gg
+shade 87 241:ggg
+px 48 201:k
+px 49 200:kbkkkk
+px 50 199:kbbiinnk
+px 51 199:kbbpinnk
+px 52 119:kk 124:k 198:kbbbbbnk
+px 53 118:kbbkkkbk 197:kbbpiibnnk
+px 54 117:kbbbiipbbk 198:kbiipnbnnk
+px 55 70:k 117:kbbipiibbk 198:kbipnnbbnk
+px 56 69:kbk 118:kbnnpiibk 197:kbpnnnkkbnbk
+px 57 68:kbbbk 117:kbbnnnppbk 197:kbnnkk 205:knnbk
+px 58 67:kiibbbk 116:kbbpnnnnpbbk 196:kbpnnk 205:knnbkk
+px 59 66:kpiiibbbk 115:kbbpnnkknnpbbk 195:kbpnnk 206:knnpbk
+px 60 65:knnpiiibk 114:kbbpnnk 123:knnnbk 193:kkbbnnk 206:kniipbk
+px 61 66:knnnibbbk 111:kkkkbbnnk 124:knnnbk 192:kbbbpnk 206:knpipbbk
+px 62 66:knnnnpbbkk 110:kbbbbbnnk 124:knnnnbkkk 191:kbbppnnk 207:knpipbbk
+px 63 67:knnnnpbbbk 109:kbbbbbpnk 125:knnnbbbbk 190:kbbpiink 207:knnpibbk
+px 64 68:kkknnpbbbkkk 108:kbbbbiinnk 126:knnipbbk 189:kbbpiipnnk 208:knnibbk
+px 65 71:knnpbbbbbk 108:kbbbiipnnk 127:kpiipbbk 189:kbbiipnnk 209:knnnbbk
+px 66 72:knnpibbbbk 107:kkbiiipnnnk 126:knnpiiibbk 189:kbpipnnk 210:kknnbkk
+px 67 73:kniiiibbbk 105:kkbbbnipnnnk 127:knnniipbk 161:kk 164:kk 188:kbbiinnk 212:knnbbk
+px 68 73:knnpiiibbkk 98:kkkkkkkbbbbnnpnnnk 128:knnpinbkk 160:kbbkbbk 187:kbbnnnnk 213:knnbkk
+px 69 73:knnnpiibbbbkk 87:kkkk 97:kbbbbbbbbbnnnnknkk 128:knnnnnnbbk 159:kbbpipbk 182:kk 185:kkbpnnkkk 213:knnnbbkkk 239:kk
+px 70 74:knnnnnnpbbbbkbbbbk 94:kkkbbbbbbbbnnnnkk 112:k 129:kknnnnnbbkk 141:k 159:kbppipbbkk 170:kk 179:kkkbbkbbnnnk 214:kknnbbbbkk 238:kbbk
+px 71 75:knnnknnnpbbbbbbbkkkbbbbbiiiinnnnkk 131:kkknnnbbbkbkkk 154:k 157:kkbbinnnnbbbkbbkk 178:kbbbbpbnpnnk 216:knnppbbbk 237:kbbbikk
+px 72 76:kknkknnnnniiiiibbbbbbbiiiiinnkk 133:knnnnnbbbbbbk 151:kkkbkkbbppnnnnnnnbbbbbbkkkkkbbbpinnnkk 217:kniipbbk 236:kbbbbbnnk
+px 73 78:k 81:kkknniiiiinnnnnnnipinnnk 134:kknnnnippbbbkk 150:kbbbbbbpppnnnnkknnnnippbbbbbbpiiiipnk 217:knnpiibbkk 230:kkkk 235:kkbpiibnk
+px 74 48:i 84:knnnppnnnnnnnnnnnnnnk 136:kknniiiipbbbkkkbbbibppnnnkkk 166:knniiiinnnnbnnippnnnk 218:knnpipbbbkkkbbbbkbbbppnbnk
+px 75 47:ii 84:knnnnnnkkkkkkkknnnkk 138:knnpiiinnbbbbbpiiinnnnk 167:kknnppnnnnnnnpnnnnk 219:knnnnnppbbbpbpbbbnnnknnnk
+px 76 31:i 47:i 85:kkknnnk 99:kkk 138:knnnnnpnnnppppipipnnkk 168:knnnnnknkkkknnkkk 220:kkkkknnnnpiiipnnnkk 240:knnk
+px 77 31:i 46:ii 88:kkk 139:kknnnnnnnnnnnnnnnnk 169:kkknk 175:k 180:kk 225:kkkknnnnnkkk 240:knnk
+px 78 31:ii 46:i 141:kkknkkkkkkknnnnk 172:k 228:knnnnnk 240:knnk
+px 79 32:i 45:i 144:k 152:kkkk 229:kkkkk 237:k 239:kknnk
+px 80 33:ii 43:ii 236:kWkbbinnk
+px 81 34:ii 40:iii 235:kWWkbbinnk
+px 82 35:iiiiii 236:kkWibinnk
+px 83 237:kiininnk
+px 84 238:knnbnnk
+px 85 238:kbnnnbk
+px 86 239:kknnnk
+px 87 241:kkk
+dots 1502 shade 207 rows 783 68
+step hung t 40 L 62.07 from 68,80,22 to 121.8,68.48,14 aim - : 68,80,22 70.85,79.42,17.91 73.59,78.83,14.34 76.54,78.16,10.98 79.72,77.4,7.93 83.2,76.56,5.27 86.99,75.65,3.14 91.06,74.72,1.69 95.33,73.81,0.98 99.67,72.94,0.94 103.99,72.11,1.56 108.14,71.32,2.94 112.02,70.57,5.03 115.57,69.85,7.68 118.79,69.15,10.73 121.8,68.48,14
+old : 68,80,22 70.75,79.32,17.81 73.39,78.63,14.14 76.54,78.16,10.98 79.62,77.3,7.83 83,76.36,5.07 86.99,75.65,3.14 90.96,74.62,1.59 95.13,73.61,0.78 99.67,72.94,0.94 103.89,72.01,1.46 107.94,71.12,2.74 112.02,70.57,5.03 115.47,69.75,7.58 118.59,68.95,10.53 121.8,68.48,14
+new : 68,80,22 70.89,79.44,17.94 73.64,78.87,14.38 76.59,78.19,11.03 79.82,77.47,8.01 83.32,76.66,5.38 87.09,75.76,3.22 91.16,74.87,1.76 95.42,73.97,1.03 99.75,73.05,0.98 104.05,72.22,1.64 108.18,71.42,3.04 112.05,70.62,5.09 115.6,69.9,7.71 118.82,69.21,10.74 121.8,68.48,14
+step free t 40 L 20 from 241.37,85.52,14 to - aim 261.37,89.52,14 : 241.37,85.52,14 241.37,85.52,11.97 241.36,85.52,10.34 241.33,85.5,8.75 241.27,85.46,7.2 241.19,85.42,5.71 241.1,85.37,4.27 241.01,85.31,2.89 240.96,85.28,1.54 241.72,85.89,0.62 242.94,86.43,0.6 242.29,86.13,0.6 241.18,85.67,0.6 240.15,85.17,0.6 239.7,84.76,0.6 240.04,84.54,0.6
+old : 241.37,85.52,14 241.27,85.42,11.87 241.16,85.32,10.14 241.33,85.5,8.75 241.17,85.36,7.1 240.99,85.22,5.51 241.1,85.37,4.27 240.91,85.21,2.79 240.76,85.08,1.34 241.72,85.89,0.62 242.84,86.33,0.5 242.09,85.93,0.4 241.18,85.67,0.6 240.05,85.07,0.5 239.5,84.56,0.4 240.04,84.54,0.6
+new : 241.37,85.52,14 241.38,85.54,12 241.38,85.55,10.39 241.37,85.55,8.81 241.35,85.53,7.27 241.3,85.51,5.79 241.24,85.47,4.36 241.17,85.45,2.97 241.15,85.47,1.64 241.75,85.91,0.6 242.96,86.47,0.6 242.4,86.24,0.6 242.48,85.89,1.53 243.31,85.79,2.57 244.39,85.85,3.36 245.51,85.95,4.06
+state pulse t 9 next 0 strike 0 fray 0 dim 0 him 60 80
+link 0 tight 0 gap 0 glow 0 age 0 : 68,80,22 70.81,79.36,17.89 73.51,78.73,14.3 76.42,78.02,10.92 79.6,77.25,7.86 83.09,76.43,5.21 86.91,75.58,3.11 91.01,74.73,1.68 95.3,73.9,0.98 99.65,73.08,0.94 103.96,72.28,1.57 108.11,71.47,2.98 111.97,70.68,5.09 115.51,69.91,7.74 118.75,69.18,10.77 121.8,68.48,14
+link 1 tight 0.43 gap 0 glow 0 age 0 : 121.8,68.48,14 124.32,69.36,11.05 126.66,70.18,8.57 129.17,71.06,6.31 131.87,72.01,4.36 134.77,73.04,2.8 137.83,74.13,1.72 141.01,75.29,1.17 144.24,76.48,1.18 147.42,77.68,1.77 150.48,78.85,2.89 153.38,79.97,4.5 156.07,80.99,6.51 158.57,81.93,8.83 160.9,82.77,11.36 163.14,83.57,14
+link 2 tight 0.43 gap 0 glow 0 age 0 : 163.14,83.57,14 165.53,82.39,11.05 167.76,81.27,8.57 170.13,80.05,6.32 172.68,78.75,4.38 175.42,77.37,2.82 178.35,75.94,1.73 181.4,74.51,1.16 184.53,73.08,1.17 187.62,71.68,1.76 190.6,70.32,2.89 193.41,69.02,4.51 196,67.77,6.53 198.4,66.6,8.85 200.62,65.49,11.37 202.76,64.43,14
+link 3 tight 0.43 gap 0 glow 0 age 0 : 202.76,64.43,14 205.11,65.68,11.05 207.3,66.84,8.57 209.65,68.09,6.31 212.17,69.44,4.36 214.88,70.89,2.8 217.74,72.43,1.72 220.72,74.04,1.17 223.74,75.69,1.19 226.71,77.34,1.77 229.57,78.95,2.89 232.27,80.49,4.5 234.78,81.91,6.51 237.11,83.21,8.83 239.28,84.4,11.36 241.37,85.52,14
+tail 4 tight 0 gap 0 glow 0 age 0 : 241.37,85.52,14 241.32,85.48,11.97 241.27,85.43,10.34 241.21,85.38,8.75 241.13,85.31,7.21 241.05,85.25,5.72 240.98,85.18,4.28 240.94,85.13,2.9 240.95,85.1,1.56 241.62,85.75,0.61 242.81,86.37,0.6 242.29,86.13,0.6 241.18,85.68,0.6 240.15,85.17,0.6 239.7,84.76,0.6 240.05,84.54,0.6
+pulse 135 way 1 size 1
+shade 65 203:g
+shade 66 201:gggg
+shade 67 199:gg 205:gg
+shade 68 197:gg 207:gg
+shade 69 122:g 195:gg 209:gg
+shade 70 118:gggggggg 193:gg 211:gg
+shade 71 113:ggggg 125:ggg 191:gg 213:gg
+shade 72 108:gggggg 128:ggg 188:ggg 214:ggg
+shade 73 103:gggggg 131:ggg 186:ggg 216:ggg
+shade 74 97:gggggg 134:ggg 184:gg 218:gg
+shade 75 93:ggggg 137:ggg 182:gg 220:gg
+shade 76 87:gggggg 139:ggg 179:ggg 222:gg
+shade 77 83:ggggg 142:ggg 177:ggg 224:gg
+shade 78 79:ggggg 145:ggg 175:ggg 225:ggg
+shade 79 75:ggggg 147:ggg 173:ggg 227:ggg
+shade 80 70:ggggg 150:ggg 172:gg 229:gg
+shade 81 68:ggg 153:ggg 169:ggg 231:gg
+shade 82 155:ggg 167:ggg 233:gg
+shade 83 158:ggg 166:gg 234:ggg
+shade 84 160:gggggg 236:gg
+shade 85 163:g 238:gg
+shade 86 240:gg
+shade 87 241:ggg
+px 48 201:k
+px 49 200:kbkkkk
+px 50 199:kbbipnnk
+px 51 199:kbbpinnk
+px 52 119:kk 124:k 198:kbbbbbnk
+px 53 118:kbbkkkbk 197:kbbpiibpnk
+px 54 117:kbbbiipbbk 198:kbiipnbnnk
+px 55 70:k 117:kbbipiibbk 198:kbipnnbpnk
+px 56 69:kbk 118:kbnnpiibk 197:kbpnnnkkbpbk
+px 57 68:kbbbk 117:kbbnnnppbk 196:kbbnnkk 204:kbnpbk
+px 58 67:kiibbbk 116:kbbnnnnnpbbk 196:kbnnk 205:knpbkk
+px 59 66:kpiiibbbk 115:kbbnnnkknnpbbk 195:kbnnnk 206:knppbk
+px 60 65:knnpiibbk 114:kbbnnnk 123:knppbk 193:kkbbnnk 206:kniipbk
+px 61 65:knnnnibbbk 111:kkkbbbnnk 124:knppbk 192:kbkbnnk 206:knpipbbk
+px 62 66:knnnnnbbbk 110:kbbbbbnnk 124:knnpbbkk 191:kbbbnnnk 207:knpipbbk
+px 63 67:knnnnnbbbk 78:k 109:kbbbibnnk 125:knnpbbbk 190:kbbpiink 207:knniibbk
+px 64 68:kkknnnbbkkbk 108:kbbbbiinnk 126:knnipbbk 189:kbbbiipnnk 208:knnibbk
+px 65 71:knnnbbbbbk 108:kbbiiipnnk 126:knpiipbbk 189:kbbiipnnk 209:knnnbbk
+px 66 72:knnnibbbbk 107:kkbiiipnnnk 126:knnpiipbbk 189:kbpipnnk 210:kknpbkk
+px 67 73:knpiiibbk 105:kkbbbiipnnnk 127:knnpiipbk 160:kkk 164:kk 188:kbbiinnk 212:knnbbk
+px 68 73:knnpiiibbk 99:kkkkkkbbbbnnpnnnk 128:knnpipbkk 159:kpiikiik 187:kbbnnnnk 213:knnbkk
+px 69 73:knnnpipbbbkkk 87:kkkk 97:kkbbbbbbbbnnnnknnk 128:knnnnppbbk 159:kppiWiikk 171:k 182:kk 185:kkbnnnkkk 214:knnbbkkk 239:kk
+px 70 74:knnnnnnpbbbbkbbbbk 95:kkbbbbbbbbbnnnkk 112:kk 129:kknnnnpbbkk 141:k 159:kpiiWWiiik 170:kikk 180:kkbbkbbnnnk 215:knnbbbbkk 238:kbbk
+px 71 75:kknnnnnnpbbibbbbkkkkbbbbibiinnnnnk 131:kkknnpbbbkbkkk 154:k 157:kkbbipppWWWikWiiik 179:kbbbbbnnnnk 216:knnppbbbk 237:kbbbikk
+px 72 77:kkkknnnnpiiiiibbbbbbbiiiiinnkkk 133:knnnppbbbbbbk 151:kkkbkkbbbnnpppWWWWWWWWiikkkkbbbpinnnnk 217:kniipbbk 236:kbbbibnnk
+px 73 81:kkknniiiipppppnnpipipnnk 134:kknnnnippbbbk 150:kbbbbbbbnnnnppkiiWWWWWWWWWbbbbiiiinnkk 217:knnpiibbkk 230:kkkk 235:kkbpiibnk
+px 74 84:knnnnpnnnnnnnnnnnnnnk 136:kknniiiipbbkkkkbbppbnnnnnkkk 165:kkiWWWWWWWWpnnniipnnnk 218:knnninbbbkkkbbbbkbbpppnbnk
+px 75 84:knnnnnnkkkkkkknnnnkk 138:knnpiiinnbbbbbiiiinnnkk 167:kiWWWWWWWnnnnnnnnnk 219:knnnnnnbbbbppbbbnpnnnnpnk
+px 76 85:kkkknnk 98:kkkk 138:knnnnnpnnnnnnniipnnnk 167:kiiWWWiiiikkknnnkk 220:kkkkknnnnniiinnnnkkkkpnk
+px 77 89:kk 139:kknnnnnnnnnnnnnnnnk 168:kiiiikiiik 180:kkk 225:kkkknnnnnkkk 240:kpnk
+px 78 141:kkknkkkkkkknnnnk 169:kkkikkkk 228:knnnnnk 239:kbnnk
+px 79 144:k 152:kkkk 172:k 229:kkkkk 237:kkbbnkk
+px 80 236:kWkbbipnk
+px 81 235:kWWkbbinnk
+px 82 236:kkWibinnk
+px 83 237:kiininnk
+px 84 238:knnibk
+px 85 238:kbnnnbk
+px 86 239:kkknnk
+px 87 242:kk
+dots 1490 shade 207 rows 776 68
+state tug t 45 next 0 strike 0 fray 0 dim 0 him 60 80
+link 0 tight 0 gap 0 glow 0 age 0 : 68,80,22 70.77,79.4,17.87 73.48,78.84,14.27 76.44,78.27,10.92 79.68,77.66,7.9 83.22,76.99,5.27 87.04,76.25,3.16 91.12,75.4,1.69 95.38,74.47,0.98 99.69,73.47,0.96 103.96,72.47,1.63 108.08,71.5,3.05 111.94,70.61,5.12 115.5,69.82,7.73 118.76,69.12,10.75 121.8,68.48,14
+link 1 tight 0.43 gap 0 glow 0 age 0 : 121.8,68.48,14 124.28,69.38,11.02 126.61,70.24,8.54 129.12,71.18,6.31 131.81,72.19,4.39 134.68,73.29,2.85 137.71,74.45,1.75 140.86,75.66,1.18 144.07,76.85,1.19 147.26,78.01,1.8 150.35,79.09,2.95 153.28,80.09,4.57 156.02,81.03,6.56 158.56,81.91,8.85 160.91,82.75,11.37 163.14,83.57,14
+link 2 tight 0.43 gap 0 glow 0 age 0 : 163.14,83.57,14 165.51,82.41,11.03 167.75,81.35,8.55 170.18,80.23,6.32 172.79,79.04,4.39 175.58,77.77,2.84 178.51,76.39,1.74 181.55,74.92,1.18 184.62,73.39,1.2 187.65,71.86,1.82 190.57,70.38,2.97 193.35,68.99,4.57 195.95,67.71,6.55 198.37,66.53,8.84 200.62,65.45,11.36 202.76,64.43,14
+link 3 tight 0.43 gap 0 glow 0 age 0 : 202.76,64.43,14 205.07,65.69,11.02 207.25,66.89,8.54 209.59,68.18,6.31 212.11,69.58,4.39 214.78,71.09,2.85 217.61,72.69,1.75 220.54,74.36,1.18 223.53,76.03,1.19 226.5,77.66,1.8 229.39,79.2,2.95 232.14,80.63,4.56 234.71,81.96,6.56 237.09,83.2,8.85 239.28,84.38,11.37 241.37,85.52,14
+tail 4 tight 0 gap 0 glow 0 age 0 : 241.37,85.52,14 241.43,85.54,11.97 241.48,85.56,10.34 241.56,85.59,8.76 241.64,85.64,7.21 241.72,85.7,5.73 241.79,85.77,4.29 241.83,85.84,2.9 241.83,85.91,1.57 241.61,85.73,0.6 242.79,86.36,0.6 242.29,86.13,0.6 241.17,85.69,0.6 240.15,85.17,0.6 239.7,84.76,0.6 240.05,84.53,0.6
+pulse 102 way 1 size 1.6
+shade 65 203:g
+shade 66 201:gggg
+shade 67 199:gg 205:gg
+shade 68 197:gg 207:gg
+shade 69 122:g 194:ggg 209:gg
+shade 70 117:gggggggg 193:gg 210:ggg
+shade 71 113:ggggg 125:ggg 191:gg 212:ggg
+shade 72 109:gggg 127:gggg 188:ggg 214:gg
+shade 73 104:ggggg 130:gggg 187:gg 216:gg
+shade 74 100:gggg 133:ggg 185:gg 218:gg
+shade 75 95:ggggg 136:ggg 182:ggg 219:ggg
+shade 76 91:ggggg 138:ggg 181:gg 221:gg
+shade 77 86:gggggg 141:ggg 179:gg 223:gg
+shade 78 81:gggggg 143:ggg 177:gg 224:ggg
+shade 79 75:gggggg 146:gggg 174:ggg 226:ggg
+shade 80 70:gggggg 149:ggg 172:ggg 228:ggg
+shade 81 68:ggg 152:ggg 170:ggg 230:ggg
+shade 82 154:gggg 168:gg 232:ggg
+shade 83 157:gggg 166:gg 234:gg
+shade 84 160:gggggg 236:gg
+shade 85 163:g 238:gg
+shade 86 240:gg
+shade 87 241:ggg
+px 48 201:k
+px 49 200:kbkkkk
+px 50 199:kbbipnnk
+px 51 199:kbbpinnk
+px 52 119:kk 124:k 198:kbbbbbnk
+px 53 118:kbbkkkbk 198:kbpiibnnk
+px 54 117:kbbbiipbbk 198:kbiinnbnnk
+px 55 117:kbbipiibbk 198:kbnnnnbnnk
+px 56 69:kkk 118:kbnnpiibk 197:kbnnnkkkbnkk
+px 57 68:kbbbk 117:kbbinpnnbk 196:kbbnnk 204:kbnnbk
+px 58 67:kiibbbk 116:kbbnnnnnnbbk 196:kbnnk 205:knnbkk
+px 59 66:kpiiibbbk 115:kbbnnnkknnnbk 195:kbnnnk 206:knnbbk
+px 60 65:knnpiibbk 114:kbbnnnk 123:knnnbk 193:kkbbnnk 206:knnipbk
+px 61 66:knnpibbk 111:kkkbbbnnk 123:knnnbbk 192:kbbbnnk 206:knpipbbk
+px 62 66:knnnnnbbk 110:kbbbbbnnk 124:knnnnbkk 191:kbbpnnnk 206:knnpipbbk
+px 63 67:knnnnnbbk 109:kbbbibnnk 125:knnnbbbk 190:kbbpiink 207:knniipbk
+px 64 68:kkknnnbbkkk 108:kbbbiiink 126:knniibbk 189:kbbbiipnnk 208:knpipbk
+px 65 71:knnnbbbbkk 108:kbbiiipnnk 126:knpiipbbk 189:kbbiipnnk 209:knppbbk
+px 66 72:knnnibbbbk 107:kkbiiipnnnk 126:knnpiipbbk 189:kbiipnnk 209:knnnpbk
+px 67 73:kniiibbbbk 105:kkbbbnipnnnk 127:knnpiipbk 161:kk 164:kk 188:kbpiinnk 210:kkknpbk
+px 68 73:knniiiibbk 100:kkk 104:kbbbbnnpnnnk 127:knnnpiibkk 160:kbbkbbk 187:kbbnnnnk 213:knbbk
+px 69 73:knnnpiibbbkk 87:kk 97:kkkbbbkbbbpnnnknkk 128:knnnppippk 159:kbbpipbk 183:k 185:kkbppnkkk 213:knnpbk 220:k 239:kk
+px 70 74:knnnpnnbbbbkkbbkk 96:kbbbbbbbbbnnnkk 112:k 129:knnnpiippkk 141:k 159:kbppinbbkk 170:k 181:kkbkbbbnnnk 214:kknbbkbkk 238:kbbkkk
+px 71 75:knnnnnnnbbbbbbbbkkkkkkkbbbbipnnnnk 130:kkkppiiiiikikkk 151:kk 154:k 157:kkbbinnnnbbbkbkkk 179:kkbbbbbpnnkk 215:knnppbbbk 237:kbbbipnk
+px 72 76:kknkknnnnbiibbbbbbbbbbiiiiinnnkk 133:kppiWWiiiiiikkk 150:kiikbkkbbnnnnnnnnnbbbbbbk 178:kbbbppbpnnk 216:kkpipbbbk 236:kbbbbbnk
+px 73 78:k 81:kknnniiiiibbbbbpbiiipnnkk 134:kkpiiWWWWWiiiikkiWWbbbbbnnnnnnkknnnnppbbkkkkkbpiiiinnk 216:knnpiipbkk 229:kkkkk 235:kkbpiibnk
+px 74 83:kknppiiinnnnnnnppnnnnk 136:kppiWWWWWWWWiiiWWppbnnnnnkkk 166:knniiiibbbbbbpiiippnk 217:knnnpibbbkkkbbbbbkbbnnpnbnk
+px 75 84:knnnnnnnnnnnnknnnnnk 137:kppWWWWWWWWWWWWWiiinnnkk 167:kknppinnnnnpnippnnnk 218:kknnnnpbbbbbbppbbnnnnknnnk
+px 76 85:knnnnnkkkkkk 98:knkkk 138:kiiWWWWWWWWWWWWipnnnk 168:knnnnnnnnnnnnnnkkk 220:knkknnnpniiiinnnnkk 240:knnk
+px 77 86:kkkkk 99:k 138:kiiiWWWWWWWWWWWWnnnk 169:kkknkkkkkkkkkk 221:k 224:kkknnpppnnkkk 240:knnk
+px 78 139:kkkiiiiiiWWiiWWnnk 172:k 227:kknnnnnk 240:kbnk
+px 79 142:kikkkkiikkiiik 229:kkkkk 238:k 240:kbnk
+px 80 143:k 148:kk 151:kiik 236:kkWkkiink
+px 81 152:kk 235:kWWWkbipnk
+px 82 236:kkWibipnk
+px 83 237:kinnipnk
+px 84 238:knnbinnk
+px 85 239:kpppbk
+px 86 240:kbppk
+px 87 241:kkk
+dots 1507 shade 211 rows 791 68
+state feels_on t 20 next 1 strike 0 fray 0 dim 0 him 60 80
+link 0 tight 0 gap 0 glow 0 age 0 : 68,80,22 70.75,79.33,17.86 73.41,78.68,14.24 76.31,77.98,10.86 79.51,77.25,7.8 83.03,76.49,5.18 86.87,75.72,3.11 90.98,74.94,1.68 95.28,74.14,0.98 99.62,73.32,0.95 103.93,72.46,1.61 108.05,71.59,3.05 111.9,70.74,5.16 115.45,69.93,7.8 118.72,69.18,10.8 121.8,68.48,14
+link 1 tight 0.43 gap 0 glow 0 age 0 : 121.8,68.48,14 124.28,69.35,11.02 126.61,70.16,8.52 129.11,71.05,6.26 131.81,72.01,4.32 134.71,73.06,2.78 137.77,74.18,1.71 140.95,75.37,1.17 144.15,76.59,1.18 147.32,77.81,1.78 150.38,78.98,2.92 153.28,80.08,4.54 155.98,81.07,6.56 158.51,81.97,8.87 160.87,82.79,11.38 163.14,83.57,14
+link 2 tight 0.43 gap 0 glow 0 age 0 : 163.14,83.57,14 165.49,82.36,11.03 167.68,81.23,8.54 170.05,80.02,6.29 172.62,78.74,4.35 175.39,77.42,2.8 178.35,76.05,1.71 181.42,74.66,1.16 184.55,73.25,1.17 187.63,71.83,1.77 190.58,70.43,2.93 193.36,69.08,4.56 195.95,67.8,6.58 198.35,66.61,8.88 200.6,65.49,11.39 202.76,64.43,14
+tail 3 tight 0 gap 0 glow 0 age 0 : 202.76,64.43,14 203.11,64.66,11.92 203.42,64.85,10.29 203.77,65.07,8.73 204.17,65.33,7.24 204.68,65.65,5.86 205.34,66.05,4.63 206.26,66.6,3.71 207.47,67.29,3.58 208.49,67.82,4.48 209.21,68.13,5.74 209.81,68.33,7.08 210.35,68.5,8.43 210.87,68.64,9.75 211.37,68.77,11.02 211.86,68.89,12.26
+shade 65 203:g
+shade 66 201:gggg
+shade 67 199:gg 204:ggg
+shade 68 197:gg 206:ggg
+shade 69 122:g 195:gg 208:ggg
+shade 70 118:gggggggg 193:gg 211:gg
+shade 71 113:ggggg 125:ggg 191:gg
+shade 72 109:ggggg 128:ggg 188:ggg
+shade 73 104:ggggg 131:ggg 186:ggg
+shade 74 99:ggggg 133:gggg 184:ggg
+shade 75 94:gggggg 136:ggg 182:ggg
+shade 76 88:gggggg 139:ggg 180:gg
+shade 77 83:gggggg 141:gggg 177:ggg
+shade 78 78:gggggg 144:ggg 175:ggg
+shade 79 74:ggggg 147:ggg 173:ggg
+shade 80 70:ggggg 150:ggg 171:ggg
+shade 81 68:ggg 152:ggg 169:ggg
+shade 82 154:gggg 167:ggg
+shade 83 157:gggg 165:ggg
+shade 84 160:gggggg
+shade 85 163:g
+px 48 201:k
+px 49 200:kbkkkk
+px 50 199:kbbiinnk
+px 51 199:kbbpnnnk 212:k
+px 52 119:kk 124:k 198:kbbibnnk 211:kWk
+px 53 118:kbbkkkbk 197:kbbpibnnk 210:kWkWkk
+px 54 117:kbbbiipbbk 198:kbiibnnk 210:kWkWkWk
+px 55 117:kbbipiibbk 198:kbipnbnk 210:kikiWWk
+px 56 69:kkk 118:kbnnpiibk 197:kbnnnnbnk 209:kbnnnik
+px 57 68:kbbbk 117:kbbinpnnbk 196:kbbnnkkbnnk 209:kbipnk
+px 58 67:kiibbbk 116:kbbnnnnnnbbk 196:kbnnk 202:kbnnk 210:kppnk
+px 59 66:kpiiibbbk 115:kbbnnnkknnnbk 195:kbnnnk 203:kbnkk 209:kbnkk
+px 60 65:knnpiibbk 114:kbbnnnk 123:knnnbk 193:kkbbnnk 203:kbinnkkpnk
+px 61 66:knnpibbk 111:kkkbbbnnk 124:knnnbk 192:kbkbnnk 202:kbbipbbbnnk
+px 62 66:knnnnpbbk 110:kbbbbpnnk 124:knnnnbkk 191:kbbbnnnk 202:kbbpibbpnk
+px 63 67:knnnnpbbk 77:k 109:kbbbibnnk 125:knnnbbbk 190:kbbpiink 203:knniibnnk
+px 64 68:kkknnpbbkbk 108:kbbbbiink 126:knniibbk 189:kbbbiipnnk 203:knnniink
+px 65 71:knnnbbbbkk 108:kbbiiipnk 126:knpiipbbk 189:kbbiipnnk 204:knnnnnk
+px 66 72:knnnibbbbk 107:kkbiiipnnnk 126:knnpiipbbk 189:kbpipnnk 205:kknkk
+px 67 73:kniiibbbk 106:kbbbiipnnnk 127:knnniipbk 161:kk 164:kk 188:kbbiinnk 207:k
+px 68 73:knnpiiibbk 100:kkk 104:kkbbbnnpnnnk 127:knnnpinbkk 160:kbbkbbk 187:kbbnnnnk
+px 69 73:knnnpinbbbkk 87:kkkk 97:kkkbbbkbbbpnnnknkk 128:knnnnnnbbk 159:kbbpipbk 183:k 185:kkbppnnkk
+px 70 74:knnnnnnnbbbkkbbbbk 96:kbbbbbbbbbnnnkk 112:k 129:kknnnnnbbk 141:k 159:kbppinbbkk 170:kk 180:kkkbkbbbnnkk
+px 71 75:knnnnnnnnbbbbbbbkkkkkkbbbibippnnnk 131:kknnnpbbkkbkk 154:k 157:kkbbinnnnbbbkbbkk 179:kbbbbbppnnk
+px 72 76:kkkkknnnnniiiiibbbbbbbiiiiinnnkk 133:knnnppbbbbbkk 151:kkkbkkbbbnnnnnnnnbbbbbbk 176:kkkbbbpibnnnk
+px 73 81:kkknniiiinnnnnnppiiiinnkk 134:kknnnpipbbbbk 150:kbbbbbbbnnnnnnkknnnnippbbkbbbbiiiinnkk
+px 74 84:knnnppnnnnnnnnnnnnnnk 136:knnniiiipbbkkkkbbpppnnnnnkkk 166:kkniiiinpbppppiipnnnk
+px 75 84:knnnnnnkkkkkkknnnnnk 137:kknnpiiipbbbbbpiiiinnnkk 168:knnppnnnnnnnpnnnnk
+px 76 85:kknnnnk 98:kkkkk 138:knnnnpnnppppppiipnnnk 168:knnnnkknnkkknnnkk
+px 77 87:kkkk 139:knnnnnnnnnnnnnnnnnk 169:kkkk 175:kk 180:kkk
+px 78 140:kkknkkkkkkkknnnnk
+px 79 143:k 152:kkkk
+dots 1238 shade 177 rows 646 51
+state leap1 t 21 next 1 strike 1 fray 0 dim 0 him 60 80
+link 0 tight 0 gap 0 glow 0 age 0 : 68,80,22 70.75,79.33,17.86 73.4,78.68,14.24 76.31,77.99,10.85 79.5,77.26,7.8 83.03,76.51,5.18 86.87,75.74,3.11 90.99,74.96,1.68 95.28,74.17,0.98 99.62,73.34,0.95 103.92,72.47,1.61 108.05,71.6,3.05 111.9,70.74,5.17 115.44,69.93,7.8 118.72,69.18,10.8 121.8,68.48,14
+link 1 tight 0.43 gap 0 glow 0 age 0 : 121.8,68.48,14 124.28,69.35,11.02 126.6,70.16,8.52 129.1,71.05,6.26 131.81,72.01,4.32 134.71,73.06,2.78 137.77,74.19,1.71 140.94,75.38,1.17 144.14,76.6,1.19 147.31,77.82,1.78 150.37,79,2.92 153.27,80.09,4.55 155.98,81.08,6.56 158.5,81.97,8.87 160.87,82.79,11.38 163.14,83.57,14
+link 2 tight 0.43 gap 0 glow 0 age 0 : 163.14,83.57,14 165.48,82.36,11.03 167.68,81.23,8.54 170.05,80.02,6.29 172.62,78.75,4.35 175.39,77.43,2.8 178.35,76.07,1.71 181.43,74.68,1.16 184.55,73.26,1.17 187.63,71.84,1.77 190.58,70.44,2.93 193.36,69.08,4.57 195.94,67.8,6.58 198.35,66.61,8.88 200.6,65.49,11.39 202.76,64.43,14
+tail 3 tight 0 gap 0 glow 0 age 0 : 202.76,64.43,14 204.24,65.22,14.9 205.72,66.02,15.8 207.2,66.82,16.7 208.68,67.61,17.6 210.16,68.41,18.5 211.64,69.2,19.4 213.12,70,20.3 214.58,70.78,20.1 216.03,71.56,19.14 217.48,72.34,18.17 218.92,73.12,17.2 220.37,73.9,16.24 221.82,74.67,15.27 223.27,75.45,14.31 224.72,76.23,13.34
+ghost 0 : 202.76,64.43,14 203.11,64.66,11.92 203.42,64.85,10.29 203.77,65.07,8.73 204.17,65.33,7.24 204.68,65.65,5.86 205.34,66.05,4.63 206.26,66.6,3.71 207.47,67.29,3.58 208.49,67.82,4.48 209.21,68.13,5.74 209.81,68.33,7.08 210.35,68.5,8.43 210.87,68.64,9.75 211.37,68.77,11.02 211.86,68.89,12.26
+shade 65 203:g
+shade 66 201:ggggg
+shade 67 199:gg 205:gg
+shade 68 197:gg 207:gg
+shade 69 122:g 195:gg 209:gg
+shade 70 118:gggggggg 193:gg 211:gg
+shade 71 113:ggggg 125:ggg 191:gg 212:ggg
+shade 72 109:ggggg 128:ggg 188:ggg 214:ggg
+shade 73 104:ggggg 131:ggg 186:ggg 216:gg
+shade 74 99:ggggg 133:gggg 184:ggg 218:gg
+shade 75 94:gggggg 136:ggg 182:ggg 220:gg
+shade 76 88:gggggg 139:ggg 180:gg 222:gg
+shade 77 83:gggggg 141:gggg 177:ggg 224:gg
+shade 78 79:ggggg 144:ggg 175:ggg
+shade 79 74:ggggg 147:ggg 173:ggg
+shade 80 70:ggggg 149:gggg 171:ggg
+shade 81 68:ggg 152:ggg 169:ggg
+shade 82 154:gggg 167:ggg
+shade 83 157:gggg 165:ggg
+shade 84 160:gggggg
+shade 85 163:g
+px 47 203:k 210:kkkkk
+px 48 201:kkbkkkkkkbbbbbk
+px 49 200:kbkbbbbbbbiiiibk
+px 50 199:kbbiinnnnnniiinnbk
+px 51 199:kbbipnnnnnnnnnnnpbk
+px 52 119:kk 124:k 198:kbbiinnkkkkknnnkknpbk
+px 53 118:kbbkkkbk 197:kbbpiinnk 210:kkk 215:knpbk
+px 54 117:kbbbiipbbk 198:kbiipnk 215:knnbk
+px 55 117:kbbipiibbk 198:kbipnnk 216:kknpkkk
+px 56 69:kkk 118:kbnnpiibk 197:kbnnnnk 217:knpbbbk
+px 57 68:kbbbk 117:kbbinpnnbk 196:kbbnnkk 212:i 218:kniibbk
+px 58 67:kiibbbk 116:kbbnnnnnnbbk 196:kbnnk 211:i 218:knpibbk
+px 59 66:kpiiibbbk 115:kbbnnnkknnnbk 195:kbnnnk 211:i 218:knnpibbk
+px 60 65:knnpiibbk 114:kbbpnnk 123:knnnbk 193:kkbbnnk 210:ii 219:knniibbk
+px 61 66:knnpibbk 111:kkkbbbnnk 124:knnnbk 192:kbkbnnk 210:i 220:knnibk
+px 62 66:knnnnpbbk 110:kbbbbpnnk 124:knnnnbkk 191:kbbbpnnk 209:ii 221:knnnbk
+px 63 67:knnknpbbk 77:k 109:kbbbibnnk 125:knnnbbbk 190:kbbpiink 206:iiii 222:kknpk
+px 64 68:kkknnpbbkbk 108:kbbbbiink 126:knniibbk 189:kbbbiipnnk 207:ii 224:knikkk
+px 65 71:knnpbbbbkk 108:kbbiiipnk 126:knpiipbbk 189:kbbiipnnk 225:kWWWWk
+px 66 72:knnnibbbbk 107:kkbiiipnnnk 126:knnpiipbbk 189:kbpipnnk 225:kWWkk
+px 67 73:kniiiibbbk 106:kbbbiipnnnk 127:knnniipbk 161:kk 164:kk 188:kbbiinnk 225:kWk
+px 68 73:knnpiiibbk 100:kkk 104:kkbbbpnpnnnk 127:knnnpinbkk 160:kbbkbbk 187:kbbnnnnk 226:k
+px 69 73:knnnpiibbbkk 87:kkkk 97:kkkbbbkbbbpnnnknkk 128:knnnnnnbbk 159:kbbpipbk 183:k 185:kkbppnnkk
+px 70 74:knnnpnnbbbbkkbbbbk 96:kbbbbbbbbbnnnkk 112:k 129:kknnnnnbbk 141:k 159:kbppinbbkk 170:kk 180:kkkbkbbbnnkk
+px 71 75:knnnnnnnnbbbbbbbkkkkkkbbbibippnnnk 131:kknnnnbbkkbkk 154:k 157:kkbbinnnnbbbkbbkk 179:kbbbbbppnnk
+px 72 76:kkkkknnnnniiiiibbbbbbbiiiiinnnkk 133:knnnnpbbbbbkk 151:kkkbkkbbbnnnnnnnnbbbbbbk 177:kkbbbpibnnnk
+px 73 81:kkknniiiinnnnnnnpiiiinnkk 134:kknnnpipbbbbk 150:kbbbbbbbnnnnnnkknnnnippbbkkbbpiiiinnkk
+px 74 84:knnnppnnnnnnnnnnnnnnk 136:knnniiiipbkkkkkbbpppppnnnkkk 166:kkniiiinnbbpppiipnnnk
+px 75 84:knnnnnnkkkkkkknnnnnk 137:kknnpiiipbbbbbpiiiipnnkk 168:knnppnnnnnnnpnnnnk
+px 76 85:kknnnnk 98:kkkkk 138:knnnnpnnppppppiipnnnk 168:knnnnkknnkkknnnkk
+px 77 87:kkkk 139:knnnnnnnnnnnnnnnnnk 169:kkkk 175:kk 180:kkk
+px 78 140:kkknkkkkkkkknnnnk
+px 79 143:k 152:kkkk
+dots 1285 shade 191 rows 652 58
+state leap2 t 22 next 1 strike 1 fray 0 dim 0 him 60 80
+link 0 tight 0 gap 0 glow 0 age 0 : 68,80,22 70.74,79.33,17.86 73.4,78.68,14.23 76.3,77.99,10.85 79.5,77.27,7.8 83.03,76.53,5.18 86.87,75.76,3.11 90.99,74.99,1.68 95.28,74.19,0.98 99.62,73.36,0.95 103.92,72.49,1.61 108.05,71.6,3.05 111.89,70.74,5.17 115.44,69.93,7.8 118.71,69.18,10.8 121.8,68.48,14
+link 1 tight 0.43 gap 0 glow 0 age 0 : 121.8,68.48,14 124.28,69.35,11.02 126.6,70.16,8.51 129.1,71.05,6.26 131.81,72.01,4.32 134.7,73.07,2.78 137.76,74.2,1.71 140.93,75.39,1.17 144.14,76.61,1.19 147.3,77.84,1.78 150.36,79.01,2.93 153.26,80.1,4.55 155.97,81.08,6.56 158.5,81.98,8.87 160.87,82.79,11.39 163.14,83.57,14
+link 2 tight 0.43 gap 0 glow 0 age 0 : 163.14,83.57,14 165.48,82.36,11.03 167.68,81.23,8.54 170.05,80.02,6.29 172.62,78.76,4.35 175.4,77.44,2.8 178.35,76.09,1.71 181.43,74.69,1.16 184.55,73.28,1.17 187.63,71.85,1.77 190.58,70.44,2.93 193.35,69.09,4.57 195.94,67.8,6.58 198.34,66.61,8.88 200.6,65.49,11.39 202.76,64.43,14
+tail 3 tight 0 gap 0 glow 0 age 0 : 202.76,64.43,14 204.75,65.52,14 206.73,66.6,14 208.72,67.69,14 210.71,68.78,14 212.7,69.86,14 214.69,70.95,14 216.68,72.04,14 218.67,73.12,14 220.66,74.21,14 222.65,75.3,14 224.64,76.38,14 226.63,77.47,14 228.62,78.56,14 230.6,79.64,14 232.59,80.73,14
+ghost 1 : 202.76,64.43,14 203.11,64.66,11.92 203.42,64.85,10.29 203.77,65.07,8.73 204.17,65.33,7.24 204.68,65.65,5.86 205.34,66.05,4.63 206.26,66.6,3.71 207.47,67.29,3.58 208.49,67.82,4.48 209.21,68.13,5.74 209.81,68.33,7.08 210.35,68.5,8.43 210.87,68.64,9.75 211.37,68.77,11.02 211.86,68.89,12.26
+ghost 0 : 202.76,64.43,14 204.24,65.22,14.9 205.72,66.02,15.8 207.2,66.82,16.7 208.68,67.61,17.6 210.16,68.41,18.5 211.64,69.2,19.4 213.12,70,20.3 214.58,70.78,20.1 216.03,71.56,19.14 217.48,72.34,18.17 218.92,73.12,17.2 220.37,73.9,16.24 221.82,74.67,15.27 223.27,75.45,14.31 224.72,76.23,13.34
+shade 65 203:g
+shade 66 201:gggg
+shade 67 199:gg 205:gg
+shade 68 197:gg 207:gg
+shade 69 122:g 195:gg 209:gg
+shade 70 118:gggggggg 193:gg 210:ggg
+shade 71 113:ggggg 125:ggg 191:gg 212:ggg
+shade 72 109:ggggg 128:ggg 188:ggg 214:ggg
+shade 73 104:ggggg 131:ggg 186:ggg 216:gg
+shade 74 99:ggggg 133:gggg 184:ggg 218:gg
+shade 75 94:gggggg 136:ggg 182:ggg 220:gg
+shade 76 88:gggggg 139:ggg 180:gg 222:gg
+shade 77 83:gggggg 141:gggg 177:ggg 223:ggg
+shade 78 79:ggggg 144:ggg 175:ggg 225:ggg
+shade 79 74:ggggg 147:ggg 173:ggg 227:gg
+shade 80 70:ggggg 149:gggg 171:ggg 229:gg
+shade 81 68:ggg 152:ggg 169:ggg 231:gg
+shade 82 154:gggg 167:ggg 232:gg
+shade 83 157:gggg 165:ggg
+shade 84 160:gggggg
+shade 85 163:g
+px 47 204:k
+px 48 201:k 203:kbk
+px 49 200:kbkbbk
+px 50 199:kbbiibbk
+px 51 199:kbbpnnbbkk
+px 52 119:kk 124:k 198:kbbinnnnnbbkkkkk
+px 53 118:kbbkkkbk 197:kbbpiinnnnnbbbbbbk 216:ii
+px 54 117:kbbbiipbbk 198:kbiipnkkknnnbibbbkki
+px 55 117:kbbipiibbk 198:kbipnnk 207:kknniiibbbkii
+px 56 69:kkk 118:kbnnpiibk 197:kbnnnnk 209:knppiiikk 219:i
+px 57 68:kbbbk 117:kbbinpnnbk 196:kbbnnkk 209:knnipinbbkki
+px 58 67:kiibbbk 116:kbbpnnnnnbbk 196:kbnnk 210:kinnnnnbbbii 223:k
+px 59 66:kpiiibbbk 115:kbbpnnkknnnbk 195:kbnnnk 211:ikknkknnbbiibkk
+px 60 65:knnpiibbk 114:kbbpnnk 123:knnnbk 193:kkbbnnk 205:i 210:ii 214:k 217:kknnpiibbkk
+px 61 66:knnpibbk 111:kkkbbbnnk 124:knnnbk 192:kbkbpnk 205:i 210:i 219:kkniiibbbk
+px 62 66:knnnnpbbk 110:kbbbbpnnk 124:knnnnbkk 191:kbbbpnnk 209:ii 220:knniiibbk
+px 63 67:knnnnpbbk 109:kbbbibnnk 125:knnnbbbk 190:kbbpiink 208:ii 221:knniiibkk
+px 64 68:kkknnpbbkkk 108:kbbbbiink 126:knniibbk 189:kbbbiipnnk 222:kknnnnpbkk
+px 65 71:knnpbbbbkk 108:kbbiiipnk 126:knpiipbbk 189:kbbiipnnk 224:knkknnpbkk
+px 66 72:knnpibbbbk 107:kkbiiipnnnk 126:knnpiipbbk 189:kbiipnnk 225:k 228:kknnbbk 237:k
+px 67 73:kniiibbbk 106:kbbbiipnnnk 127:knnniipbk 161:kk 164:kk 188:kbbiinnk 230:knnnnkkWk
+px 68 73:knnpiiibbk 100:kkk 104:kkbbbnnpnnnk 127:knnnpinbkk 160:kbbkbbk 187:kbbnnnnk 231:kkkiWWk
+px 69 73:knnnpinbbbkk 87:kkkk 97:kkkbbbkbbbpnnnknkk 128:knnnnnnbbk 159:kbbpipbk 183:k 185:kkbppnnkk 234:kWWk
+px 70 74:knnnnnnbbbbkkbbbbk 96:kbbbbbbbbbnnnkk 112:k 129:kknnnnnbbk 141:k 159:kbppinbbkk 170:kk 180:kkkbkbbbnnkk 234:kWk
+px 71 75:knnnnnnnnbbbbbbbkkkkkkbbbibippnnnk 131:kknnnnbbkkbkk 154:k 157:kkbbinnnnbbbkbbkk 179:kbbbbbbpnnk 235:k
+px 72 76:kkkkknnnnniiiiibbbbbbbiiiiinnnkk 133:knnnnnbbbbbkk 151:kkkbkkbbbnnnnnnnnbbbbbbk 177:kkbbbpibpnnk
+px 73 81:kknnniiiinnnnnnnniiiinnkk 134:kknnnpipbbbbk 150:kbbbbbbbpnnnnnkknnnnippbbkkbbpiiiinnkk
+px 74 83:kknnnppnnnnnnnnpnnnnnk 136:knnniiiipbkkkkkbbppppppnnkkk 166:kkniiiinnbbpppiipnnnk
+px 75 84:knnnnnnkkkkkkknnnnnk 137:kknnpiiipbbbbbpiiiipnnkk 168:knnppnnnnnnnppnnnk
+px 76 85:kknnnnk 98:kkkkk 138:knnnnpnnppppppiipnnkk 168:knnnnkknnkkknnnkk
+px 77 87:kkkk 139:knnnnnnnnnnnnnnnnnk 169:kkkk 175:kk 180:kkk
+px 78 140:kkknkkkkkkkknnnnk
+px 79 143:k 152:kkkk
+dots 1314 shade 203 rows 666 63
+state joined t 24 next 0 strike 0 fray 0 dim 0 him 60 80
+link 0 tight 0 gap 0 glow 0 age 0 : 68,80,22 70.73,79.33,17.85 73.39,78.68,14.23 76.29,78,10.85 79.5,77.29,7.8 83.03,76.56,5.18 86.88,75.81,3.11 90.99,75.04,1.69 95.28,74.24,0.98 99.62,73.39,0.95 103.92,72.51,1.62 108.04,71.61,3.06 111.89,70.74,5.17 115.44,69.93,7.8 118.71,69.18,10.8 121.8,68.48,14
+link 1 tight 0.43 gap 0 glow 0 age 0 : 121.8,68.48,14 124.27,69.34,11.01 126.59,70.16,8.51 129.1,71.05,6.25 131.8,72.03,4.32 134.7,73.08,2.78 137.75,74.22,1.72 140.92,75.42,1.17 144.12,76.64,1.19 147.29,77.86,1.78 150.35,79.03,2.93 153.24,80.11,4.56 155.96,81.09,6.57 158.49,81.98,8.88 160.86,82.79,11.39 163.14,83.57,14
+link 2 tight 0.43 gap 0 glow 0 age 0 : 163.14,83.57,14 165.48,82.36,11.02 167.67,81.23,8.53 170.05,80.03,6.28 172.62,78.78,4.34 175.41,77.47,2.8 178.36,76.12,1.71 181.44,74.72,1.15 184.56,73.3,1.17 187.63,71.87,1.78 190.58,70.45,2.94 193.35,69.09,4.57 195.93,67.8,6.59 198.34,66.6,8.89 200.59,65.49,11.39 202.76,64.43,14
+link 3 tight 0 gap 0 glow 0 age 0 : 202.76,64.43,14 204.71,65.47,12.63 206.67,66.56,12.56 208.59,67.62,12.56 210.56,68.7,12.56 212.61,69.78,12.56 214.69,70.9,12.56 216.77,72.03,12.56 218.81,73.15,12.56 220.78,74.28,12.56 222.7,75.39,12.56 224.59,76.46,12.56 226.51,77.53,12.56 228.49,78.59,12.56 230.63,79.68,12.65 232.59,80.73,14
+tail 4 tight 0 gap 0 glow 0 age 0 : 232.59,80.73,14 232.57,80.71,13.59 232.55,80.7,13.31 232.52,80.68,13.05 232.5,80.67,12.82 232.5,80.65,12.6 232.6,80.68,12.56 232.69,80.72,12.56 232.74,80.76,12.56 232.72,80.79,12.56 232.64,80.81,12.56 232.54,80.81,12.56 232.47,80.79,12.56 232.45,80.75,12.56 232.51,80.71,12.56 232.6,80.67,12.56
+ghost 3 : 202.76,64.43,14 203.11,64.66,11.92 203.42,64.85,10.29 203.77,65.07,8.73 204.17,65.33,7.24 204.68,65.65,5.86 205.34,66.05,4.63 206.26,66.6,3.71 207.47,67.29,3.58 208.49,67.82,4.48 209.21,68.13,5.74 209.81,68.33,7.08 210.35,68.5,8.43 210.87,68.64,9.75 211.37,68.77,11.02 211.86,68.89,12.26
+ghost 2 : 202.76,64.43,14 204.24,65.22,14.9 205.72,66.02,15.8 207.2,66.82,16.7 208.68,67.61,17.6 210.16,68.41,18.5 211.64,69.2,19.4 213.12,70,20.3 214.58,70.78,20.1 216.03,71.56,19.14 217.48,72.34,18.17 218.92,73.12,17.2 220.37,73.9,16.24 221.82,74.67,15.27 223.27,75.45,14.31 224.72,76.23,13.34
+shade 65 203:g
+shade 66 201:ggggg
+shade 67 199:gg 205:gg
+shade 68 197:gg 207:gg
+shade 69 122:g 195:gg 209:gg
+shade 70 118:gggggggg 193:gg 211:gg
+shade 71 113:ggggg 125:ggg 191:gg 212:ggg
+shade 72 109:ggggg 128:ggg 188:ggg 214:ggg
+shade 73 104:ggggg 131:ggg 186:ggg 216:gg
+shade 74 99:gggggg 133:gggg 185:gg 218:gg
+shade 75 94:gggggg 136:ggg 182:ggg 220:gg
+shade 76 89:gggggg 139:ggg 180:ggg 221:ggg
+shade 77 83:gggggg 141:gggg 178:ggg 223:ggg
+shade 78 79:ggggg 144:ggg 175:gggg 225:gg
+shade 79 74:ggggg 146:gggg 173:ggg 227:gg
+shade 80 70:ggggg 149:ggg 171:ggg 228:ggg
+shade 81 68:ggg 152:ggg 169:ggg 231:gg
+shade 82 154:gggg 167:ggg 232:gg
+shade 83 157:gggg 165:ggg
+shade 84 160:gggggg
+shade 85 163:g
+px 48 201:k 204:kk
+px 49 200:kbkkbbk
+px 50 199:kbbiipbk 213:pp
+px 51 199:kbnpiibk
+px 52 119:kk 124:k 198:kbbinnnbbkk 215:pp
+px 53 118:kbbkkkbk 197:kbbpiinnnbbbk 212:k 216:pp
+px 54 117:kbbbiipbbk 198:kbiipnknnnbbkkbkk 217:p
+px 55 117:kbbipiibbk 198:kbipnnkknnnnbpbbbk 218:pp
+px 56 69:kkk 118:kbnnpiibk 197:kbnnnnk 206:kknniipbbbk 219:p
+px 57 68:kbbbk 117:kbbinpnnbk 196:kbbnnkk 208:kknpnippkk 220:p
+px 58 67:kiibbbk 116:kbbpnnnnnbbk 196:kbpnk 209:knnnpibbbkkpp
+px 59 66:kpiiibbbk 115:kbbpnnkknnnbk 195:kbpnnk 210:knnnnnnbbbkppk
+px 60 65:knnpiibbk 114:kbbpnnk 123:knnnbk 193:kkbbnnk 211:kknkknnnbbkppkk
+px 61 66:knnpibbk 111:kkkbbbnnk 124:knnnbk 192:kbkbpnk 213:k 216:kknnnbbpbbkk
+px 62 66:knnnnpbbk 110:kbbbbpnnk 124:knnnnbkk 191:kbbbpnnk 218:kknnippbbbk
+px 63 67:knnnnpbbk 109:kbbbibnnk 125:knnnbbbk 190:kbbpiink 220:knpippbk 234:kk
+px 64 68:kkknnpbbkkk 108:kbbbbiink 126:knniibbk 189:kbbbiipnnk 220:knnniibbkk 233:kWWk
+px 65 71:knnpbbbbkk 108:kbbiiipnk 126:knpiipbbk 189:kbbiipnnk 221:knnnpnpbbkkkWWk
+px 66 72:knnpibbbbk 107:kbbiiipnnnk 126:knnpiipbbk 189:kbiipnnk 222:kknnknppbbbiWk
+px 67 73:kniiibbbk 106:kbbbiipnnnk 127:knnniipbk 161:kk 164:kk 188:kbbiinnk 224:kk 227:knnnbbnink
+px 68 73:knnpiiibkk 100:kkk 104:kkbbbpnpnnnk 127:knnnpinbkk 160:kbbkbbk 187:kbbnnnnk 228:kkkbiinnk
+px 69 73:knnnpinbbbkk 87:kkkk 97:kkkbbbkbbbpnnnknkk 128:knnnnnnbbk 159:kbbpipbk 183:k 185:kkbppnnkk 230:kbnnnk
+px 70 74:knnnnnnbbbbkkbbbbk 96:kbbbbbbbbbnnnkk 112:k 129:kknnnnnbbk 159:kbppinbbkk 170:kk 180:kkkbkbbbnnkk 231:knnk
+px 71 75:knnnnnnnnbbbbbbbkkkkkkkbbibippnnnk 131:kknnnnbbkkkkk 154:k 157:kkbbinnnnbbbkbbkk 179:kbbbbbbpnnk 232:kk
+px 72 76:kkkkknnnnniiiibbbbbbbbiiiiinnnkk 133:knnnnnbbbbbkk 151:kkkbkkbbbpnnnnnnnbbbbbbk 177:kkbbbpibpnnk
+px 73 81:kknnniiiinnnnnnnniiiinnkk 134:kknnnnipbbbbk 150:kbbbbbbbppnnnnkknnnnippbbkkbbpiiiinnkk
+px 74 83:kknnpppnnnnnnnnppnnnnk 136:knnniiiipbkkkkkbbppppppnnkkk 166:kkniiiinbbbnnniipnnnk
+px 75 84:knnnnnnkkkkkkknnnnnk 137:kknnpiiipbbbbbpiiiipnnkk 168:knpppnnnnnnnppnnnk
+px 76 85:kknnnnk 98:knkkk 138:knnnnpnpppppppippnnkk 168:knnnnknnnnkknnnkk
+px 77 87:kkkk 99:k 139:knnnnnnnnnnnnnnnnnk 169:kkknkkkkk 180:kkk
+px 78 140:kkknkkkkkkkknnnnk 172:k
+px 79 143:k 152:kkkk
+dots 1331 shade 206 rows 685 63
+state taut t 20 next 0 strike 0 fray 0 dim 0 him 60 80
+link 0 tight 0 gap 0 glow 0 age 0 : 68,80,22 71.09,79.27,18.31 73.96,78.6,15.18 77.02,77.89,12.27 80.31,77.16,9.67 83.82,76.41,7.44 87.56,75.66,5.65 91.47,74.89,4.37 95.53,74.11,3.64 99.64,73.31,3.53 103.73,72.48,4.05 107.7,71.63,5.18 111.51,70.8,6.85 115.11,69.99,8.95 118.52,69.22,11.38 121.8,68.48,14
+link 1 tight 0.43 gap 0 glow 0 age 0 : 121.8,68.48,14 124.36,69.38,11.16 126.73,70.21,8.81 129.26,71.11,6.7 131.97,72.08,4.9 134.85,73.13,3.48 137.88,74.24,2.5 140.99,75.4,2 144.14,76.59,2.02 147.26,77.78,2.57 150.28,78.94,3.62 153.16,80.03,5.12 155.87,81.02,7 158.42,81.93,9.16 160.82,82.77,11.53 163.14,83.57,14
+link 2 tight 0.43 gap 0 glow 0 age 0 : 163.14,83.57,14 165.56,82.33,11.17 167.8,81.18,8.83 170.2,79.97,6.72 172.78,78.69,4.92 175.54,77.37,3.49 178.45,76.02,2.5 181.47,74.64,2 184.54,73.25,2.01 187.56,71.85,2.57 190.48,70.47,3.63 193.24,69.13,5.14 195.84,67.85,7.02 198.27,66.64,9.18 200.55,65.51,11.54 202.76,64.43,14
+link 3 tight 0.43 gap 0 glow 0 age 0 : 202.76,64.43,14 205.15,65.71,11.16 207.36,66.89,8.81 209.72,68.17,6.7 212.26,69.53,4.9 214.95,70.99,3.48 217.78,72.54,2.5 220.7,74.14,2 223.64,75.78,2.02 226.54,77.42,2.57 229.36,79.02,3.62 232.04,80.53,5.12 234.57,81.92,6.99 236.96,83.21,9.16 239.2,84.39,11.53 241.37,85.52,14
+tail 4 tight 0 gap 0 glow 0 age 0 : 241.37,85.52,14 241.31,85.45,11.98 241.27,85.38,10.34 241.22,85.32,8.76 241.19,85.26,7.21 241.18,85.2,5.72 241.2,85.16,4.28 241.25,85.13,2.9 241.34,85.12,1.57 241.61,85.74,0.6 242.79,86.36,0.6 242.29,86.13,0.6 241.18,85.67,0.6 240.15,85.17,0.6 239.7,84.76,0.6 240.04,84.54,0.6
+shade 65 203:g
+shade 66 201:gggg
+shade 67 199:ggg 205:gg
+shade 68 197:gg 207:gg
+shade 69 122:g 195:gg 209:gg
+shade 70 118:ggggggg 193:gg 211:gg
+shade 71 113:ggggg 125:ggg 190:ggg 212:ggg
+shade 72 109:gggg 128:ggg 189:gg 214:ggg
+shade 73 104:ggggg 131:ggg 187:gg 216:gg
+shade 74 99:ggggg 133:gggg 184:ggg 218:gg
+shade 75 94:gggggg 136:ggg 182:ggg 220:gg
+shade 76 89:ggggg 139:ggg 180:gg 222:gg
+shade 77 84:ggggg 142:ggg 177:ggg 223:ggg
+shade 78 79:ggggg 144:ggg 176:gg 225:ggg
+shade 79 75:ggggg 147:ggg 173:ggg 227:gg
+shade 80 70:ggggg 149:gggg 171:ggg 229:gg
+shade 81 68:ggg 152:ggg 169:ggg 231:gg
+shade 82 155:ggg 167:ggg 232:ggg
+shade 83 157:gggg 166:gg 234:ggg
+shade 84 160:gggggg 236:gg
+shade 85 163:g 238:gg
+shade 86 240:gg
+shade 87 241:ggg
+px 49 202:kk
+px 50 201:kbnkk
+px 51 200:kbbnnnk
+px 52 121:k 199:kbbbiinnk
+px 53 120:kbkkkk 199:kbnbpipnkk
+px 54 119:kbbnbbbk 198:kbnnbbpinbbk
+px 55 70:k 118:kbbniipbk 196:kkbbnnkbbpibbk
+px 56 69:kbk 117:kbbnnpipbbk 195:kbbbnnkkbnniibk
+px 57 68:kbbbk 114:k 116:kbbnnnniipbbk 195:kbbbnnk 203:knnnbbk
+px 58 67:kiibbbk 113:kbkbbbnnnnniibbk 194:kbbiipnk 204:knknbbk
+px 59 66:kniiibbbk 112:kbbbbpnnkknnpiibk 193:kbbpipnnk 205:kknnbk
+px 60 65:knnniiibkk 111:kbbbipnnk 121:knnnpnbk 192:kbbpiipnk 207:knnbk
+px 61 66:knnnipbbbk 110:kbbbiiink 122:knnnnnbk 193:kpiipnnk 207:knnbbk
+px 62 67:knnnnpbbbk 79:k 110:kbiiippnnk 123:kknnnnbk 192:kbbipnnk 208:knnbk
+px 63 68:knnnnnpbbkkbk 108:kkbbiiinnnk 125:knnnbbk 191:kbbpnnnk 209:knnbkkk
+px 64 69:kkkknnnbbbbbkk 104:k 107:kbbbbnpnnnk 126:knnnbbk 134:k 191:kbpnnkk 210:knnbbbk
+px 65 73:knnniibbbbk 101:kkkbkkbbbnnnnnnk 127:knnnbbkbk 189:kkbpnnk 211:kiibbbk
+px 66 74:knniiibbkkk 88:kk 99:kkbbbbbbbpnnnkkkk 128:knnnbpbbk 186:kkkbbpnnk 210:knniibbbk
+px 67 75:knpiiibbbbkkkbbkkk 98:kbbbbbibpnnnkk 129:knniibbbk 165:kk 185:kbbbbpnnk 211:knniipbbk
+px 68 75:knnnpinnbbbbbbbbbbkkkkkkbbiiiinnnnk 130:knpiipbbk 161:kkkkbbk 183:kkbbbppnnk 212:knniipbk
+px 69 76:knnnnnnnnnbbibbbbbbbbbbbiiiiipnkk 129:knnnpiipbk 160:kbbnbbbbk 182:kbbbpiinnk 213:knnppbkk
+px 70 77:kknkkknnnnniiiibbbbbnpniiinnnnk 130:knnnpiibbkk 156:kkkkbbnniipbbk 173:kkkk 182:kbbiiipnk 214:knnnpbbk 240:kk
+px 71 79:k 83:kknnppiiinnnnnnnnpnnnnnk 131:knnnpnnbbbkk 144:kkk 154:kkbbbbbnnniiipbkkkkbbbbkkkkkbbiiinnnk 215:kkknpbbkkkkk 235:kkkkkbbk
+px 72 85:kknnnnnnnnnnkkkknnnkk 132:knnnnnnnbbbkbbbkk 153:kbbbbbnnnnnnpinnbbbbbbbbkbbbbppipnnnk 218:knnbbbbbbkk 233:kkbbbbbbbnk
+px 73 86:knnnnnnkkkk 101:kkk 133:kkkknnnppbbpbbbbkkkkkppiiinnnkknnnnnnnnbiiiibppppnnnnnkk 219:knnpbpbbbbk 232:kbbbbbbbbipk
+px 74 87:kkkkkk 137:kknnnppiiipbbbbbbpiipnnkk 164:kknknnnnniiiinnnnnkkkkk 220:kknpiiipbbkkbbpppinbbipnk
+px 75 139:knnnppiiippppppppnnnnnk 166:k 168:kkkknnnnnnnkkk 222:knnpiippbbpbiiinnbbinnk
+px 76 140:kkknnnnpnnnnnnnnnnnkk 172:knnnnnk 222:knnnnnnnnnnnpnnnnbbinnk
+px 77 142:knnnnnnnnnkkkknkk 173:kkkkk 223:kkknnkkkkkknnkkkbbinnk
+px 78 143:kkknnnkkk 156:k 226:kk 234:kk 238:kbbnnnk
+px 79 146:kkk 237:k 239:kknnk
+px 80 236:kWk 240:knnk
+px 81 235:kWWkkknnk
+px 82 236:kkWiknnk
+px 83 237:kiinbnk
+px 84 238:knippbk
+px 85 238:knpiiink
+px 86 238:knnbipk
+px 87 239:knnnnk
+px 88 240:kkkk
+dots 1444 shade 207 rows 718 68
+state sings t 9 next 0 strike 0 fray 0 dim 0 him 60 80
+link 0 tight 0 gap 0 glow 0 age 0 : 68,80,22 70.81,79.36,17.89 73.51,78.73,14.3 76.42,78.02,10.92 79.6,77.25,7.86 83.09,76.43,5.21 86.91,75.58,3.11 91.01,74.74,1.68 95.3,73.9,0.98 99.65,73.09,0.94 103.96,72.28,1.57 108.11,71.47,2.98 111.97,70.68,5.09 115.51,69.91,7.74 118.75,69.18,10.77 121.8,68.48,14
+link 1 tight 0.43 gap 0 glow 0 age 0 : 121.8,68.48,14 124.32,69.36,11.05 126.66,70.18,8.57 129.17,71.06,6.31 131.87,72.01,4.36 134.77,73.04,2.8 137.83,74.13,1.72 141.01,75.29,1.17 144.24,76.48,1.18 147.42,77.68,1.77 150.48,78.85,2.89 153.38,79.97,4.5 156.07,81,6.51 158.57,81.93,8.83 160.9,82.77,11.36 163.14,83.57,14
+link 2 tight 0.43 gap 0 glow 0 age 0 : 163.14,83.57,14 165.53,82.39,11.05 167.76,81.27,8.57 170.13,80.05,6.32 172.68,78.75,4.38 175.42,77.37,2.82 178.35,75.94,1.73 181.41,74.51,1.17 184.53,73.08,1.17 187.62,71.68,1.76 190.6,70.33,2.89 193.41,69.02,4.51 196,67.77,6.53 198.4,66.6,8.85 200.62,65.49,11.37 202.76,64.43,14
+link 3 tight 0.99 gap 0 glow 0 age 0 : 202.76,64.43,14 206.28,66.32,11.67 209.47,68.04,9.7 212.7,69.78,7.85 215.96,71.53,6.1 219.25,73.3,4.48 222.58,75.09,3.04 225.99,76.93,1.9 229.46,78.82,1.2 232.97,80.76,1.09 236.43,82.7,1.67 239.72,84.57,3.06 242.72,86.27,5.19 245.41,87.77,7.86 247.85,89.1,10.85 250.15,90.32,14
+tail 4 tight 0 gap 0 glow 0 age 0 : 250.15,90.32,14 250.19,90.32,11.79 250.2,90.3,10.07 250.18,90.28,8.4 250.13,90.23,6.79 250.03,90.16,5.25 249.85,90.04,3.77 249.5,89.83,2.39 248.82,89.45,1.23 247.66,88.83,0.73 246.41,88.2,0.62 245.17,87.56,0.6 243.94,86.93,0.6 242.73,86.3,0.6 241.55,85.65,0.6 240.46,84.88,0.6
+shade 65 203:g
+shade 66 201:ggggg
+shade 67 199:gg 205:gg
+shade 68 197:gg 207:gg
+shade 69 122:g 195:gg 209:gg
+shade 70 118:gggggggg 193:gg 211:gg
+shade 71 113:ggggg 125:ggg 191:gg 212:ggg
+shade 72 108:gggggg 128:ggg 188:ggg 214:ggg
+shade 73 103:gggggg 131:ggg 186:ggg 216:ggg
+shade 74 97:gggggg 134:ggg 184:gg 218:gg
+shade 75 93:ggggg 137:ggg 182:gg 220:gg
+shade 76 87:gggggg 139:ggg 180:gg 222:gg
+shade 77 83:ggggg 142:ggg 177:ggg 223:ggg
+shade 78 79:ggggg 145:ggg 175:ggg 226:gg
+shade 79 75:ggggg 147:ggg 173:ggg 227:ggg
+shade 80 70:ggggg 150:ggg 172:gg 229:gg
+shade 81 68:ggg 153:ggg 169:ggg 231:gg
+shade 82 155:ggg 167:ggg 233:gg
+shade 83 158:ggg 166:gg 235:gg
+shade 84 160:gggggg 236:ggg
+shade 85 163:g 238:gg
+shade 86 240:gg
+shade 87 242:gg
+shade 88 243:ggg
+shade 89 245:ggg
+shade 90 247:ggg
+shade 91 249:gg
+px 48 201:k
+px 49 200:kbkk
+px 50 199:kbbiWkk
+px 51 199:kbbiWink
+px 52 119:kk 124:k 198:kbbiipiik
+px 53 118:kbbkkkbk 197:kbbpiinnWWk
+px 54 117:kbbbiipbbk 198:kbiipnkkWWk
+px 55 70:k 117:kbbipiibbk 198:kbipnnk 206:kWk
+px 56 69:kbk 118:kbnnpiibk 197:kbpnnnk 207:kWkk
+px 57 68:kbbbk 117:kbbnnnppbk 196:kbbnnkk 208:kiik
+px 58 67:kiibbbk 116:kbbnnnnnpbbk 196:kbnnk 209:kWk
+px 59 66:kpiiibbbk 115:kbbnnnkknnpbbk 195:kbnnnk 210:kWkk
+px 60 65:knnpiibbk 114:kbbnnnk 123:knppbk 193:kkbbnnk 211:kWWk
+px 61 65:knnnnibbbk 111:kkkbbbnnk 124:knppbk 192:kbkbnnk 212:kik
+px 62 66:knnnnnbbbk 110:kbbbbbnnk 124:knnpbbkk 191:kbbbnnnk 213:kikk
+px 63 67:knnnnnbbbk 78:k 109:kbbbibnnk 125:knnpbbbk 190:kbbpiink 214:kWWk
+px 64 68:kkknnnbbkkbk 108:kbbbbiinnk 126:knnipbbk 189:kbbbiipnnk 215:kWkk
+px 65 71:knnnbbbbbk 108:kbbiiipnnk 126:knpiipbbk 189:kbbiipnnk 216:kWWk
+px 66 72:knnnibbbbk 107:kkbiiipnnnk 126:knnpiipbbk 189:kbpipnnk 217:kiik
+px 67 73:knpiiibbk 105:kkbbbiipnnnk 127:knnpiipbk 161:kk 164:kk 188:kbbiinnk 218:kWWk
+px 68 73:knnpiiibbk 99:kkkkkkbbbbnnpnnnk 128:knnpipbkk 160:kbbkbbk 187:kbbnnnnk 219:kWWk
+px 69 73:knnnpipbbbkkk 87:kkkk 97:kkbbbbbbbbnnnnknnk 128:knnnnppbbk 159:kbbpipbk 182:kk 185:kkbnnnkkk 220:kWWk
+px 70 74:knnnnnnpbbbbkbbbbk 95:kkbbbbbbbbbnnnkk 112:kk 129:kknnnnpbbkk 141:k 159:kbppipbbkk 170:kk 179:kkkbbkbbnnnk 221:kWik
+px 71 75:kknnnnnnpbbibbbbkkkkbbbbibiinnnnnk 131:kkknnpbbbkbkkk 154:k 157:kkbbinnnnpbbkbbkk 178:kbbbbbbnnnnk 222:kiWk
+px 72 77:kkkknnnnpiiiiibbbbbbbiiiiinnkkk 133:knnnppbbbbbbk 151:kkkbkkbbbnnnnnnnpbbbbbbkkkkkbbbpinnnnk 223:kkWkk
+px 73 81:kkknniiiipppppnnpipipnnk 134:kknnnnippbbbk 150:kbbbbbbbnnnnnnkknnnpippbbbbbbpiiiinnkk 225:kWWk
+px 74 84:knnnnpnnnnnnnnnnnnnnk 136:kknniiiipbbkkkkbbppbnnnnnkkk 166:kknpiiippppnnniipnnnk 226:kiik
+px 75 84:knnnnnnkkkkkkknnnnkk 138:knnpiiinnbbbbbiiiinnnkk 168:knnppnnnnnnnpnnnnk 227:kiWk 248:kkkkk
+px 76 85:kkkknnk 98:kkkk 138:knnnnnpnnnnnnniipnnnk 168:knnnnkkkkkkknnkkk 228:kkWkk 247:kbbipnk
+px 77 89:kk 139:kknnnnnnnnnnnnnnnnk 169:kkkk 180:kk 230:kWikk 247:kbbipnk
+px 78 141:kkknkkkkkkknnnnk 231:kiWWkk 245:kkWbbipnk
+px 79 144:k 152:kkkk 232:kkWWWkkkkkkkkWWWbbipnk
+px 80 234:kkiiWWiWWWikkkbbipnk
+px 81 236:kWkkkkkkk 248:kkpnk
+px 82 235:kWWWkk 248:kbnk
+px 83 236:kkWink 248:kbnk
+px 84 238:kinbkk 246:k 248:kbnk
+px 85 239:kknnbkkbkkbnk
+px 86 241:knnnbbbbbnk
+px 87 242:kknniibbnk
+px 88 243:knnppiink
+px 89 244:knnnnnnk
+px 90 245:kknnnk
+px 91 247:kkk
+dots 1398 shade 218 rows 741 72
+state torn3 t 18 next 0 strike 0 fray 0 dim 0 him 60 80
+link 0 tight 0 gap 0 glow 0 age 0 : 68,80,22 70.76,79.33,17.87 73.42,78.68,14.25 76.32,77.98,10.87 79.51,77.24,7.81 83.03,76.47,5.18 86.87,75.68,3.1 90.98,74.89,1.68 95.27,74.09,0.98 99.62,73.27,0.95 103.93,72.43,1.6 108.06,71.58,3.03 111.91,70.73,5.15 115.46,69.93,7.79 118.72,69.19,10.8 121.8,68.48,14
+link 1 tight 0.43 gap 0 glow 0 age 0 : 121.8,68.48,14 124.29,69.35,11.03 126.62,70.17,8.53 129.12,71.05,6.27 131.82,72.01,4.33 134.72,73.05,2.78 137.79,74.17,1.71 140.96,75.35,1.17 144.17,76.56,1.18 147.34,77.78,1.77 150.4,78.96,2.91 153.29,80.06,4.53 156,81.06,6.55 158.52,81.96,8.86 160.87,82.79,11.38 163.14,83.57,14
+link 2 tight 0.43 gap 0 glow 0 age 0 : 163.14,83.57,14 165.49,82.36,11.03 167.69,81.23,8.54 170.06,80.02,6.29 172.63,78.74,4.35 175.39,77.4,2.8 178.34,76.03,1.72 181.42,74.63,1.16 184.54,73.22,1.17 187.63,71.81,1.77 190.59,70.42,2.92 193.37,69.08,4.55 195.96,67.8,6.57 198.36,66.61,8.88 200.6,65.49,11.39 202.76,64.43,14
+tail 3 tight 0 gap 0 glow 0 age 0 : 202.76,64.43,14 203.37,64.75,12.1 203.94,65.04,10.45 204.55,65.36,8.85 205.19,65.69,7.3 205.81,65.99,5.78 206.37,66.22,4.25 207.41,66.69,3.1 208.71,67.34,2.44 209.91,68.04,2.08 210.89,68.71,1.92 211.74,69.36,1.92 212.55,69.96,2.12 213.46,70.51,2.41 214.56,71.03,2.91 215.85,71.52,3.43
+dead 2 tight 0 gap 0 glow 0 age 4 : 250.15,90.32,14.1 250.02,90.21,12.06 249.91,90.12,10.48 249.8,90.03,8.95 249.68,89.93,7.46 249.56,89.83,6.03 249.43,89.73,4.65 249.24,89.6,3.33 248.94,89.42,2.09 248.34,89.11,1.04 247.26,88.59,0.66 246.15,88.03,0.61 245.05,87.45,0.6 243.96,86.87,0.6 242.88,86.29,0.6 241.81,85.72,0.6
+dead 2 tight 0 gap 0 glow 0 age 4 : 250.15,90.32,14.1 249.61,90.01,12.29 249,89.68,10.68 248.26,89.28,9.18 247.41,88.83,7.8 246.49,88.34,6.5 246.93,88.52,4.96 246.57,88.22,4.47 246.11,87.91,4.12 245.5,87.6,3.89 244.71,87.28,3.87 243.79,86.94,3.91
+shade 65 203:g
+shade 66 201:ggggg
+shade 67 199:gg 205:ggg
+shade 68 197:gg 207:ggg
+shade 69 122:g 195:gg 209:gg
+shade 70 118:gggggggg 193:ggg 211:gg
+shade 71 113:ggggg 125:ggg 191:gg 212:gg
+shade 72 109:ggggg 128:ggg 188:ggg 213:gggg
+shade 73 104:ggggg 131:ggg 186:ggg 216:g
+shade 74 99:ggggg 133:gggg 184:ggg
+shade 75 93:gggggg 136:ggg 182:ggg
+shade 76 88:gggggg 139:ggg 180:gg
+shade 77 83:ggggg 141:gggg 177:ggg
+shade 78 78:gggggg 144:ggg 175:ggg
+shade 79 74:ggggg 147:ggg 173:ggg
+shade 80 70:ggggg 150:ggg 171:ggg
+shade 81 68:ggg 152:ggg 169:ggg
+shade 82 154:gggg 167:ggg
+shade 83 157:gggg 165:ggg
+shade 84 160:gggggg
+shade 85 163:g
+shade 87 242:gg
+shade 88 243:ggg
+shade 89 246:gg
+shade 90 247:ggg
+shade 91 249:gg
+px 48 201:k
+px 49 200:kbkkkk
+px 50 199:kbbiinnk
+px 51 199:kbbpnnnk
+px 52 119:kk 124:k 198:kbbibnnk
+px 53 118:kbbkkkbk 197:kbbpiibnk
+px 54 117:kbbbiipbbk 198:kbiipbnnk
+px 55 117:kbbipiibbk 198:kbipnbnnk
+px 56 69:kkk 118:kbnnpiibk 197:kbnnnnknnk
+px 57 68:kbbbk 117:kbbinpnnbk 196:kbbnnkkkbnk
+px 58 67:kiibbbk 116:kbbnnnnnnbbk 196:kbnnk 203:kbnnk
+px 59 66:kpiiibbbk 115:kbbnnnkknnnbk 195:kbnnnk 203:kbbnkk
+px 60 65:knnpiibbk 114:kbbnnnk 123:knnnbk 193:kkbbnnk 204:kiinnk
+px 61 66:knnpipbkk 111:kkkbbbnnk 124:knnnbk 192:kbkbnnk 203:kbiinnk
+px 62 66:knnnnpbbbk 110:kbbbbnnnk 124:knnnnbkk 191:kbbbnnnk 203:kbbiibbk
+px 63 67:knnknnbbk 77:k 109:kbbbibnnk 125:knnnbbbk 190:kbbpiink 204:kbiiibbk
+px 64 68:kkknnnbbkbkk 108:kbbbbiink 126:knnipbbk 189:kbbbiipnnk 204:knniibbk
+px 65 71:knnnbbbbbk 108:kbbiiipnk 126:knpiipbbk 189:kbbiipnnk 205:knnipbk 215:kk
+px 66 72:knnnibbbbk 107:kkbiiipnnnk 126:knnpiipbbk 189:kbpipnnk 206:knnnnbkkkbbk 220:k
+px 67 73:kniiibbbk 106:kbbbiipnnnk 127:knnniipbk 161:kk 164:kk 188:kbbiinnk 207:kkknnbbkbbkkkWk
+px 68 73:knnpiiibbk 100:kkk 104:kkbbbpnpnnnk 127:knnnpipbkk 160:kbbkbbk 187:kbbnnnnk 210:kknpppiniWWk
+px 69 73:knnnpinbbbkkk 87:kkkk 97:kkkbbbkbbbpnnnknkk 128:knnnnppbbk 159:kbbpipbk 183:k 185:kkbppnnkk 212:knnnnkikWk
+px 70 74:knnnnnnnbbbbkbbbbk 96:kbbbbbbbbbnnnkk 112:k 129:kknnnnpbbk 141:k 159:kbppinbbkk 170:kk 180:kkkbkbbbnnkk 213:kkknkk 220:k
+px 71 75:knnnnnnnnbbbbbbbkkkkkkbbbiiippnnnk 131:kkknppbbkkbkk 154:k 157:kkbbinnnnbbbkbbkk 179:kbbbbbppnnk 216:k
+px 72 76:kkkkknnnnniiiiibbbbbbbiiiiinnnkk 133:knnnppbbbbbkk 151:kkkbkkbbbnnnnnnnnbbbbbbkkkkkbbbpipnnnk
+px 73 81:kkknniiiinnnpppppiiiinnkk 134:kknnnpipbbbbk 150:kbbbbbbbnnnnnnkknnnnippbbbbbbpiiiinnkk
+px 74 84:knnnppnnnnnnnnnnnnnnk 136:kknniiiipbbkkkkbbppbnnnnnkkk 166:kknpiiipppppppiipnnnk
+px 75 84:knnnnnnkkkkkkknnnnkk 138:knnpiiipbbbbbpiiiinnnkk 168:knnppnnnnnnnpnnnnk 248:kkkk
+px 76 85:kkknnnk 98:kkkk 138:knnnnpnnppppppiipnnnk 168:knnnnkkkkkkknnnkk 247:kbbnwk
+px 77 88:kkk 139:knnnnnnnnnnnnnnnnnk 169:kkkk 180:kkk 246:kbbbnwwk
+px 78 140:kkknnkkkkkkknnnnk 246:kbbnnwwk
+px 79 143:kk 152:kkkk 246:kbnnnwwk
+px 80 240:k 245:kkbnwwwwk
+px 81 238:kknkkkkbbnwbwwwk
+px 82 237:knnnnnnbbbnwbnkk
+px 83 237:knnkknnnnbnwbwk
+px 84 236:knknnnkwnnnwkbwk
+px 85 237:k 239:knnwwwbbkkbwk
+px 86 240:kkwwnnbbbnwk
+px 87 242:kkwnnbbnwk
+px 88 243:kwwwnnwwk
+px 89 244:kwwwwwk
+px 90 245:kwwwwk
+px 91 246:kkkk
+dots 1408 shade 196 rows 728 59
+state torn11 t 26 next 0 strike 0 fray 0 dim 0 him 60 80
+link 0 tight 0 gap 0 glow 0 age 0 : 68,80,22 70.73,79.33,17.85 73.38,78.68,14.22 76.29,78.01,10.84 79.5,77.31,7.8 83.03,76.59,5.19 86.88,75.86,3.11 91,75.09,1.69 95.28,74.28,0.98 99.62,73.43,0.95 103.92,72.53,1.63 108.03,71.62,3.07 111.88,70.74,5.19 115.43,69.92,7.81 118.71,69.18,10.8 121.8,68.48,14
+link 1 tight 0.43 gap 0 glow 0 age 0 : 121.8,68.48,14 124.27,69.35,11.01 126.59,70.17,8.5 129.09,71.06,6.25 131.79,72.04,4.32 134.69,73.1,2.79 137.74,74.24,1.72 140.91,75.44,1.17 144.11,76.67,1.19 147.28,77.88,1.78 150.34,79.05,2.94 153.24,80.12,4.57 155.95,81.09,6.58 158.49,81.98,8.88 160.86,82.79,11.39 163.14,83.57,14
+link 2 tight 0.43 gap 0 glow 0 age 0 : 163.14,83.57,14 165.47,82.36,11.02 167.67,81.23,8.53 170.04,80.04,6.27 172.63,78.8,4.34 175.41,77.5,2.8 178.37,76.15,1.71 181.45,74.76,1.16 184.56,73.33,1.18 187.63,71.89,1.79 190.57,70.46,2.95 193.34,69.09,4.59 195.92,67.8,6.59 198.33,66.6,8.89 200.59,65.49,11.39 202.76,64.43,14
+tail 3 tight 0 gap 0 glow 0 age 0 : 202.76,64.43,14 202.58,64.28,11.97 202.44,64.15,10.33 202.33,64.04,8.72 202.25,63.96,7.16 202.24,63.9,5.63 202.3,63.89,4.16 202.47,63.96,2.74 202.84,64.18,1.42 203.84,64.81,0.71 205.01,65.54,0.61 206.12,66.33,0.6 206.98,67.39,0.6 207.31,67.75,0.6 206.52,67.19,0.6 207.73,67.11,0.6
+dead 2 tight 0 gap 0 glow 0 age 12 : 250.15,90.32,14.1 249.92,90.16,12.14 249.75,90.05,10.74 249.59,89.94,9.38 249.42,89.83,8.07 249.25,89.72,6.81 249.07,89.61,5.61 248.87,89.49,4.46 248.62,89.36,3.38 248.28,89.2,2.38 247.79,88.96,1.51 247.08,88.59,0.89 246.25,88.11,0.66 245.39,87.63,0.61 244.54,87.17,0.6 243.7,86.72,0.6
+dead 2 tight 0 gap 0 glow 0 age 12 : 250.15,90.32,14.1 250.47,90.44,12.1 250.74,90.54,10.5 251.03,90.64,8.96 251.33,90.75,7.47 251.65,90.86,6.03 251.96,90.97,4.65 252.25,91.08,3.31 252.46,91.17,1.99 252.55,91.21,0.69 252.26,91.51,0.6 251.51,91.69,0.6
+shade 65 202:gg
+shade 66 201:ggggg
+shade 67 199:gg 205:gg
+shade 68 197:gg 206:ggg
+shade 69 122:g 195:gg 207:g
+shade 70 118:gggggggg 193:gg
+shade 71 113:ggggg 125:ggg 191:gg
+shade 72 109:ggggg 128:ggg 188:ggg
+shade 73 104:ggggg 131:ggg 187:gg
+shade 74 100:ggggg 133:gggg 185:gg
+shade 75 94:gggggg 136:ggg 182:ggg
+shade 76 89:gggggg 139:ggg 180:ggg
+shade 77 83:gggggg 141:gggg 178:ggg
+shade 78 79:ggggg 144:ggg 176:ggg
+shade 79 74:ggggg 146:gggg 173:ggg
+shade 80 70:ggggg 149:ggg 171:ggg
+shade 81 68:ggg 152:ggg 169:ggg
+shade 82 154:gggg 167:ggg
+shade 83 157:gggg 165:ggg
+shade 84 160:gggggg
+shade 85 163:g
+shade 88 244:gg
+shade 89 245:ggg
+shade 90 247:ggg
+shade 91 249:ggg
+shade 92 251:ggg
+shade 93 252:g
+px 48 201:k
+px 49 200:kbkk
+px 50 199:kbbpikk
+px 51 199:kbbbnnnk
+px 52 119:kk 124:k 198:kbbibnnk
+px 53 118:kbbkkkbk 197:kbbpibnnk
+px 54 117:kbbbiipbbk 198:kbiibnk
+px 55 117:kbbipiibbk 198:kbipbnk
+px 56 69:kkk 118:kbnnpiibk 197:kbpnbnnk
+px 57 68:kbbbk 117:kbbinpppbk 196:kbbnnbnnk
+px 58 67:kiibbbk 116:kbbpnnnnnbbk 196:kbpnkbnnk
+px 59 66:kpiiibbbk 115:kbbpnnkknnnbk 195:kbpnnbbipnk
+px 60 65:knnpiibbk 114:kbbpnnk 123:knnnbk 193:kkbbnnkbbipnk
+px 61 66:knnpibbk 111:kkkbbbnnk 123:knnnbbk 192:kbkbpnkkbbipnk 210:k
+px 62 66:knnnnpbbk 110:kbbbbpnnk 124:knnnnbkk 191:kbbbpnnkkbbiinbk 209:kWk
+px 63 67:knnnnpbbk 109:kbbbibnnk 125:knnnbbbk 190:kbbpiink 200:kbiiibk 209:kWWk
+px 64 68:kkknnpbbkkk 108:kbbbbiink 126:knniibbk 189:kbbbiipnk 200:kbnnnbkkkWWk
+px 65 71:knnpbbbbkk 107:kbbbiiipnk 126:knpiipbbk 189:kbbiipnnk 201:knknnnbiik
+px 66 72:knnpibbbbk 107:kbbiiinnnnk 126:knnpiipbbk 189:kbiipnnk 202:k 204:knbbnnk
+px 67 73:kniiibbbk 106:kbbbiipnnnk 127:knnniipbk 161:kk 164:kk 188:kbpiinnk 205:kbnbk
+px 68 73:knppiiibkk 100:kkk 104:kkbbppnpnnnk 127:knnnpinbk 160:kbbkbbk 187:kbbnnnnk 206:knk
+px 69 73:knnnpipbbbkk 87:kkk 97:kkkbbbkbbbbnnnknkk 128:knnnnnnbkk 159:kbbpipbk 183:k 185:kkbppnnkk 207:k
+px 70 74:knnnnnpbbbbkkbbbk 96:kbbbbbbbbbnnnkk 112:k 129:kknnnnnbbk 159:kbppinbbkk 170:kk 180:kkkbkbbbnnkk
+px 71 75:knnnnnnnnbbbbbbbkkkkkkkbbibinnnnnk 131:kknnnnbbkkkkk 154:k 157:kkbbinnnnbbbkbbkk 179:kbbbbbbpnnk
+px 72 76:kkkkknnnnniiiibbbbbbbbiiiiinnnkk 133:knnnnnbbbbbkk 151:kkkbkkbbbpnnnnnnnbbbbbbk 177:kkbbbpibpnnk
+px 73 81:kknnniiiinnnnnnnniiiinnkk 134:kknnnnipbbbbk 150:kbbbbbbbppnnnnkknnniippbbkkbbppiiinnkk
+px 74 83:kknnpppnnnnnnnnppnnnnk 136:knnniiiipbkkkkkbbppppppnnkkk 166:kkniiiinbbbnnniippnnk
+px 75 84:knnnnnnkkkkkkknnnnnk 137:kknnpiiinbbbbbpiiiipnnkk 168:knpppnnnnnnnppnnnk 248:kkkkk
+px 76 85:kknnnnk 98:knkkk 138:knnnnpnnppppppippnnkk 168:knnnnknnnnkknnnkk 247:kbbnwwk
+px 77 87:kkkk 99:k 139:knnnnnnnnnnnnnnnnnk 169:kkknkkkkk 180:kkk 247:kbbnwwwk
+px 78 140:kkknkkkkkkkknnnnk 172:k 247:kbbnnwwk
+px 79 143:k 152:kkkk 246:kbbbnnwwk
+px 80 246:kbbbnnwwk
+px 81 247:kkbnnwwk
+px 82 240:k 247:kbbbnwk
+px 83 239:knk 245:k 247:kbnbnwk
+px 84 239:knnkkkbkkbbwbwk
+px 85 238:knknnnbbbbbnwbwk
+px 86 239:k 241:knnnnbbbwkbnwk
+px 87 242:kwwnnbnwkbwwk
+px 88 242:kwwwnnnwkknwk
+px 89 243:kkwwwwkkbnwk
+px 90 245:kwwwkbbnnwk
+px 91 246:kkk 250:knnwwk
+px 92 250:knwwwk
+px 93 249:knnkkk
+px 94 249:knnk
+px 95 248:knnk
+px 96 249:kk
+dots 1396 shade 188 rows 754 56
+state torn21 t 36 next 0 strike 0 fray 0 dim 0 him 60 80
+link 0 tight 0 gap 0 glow 0 age 0 : 68,80,22 70.73,79.35,17.85 73.4,78.75,14.23 76.33,78.13,10.86 79.57,77.49,7.84 83.11,76.82,5.23 86.95,76.1,3.14 91.05,75.32,1.69 95.33,74.45,0.98 99.65,73.52,0.96 103.93,72.55,1.64 108.04,71.59,3.08 111.89,70.7,5.17 115.45,69.88,7.78 118.73,69.15,10.78 121.8,68.48,14
+link 1 tight 0.43 gap 0 glow 0 age 0 : 121.8,68.48,14 124.26,69.36,11 126.58,70.2,8.51 129.09,71.11,6.26 131.79,72.11,4.34 134.67,73.2,2.81 137.71,74.36,1.73 140.86,75.57,1.17 144.06,76.8,1.19 147.24,77.99,1.8 150.31,79.11,2.96 153.22,80.14,4.58 155.96,81.09,6.58 158.5,81.96,8.88 160.87,82.78,11.38 163.14,83.57,14
+link 2 tight 0.43 gap 0 glow 0 age 0 : 163.14,83.57,14 165.48,82.38,11.02 167.69,81.28,8.53 170.09,80.13,6.29 172.69,78.92,4.36 175.49,77.65,2.81 178.44,76.31,1.73 181.51,74.89,1.17 184.6,73.41,1.19 187.64,71.91,1.81 190.56,70.44,2.97 193.33,69.05,4.6 195.92,67.76,6.59 198.34,66.57,8.88 200.6,65.47,11.38 202.76,64.43,14
+tail 3 tight 0 gap 0 glow 0 age 0 : 202.76,64.43,14 202.78,64.4,11.97 202.81,64.39,10.33 202.87,64.39,8.74 202.95,64.4,7.2 203.06,64.43,5.7 203.18,64.48,4.27 203.3,64.54,2.89 203.41,64.62,1.56 203.44,64.67,0.6 204.58,65.35,0.6 205.67,66.13,0.6 206.65,67.03,0.6 207.25,67.72,0.6 206.41,67.13,0.6 207.62,67.05,0.6
+dead 2 tight 0 gap 0 glow 0 age 22 : 250.15,90.32,14.1 249.99,90.25,12.19 249.89,90.21,10.93 249.79,90.18,9.71 249.68,90.14,8.54 249.57,90.11,7.42 249.44,90.07,6.36 249.3,90.02,5.35 249.14,89.97,4.4 248.96,89.91,3.52 248.75,89.82,2.69 248.5,89.69,1.94 248.17,89.5,1.28 247.7,89.19,0.81 247.11,88.81,0.63 246.53,88.42,0.6
+dead 2 tight 0 gap 0 glow 0 age 22 : 250.15,90.32,14.1 250.19,90.33,12.15 250.23,90.35,10.75 250.29,90.38,9.38 250.35,90.41,8.07 250.42,90.46,6.81 250.48,90.51,5.61 250.54,90.57,4.46 250.59,90.63,3.37 250.64,90.73,2.34 250.76,90.9,1.38 251.27,91.37,0.72
+shade 65 203:g
+shade 66 201:ggggg
+shade 67 199:gg 205:gg
+shade 68 197:gg 206:ggg
+shade 69 122:g 194:ggg 207:g
+shade 70 117:ggggggggg 193:gg
+shade 71 113:ggggg 125:ggg 191:gg
+shade 72 109:ggggg 128:ggg 188:ggg
+shade 73 104:ggggg 130:gggg 187:gg
+shade 74 100:ggggg 133:ggg 185:gg
+shade 75 95:gggggg 136:ggg 182:ggg
+shade 76 91:ggggg 138:ggg 181:gg
+shade 77 85:gggggg 141:ggg 178:ggg
+shade 78 80:gggggg 144:ggg 176:ggg
+shade 79 75:ggggg 146:gggg 174:gg
+shade 80 70:ggggg 149:ggg 172:gg
+shade 81 68:ggg 152:ggg 169:ggg
+shade 82 154:gggg 167:ggg
+shade 83 157:gggg 165:ggg
+shade 84 160:gggggg
+shade 85 163:g
+shade 89 247:g
+shade 90 247:gg
+shade 91 248:ggg
+shade 92 250:gg
+px 48 201:k
+px 49 200:kbkkkk
+px 50 199:kbbpinnk
+px 51 199:kbbpinnk
+px 52 119:kk 124:k 198:kbbibnnk
+px 53 118:kbbkkkbk 198:kbpibnnk
+px 54 117:kbbbiipbbk 198:kbiibnk
+px 55 117:kbbipiibbk 198:kbpnbpnk
+px 56 69:kkk 118:kbnnpiibk 197:kbpnnbnnk
+px 57 68:kbbbk 117:kbbnnpppbk 196:kbbnnkbnnk
+px 58 67:kiibbbk 116:kbbnnnnnpbbk 196:kbnnkkbnnk
+px 59 66:kpiibbbbk 115:kbbnnnkknnpbk 195:kbnnnkkbnnk
+px 60 65:knnpiibbk 114:kbbnnnk 123:knppbk 193:kkbbnnkkbbipnk
+px 61 66:knnpibbk 111:kkkbbbnnk 123:knnpbbk 192:kbbbnnk 200:kbbipnk 209:k
+px 62 66:knnnnnbbk 110:kbbbbnnnk 124:knnpbbkk 191:kbbpnnnk 200:kbbinnk 208:kWkk
+px 63 67:knnnnnbbk 109:kbbbibnnk 125:knppbbbk 190:kbbpiink 200:kbbinbk 208:kWWWk
+px 64 68:kkknnnbbkkk 108:kbbbbiink 126:knniibbk 189:kbbbiipnk 200:kbbipbk 208:kWkk
+px 65 71:knnnbbbbkk 108:kbbiiipnk 126:knpiipbbk 189:kbpiipnnk 201:kbnnpbkiik
+px 66 72:knnnibbbbk 107:kkbiiinnnnk 126:knnpiipbbk 189:kbiipnnk 202:kkknbbnk
+px 67 73:kniiibbbk 106:kbbbiipnnnk 127:knnpiipbk 161:kk 164:kk 188:kbniinnk 205:knnbk
+px 68 73:knniiiibkk 100:kk 104:kkbbbnnpnnnk 127:knnnpipbk 160:kbbkbbk 187:kbbnnnnk 206:knk
+px 69 73:knnnpipbbbkk 87:kk 97:kkkbbkkbbbnnnnknkk 128:knnnnppbkk 159:kbbpipbk 183:k 185:kkbnnnnkk 207:k
+px 70 74:knnnpnppbbbkkbbkk 96:kbbbbbbbbbnnnkk 112:k 129:kknnnppbbk 159:kbppipbbkk 170:kk 181:kkbkbbbnnnk
+px 71 75:knnnnnnpbbbbbbbbkkkkkkkbbbbbnnnnnk 131:kknnppbbkkkkk 154:k 157:kkbbinnnnbbbkbbkk 179:kkbbbbbnnnkk
+px 72 76:kkkkknnnppiiibbbbbbbbbiiiiinnnkk 133:knnnppbbbbbkk 151:kkkbkkbbbnnnnnnnpbbbbbbk 178:kbbbppbnnnk
+px 73 81:kknnniiiiibbbbbpbiiipnnkk 134:kknnnnipbbbbk 150:kbbbbbbbnnnnnnkknnnpipbbkkkkbbpiiiinnk
+px 74 83:kknppiinnnnnnnnppnnnnk 136:knnniiipbbkkkkkbbppnnnnnnkkk 166:knniiiibbbbbnniiipnnk
+px 75 84:knnnnnnnnnnnkknnnnnk 137:kknppiiibbbbbbiiiiinnnkk 167:kknppinnnnnnnpppnnnk 248:k 250:k
+px 76 85:knnnnnkkkkk 98:knkkk 138:knnnppnnnnnnnnippnnkk 168:knnnnnnnnnnknnnkkk 247:knknk
+px 77 86:kkkkk 99:k 139:knnnnnnnnnnnnnnnnnk 169:kkknkkkkkk 180:kkk 247:knkkkk
+px 78 140:kknnkkkkkkkknnnnk 172:k 247:knknk
+px 79 142:kk 152:kkkk 248:knnk
+px 80 247:knnnk
+px 81 247:knnnkk
+px 82 248:knkk
+px 83 249:knk
+px 84 248:knnk
+px 85 248:knnk
+px 86 246:k 248:kkkk
+px 87 243:kkknknkkk
+px 88 242:knnnnnkknk
+px 89 241:knkkkkkkknk
+px 90 242:k 247:k 249:kknkk
+px 91 248:knnknk
+px 92 249:kk 252:k
+px 93 251:knk
+px 94 251:knk
+px 95 251:knk
+px 96 252:k
+dots 1319 shade 178 rows 697 54
+state fed2 t 16 next 0 strike 0 fray 0.28 dim 1 him 60 80
+link 0 tight 0 gap 0 glow 0 age 0 : 68,80,22 70.77,79.34,17.87 73.44,78.69,14.26 76.34,77.98,10.88 79.53,77.23,7.81 83.04,76.45,5.18 86.87,75.65,3.1 90.99,74.85,1.68 95.28,74.04,0.98 99.63,73.23,0.95 103.94,72.4,1.6 108.07,71.56,3.02 111.92,70.73,5.14 115.47,69.93,7.78 118.73,69.19,10.79 121.8,68.48,14
+link 1 tight 0.43 gap 0 glow 0 age 0 : 121.8,68.48,14 124.3,69.35,11.03 126.63,70.17,8.54 129.13,71.05,6.28 131.83,72.01,4.33 134.73,73.04,2.78 137.8,74.16,1.71 140.97,75.33,1.17 144.19,76.54,1.18 147.36,77.75,1.77 150.42,78.93,2.91 153.31,80.04,4.52 156.01,81.05,6.54 158.53,81.96,8.85 160.88,82.79,11.38 163.14,83.57,14
+link 2 tight 0.43 gap 0 glow 0 age 0 : 163.14,83.57,14 165.5,82.37,11.04 167.71,81.24,8.55 170.07,80.02,6.3 172.63,78.73,4.36 175.4,77.38,2.8 178.34,76,1.72 181.41,74.59,1.16 184.54,73.18,1.17 187.63,71.78,1.77 190.59,70.4,2.91 193.38,69.06,4.54 195.97,67.8,6.56 198.36,66.61,8.87 200.61,65.49,11.39 202.76,64.43,14
+link 3 tight 0.43 gap 0 glow 0 age 0 : 202.76,64.43,14 205.09,65.67,11.03 207.27,66.83,8.54 209.6,68.08,6.28 212.13,69.44,4.33 214.84,70.9,2.78 217.71,72.45,1.71 220.68,74.08,1.17 223.69,75.74,1.19 226.65,77.41,1.77 229.5,79.03,2.91 232.19,80.55,4.52 234.71,81.96,6.53 237.06,83.24,8.85 239.26,84.42,11.37 241.37,85.52,14
+tail 4 tight 0 gap 0 glow 0 age 0 : 241.37,85.52,14 241.31,85.45,11.98 241.25,85.39,10.35 241.19,85.32,8.76 241.13,85.26,7.22 241.09,85.19,5.73 241.07,85.13,4.29 241.09,85.09,2.9 241.14,85.06,1.57 241.61,85.74,0.6 242.79,86.36,0.6 242.29,86.13,0.6 241.18,85.67,0.6 240.15,85.17,0.6 239.7,84.76,0.6 240.04,84.54,0.6
+lump 104 1
+lump 52 0
+shade 65 203:g
+shade 66 201:gggg
+shade 67 199:gg 205:ggg
+shade 68 197:gg 207:gg
+shade 69 122:g 195:gg 209:gg
+shade 70 118:gggggggg 193:ggg 211:gg
+shade 71 113:ggggg 125:ggg 191:gg 213:gg
+shade 72 109:ggggg 128:ggg 188:ggg 214:ggg
+shade 73 104:ggggg 131:ggg 186:ggg 216:ggg
+shade 74 99:ggggg 133:gggg 184:ggg 218:gg
+shade 75 93:gggggg 136:gggg 182:ggg 220:gg
+shade 76 88:gggggg 139:ggg 180:gg 222:gg
+shade 77 83:ggggg 141:gggg 177:ggg 223:ggg
+shade 78 78:gggggg 144:ggg 175:ggg 225:ggg
+shade 79 74:ggggg 147:ggg 173:ggg 227:gg
+shade 80 70:ggggg 150:ggg 171:ggg 229:gg
+shade 81 68:ggg 152:ggg 169:ggg 231:gg
+shade 82 155:ggg 167:ggg 232:ggg
+shade 83 157:gggg 166:gg 234:gg
+shade 84 160:gggggg 236:gg
+shade 85 163:g 238:gg
+shade 86 240:gg
+shade 87 241:ggg
+px 48 201:k
+px 49 200:kbkkkk
+px 50 199:kbbipnnk
+px 51 199:kbbpinnk
+px 52 119:kk 124:k 198:kbbbbnnk
+px 53 118:kbbkkkbk 197:kbbpiinnnk
+px 54 117:kbbbiipbbk 198:kbiipnnnnk
+px 55 117:kbbipiibbk 198:knipnnnnnk
+px 56 69:kkk 117:knbnnpiibk 197:knnnnnkknnnk
+px 57 68:kbbbk 115:kkieninpnnnk 196:knnnnkk 204:knnwnk
+px 58 67:kiibbbk 113:kkeieeinnnnnnnk 196:knnnk 205:knwnkk
+px 59 66:kpiiibbbk 110:k 112:kWeWeWeipkknnnnk 195:knnnnk 206:knwpbk
+px 60 65:knnpiibbk 109:kWkWWWWWWeipk 123:knnnnk 193:kknnnnk 206:kniipbk
+px 61 65:knnnpinnkk 108:kWWWWWWWWWeppk 124:knnnnk 186:kkk 192:kbknnnk 206:knpipbbk
+px 62 66:knnnnnnnnk 101:kkkk 107:kWWWWWWWWWWepk 124:knnnnnkk 185:keWWk 191:kbbnnnnk 206:knnpipbbk
+px 63 67:knnnnnnnk 77:k 100:keeWWkkWWWWWWWWWWeeik 125:knnnnbbk 185:kekkekbbpiink 207:knniibbk
+px 64 68:kkknnnnnkbkk 99:kikkkekkkWWWWWWWWWeek 126:knnipbbk 184:kik 189:kibbiipnnk 208:knpinkk
+px 65 71:knnnnnbbbk 100:k 104:kiWWWWWWWWWWWWek 126:knpiipbbk 185:k 189:kbbiipnnk 209:knnnnnk
+px 66 72:knnnibbbbk 101:k 103:kkWWWWWWWWWWWWWk 126:knnpiipbbk 189:kbpipnnk 210:kknwnk
+px 67 73:knpiibbbk 100:kekWWWWWWWWWWWWWWWk 127:knnniipbk 161:kk 164:kk 188:knniinnk 212:knwnk
+px 68 73:knnpiiinnk 98:kkeWWWWWWWWWWWWWWWWk 127:knnnpiwnkk 160:kbbkbbk 187:knnnnnnk 213:knwnk
+px 69 73:knnnpinnnnkkk 87:kkkk 97:kbieWWWWWWWWWWWWWWWk 128:knnnnwwnnk 151:kk 159:kbbpipnk 183:k 185:kknnnnnkk 213:knnwnkkkk 239:kk
+px 70 74:knnnnnnnnnnnkbbbbk 96:kbbieWWWWWWWWWWWWWWk 129:kknnnnwnnk 141:k 150:kWekk 159:kbppinnnkk 170:kk 180:kkkbknnnnnkk 214:kknwnbbbk 238:kbbk
+px 71 75:knnnnnnnnnnbbbbbkkkkknnbeWWWWWWWWWWWWkkk 131:kkknwwnnkkbkkkk 149:kWkkWWkkkknninnnnnnnkbbkk 179:kbbbbnwwnnk 216:knwppbbk 237:kbbbikk
+px 72 76:kkkkknnnnniiiiinnnnnnniieeWWWWWWWWkk 133:knnnwwnnbbbiikkkkeWWWWWeennnnnnnnnnnnbbbbkkkkkbbbpiwnnnk 217:kniipbbk 236:kbbbinnnk
+px 73 81:kkknniiiiwwwwwwnwiiieeeeeeWWk 134:kknnnwipbieeWWWkiWWWWWeWennnnnkknnnwippnnnnnnpiiiinnkk 216:knnnpiinkkk 230:kkkk 235:kknpiinnk
+px 74 84:knnnppnnnnnnnnnppiiieeekk 136:kknniiieWWWWWWWWWWWWWWipnkkk 166:kknpiiiwwwwwwniipnnnk 217:kknnpiwnnnkkkbbbbknnnnpnnnk
+px 75 84:knnnnnnkkikkkknnpipiikk 138:knnpieWWWWWWWWWWWWWeppk 168:knnppnnnnnnnpnnnnk 219:knnnnnnnnnnpppnnnnnnnnwnk
+px 76 85:kkknnikkek 98:kkkkpkk 138:knnnpeeWWWWWWWWWWWWiik 168:knnnnkkkkkkknnnkk 220:kkkkknnnniiiinnnnkkkkwnk
+px 77 88:kkekkWk 102:k 139:knnppieWWWWWWWWWWWek 169:kkkk 180:kkk 225:kkknnnpnnkkk 240:kwnk
+px 78 90:keWk 140:kippikeeWWWWWWWWWek 228:knnnnnk 239:knnnk
+px 79 91:kk 140:kekkk 146:kkkWWkWWWWWk 229:kkkkk 237:kkbbinnk
+px 80 138:k 140:kWk 149:kk 152:kkikk 236:kWkbbinnk
+px 81 137:kikeWk 153:kek 235:kWWkbbinnk
+px 82 138:kekk 153:kWk 236:kkWibinnk
+px 83 139:k 154:kWkkk 237:kiininnk
+px 84 155:keeik 238:knnink
+px 85 156:kkk 239:kwwwnk
+px 86 240:kknwk
+px 87 242:kk
+dots 1680 shade 214 rows 841 68
+state fed t 32 next 0 strike 0 fray 0.56 dim 1 him 60 80
+link 0 tight 0 gap 0 glow 0 age 0 : 68,80,22 70.72,79.34,17.84 73.38,78.72,14.22 76.3,78.08,10.85 79.53,77.41,7.82 83.07,76.73,5.21 86.92,76.01,3.13 91.03,75.24,1.69 95.3,74.4,0.98 99.64,73.5,0.96 103.92,72.56,1.64 108.03,71.62,3.09 111.88,70.72,5.19 115.44,69.9,7.8 118.72,69.16,10.79 121.8,68.48,14
+link 1 tight 0.43 gap 0 glow 0 age 0 : 121.8,68.48,14 124.26,69.35,11 126.58,70.18,8.5 129.08,71.09,6.25 131.78,72.08,4.33 134.67,73.16,2.8 137.72,74.31,1.73 140.88,75.52,1.17 144.08,76.75,1.19 147.24,77.95,1.79 150.31,79.09,2.95 153.22,80.14,4.58 155.95,81.1,6.59 158.49,81.97,8.88 160.87,82.78,11.39 163.14,83.57,14
+link 2 tight 0.43 gap 0 glow 0 age 0 : 163.14,83.57,14 165.47,82.37,11.02 167.67,81.26,8.52 170.06,80.09,6.28 172.66,78.87,4.35 175.45,77.59,2.8 178.41,76.25,1.72 181.48,74.84,1.16 184.58,73.39,1.19 187.63,71.91,1.8 190.56,70.46,2.97 193.33,69.07,4.6 195.92,67.78,6.6 198.33,66.58,8.89 200.59,65.48,11.39 202.76,64.43,14
+link 3 tight 0.43 gap 0 glow 0 age 0 : 202.76,64.43,14 205.05,65.67,11 207.21,66.84,8.5 209.55,68.11,6.25 212.08,69.49,4.33 214.79,70.98,2.8 217.63,72.57,1.73 220.57,74.23,1.18 223.56,75.92,1.19 226.51,77.59,1.79 229.36,79.19,2.95 232.08,80.67,4.57 234.63,82.02,6.58 237.02,83.26,8.88 239.24,84.42,11.39 241.37,85.52,14
+tail 4 tight 0 gap 0 glow 0 age 0 : 241.37,85.52,14 241.37,85.48,11.97 241.38,85.44,10.34 241.42,85.42,8.75 241.48,85.41,7.21 241.56,85.41,5.72 241.67,85.43,4.28 241.79,85.47,2.9 241.9,85.51,1.58 241.61,85.74,0.6 242.79,86.36,0.6 242.29,86.13,0.6 241.18,85.68,0.6 240.15,85.17,0.6 239.7,84.76,0.6 240.05,84.54,0.6
+lump 208 3
+lump 104 1
+lump 52 0
+shade 65 203:g
+shade 66 201:gggg
+shade 67 199:gg 205:gg
+shade 68 197:gg 207:gg
+shade 69 122:g 195:gg 209:gg
+shade 70 117:ggggggggg 193:gg 211:gg
+shade 71 113:ggggg 125:ggg 191:gg 212:ggg
+shade 72 109:ggggg 128:ggg 188:ggg 214:ggg
+shade 73 104:ggggg 130:gggg 187:gg 216:gg
+shade 74 100:ggggg 133:gggg 185:gg 218:gg
+shade 75 95:gggggg 136:ggg 182:ggg 220:gg
+shade 76 90:gggggg 139:gg 180:ggg 221:ggg
+shade 77 84:gggggg 141:ggg 178:ggg 223:gg
+shade 78 79:gggggg 144:ggg 176:ggg 225:gg
+shade 79 75:ggggg 146:gggg 174:gg 227:gg
+shade 80 70:ggggg 149:ggg 172:gg 228:ggg
+shade 81 68:ggg 152:ggg 169:ggg 230:ggg
+shade 82 154:gggg 167:ggg 232:ggg
+shade 83 157:gggg 165:ggg 234:gg
+shade 84 160:gggggg 236:gg
+shade 85 163:g 238:gg
+shade 86 240:ggg
+shade 87 241:ggg
+px 48 201:k
+px 49 200:kbkkkk
+px 50 199:kbbipnnk
+px 51 199:kbbpinnk
+px 52 119:kk 124:k 198:kbbbbnnk
+px 53 118:kbbkkkbk 197:kbbpiinwnk
+px 54 117:kbbbiipbbk 198:kbiipnnnnk
+px 55 117:kbbipiibbk 193:kk 198:knipnnnwnk
+px 56 69:kkk 117:knbnnpiibk 192:kWWkkknwnnnkknnkk
+px 57 68:kbbbk 115:kkiewnnpwwnk 191:keekeinnnnkk 204:knwwnk
+px 58 67:kiibbbk 113:kkeeeeinnnnwnnk 191:kik 195:kknwnk 205:knwnkk
+px 59 66:kpiibbbbk 110:kkkWeWeWeipkknnwnk 192:k 195:knwnnk 206:knwpbk
+px 60 65:knnpiibbk 109:kWWWWWWWWeipk 123:knwwnk 193:kknnnnk 206:knppbbk
+px 61 66:knnpinnk 108:kWWWWWWWWWeppk 123:knnwnnk 192:kbnnwnk 206:knpipbbk
+px 62 66:knnnnnnnk 101:kkkk 107:kWWWWWWWWWWiik 124:knnwnnkk 186:kkk 191:kbbpwnnk 206:knnpipbbk
+px 63 67:knnnnnnnk 100:keeWWkkWWWWWWWWWWeeik 125:knwwnbbk 185:keWWkkbbpiink 207:knniibbk
+px 64 68:kkknnwnnkkk 99:kikeeekkkWWWWWWWWWeek 126:knniibbk 184:kekkkibbbiipnk 208:knpipbk
+px 65 71:knnwnnbbkk 100:kWkkkiWWWWWWWWWWWek 126:knpiipbbk 184:kik 189:kbpiipnnk 209:knpnnnk
+px 66 72:knnwibbbbk 100:kWkkkWWWWWWWWWWWWWk 126:knnpiipbbk 185:k 189:kbiipnnk 209:knnnnnk
+px 67 73:kniiibbbk 100:keiWWWWWWWWWWWWWWWk 127:knnpiipbk 161:kk 164:kk 188:knniinnk 210:kkknnnk
+px 68 73:knnpiiinkk 99:keeWWWWWWWWWWWWWWWk 127:knnnpinnk 149:k 160:kbbkbbk 187:knnnnnnk 213:knnnk
+px 69 73:knnnpiwnnnkk 87:kk 97:kkieWWWWWWWWWWWWWWWk 128:knnnnnnnkk 148:kekk 159:kbbpipbk 183:k 185:kknnnnnkk 213:knnnnk 220:k 239:kk
+px 70 74:knnnpnwnnnnkkbbkk 96:kbbieWWWWWWWWWWWWWWk 129:knnnnnnnnk 147:kWkeikkk 158:kkbppiwnnkk 170:kk 181:kkbknnnnnkk 214:kknnnkbkk 238:kbbk
+px 71 75:knnnnnnwnnnbbbbbkkkkkkkbeWWWWWWWWWWWWkkk 130:kkknnnnnnkkkkkkk 147:kWkkkkWWkkknnninnnnnnnkbbkk 179:kkbbbnnnnnk 215:knnnibbbk 237:kbbbikk
+px 72 76:kkkkknnnwwiiibbnnnnnnnieeWWWWWWWWWkk 133:knnnnnnnbbbiikkekkWWWWWeeinwnnnnnnwnnbbbbk 178:kbbbppnnnnk 216:kkpippbbk 230:kkk 236:kbbbbnnnk
+px 73 81:kknnniiiiinnnnnnniiieeeeeWWWk 134:kknnnnipbieekkikkWWWWWeWewnnnnkknnnwippnkkkknppiiiinkk 217:knniipnkkkkkkWWek 235:kkniiinnk
+px 74 83:kknnppinnnnnnnnppiieeieekk 136:knnniiieWeWWWWWWWWWWWWipnkkk 166:knniiiinnnnnnniiipnnk 218:knnpinniWWWWWWWkknnnwpnnnk
+px 75 84:knnnnnnnnnnnkknnpppiikk 137:kknppieWWWWWWWWWWWWWeppk 167:kknppinnnnnnnpppnnnk 219:knnnniWWWWWWWWenwwnnnnwnk
+px 76 85:knnnnnkkkik 98:knkppkik 138:knnnieeWWWWWWWWWWWWeik 168:knnnnnnnnnnknnnkkk 220:knkkpeWWWWWWWennnkkkkwnk
+px 77 86:kkkkk 92:k 94:kek 99:k 101:kk 104:k 139:knnpiieWWWWWWWWWWWek 169:kkknkkkkkk 180:kkk 221:k 224:kieWWWWWWinkk 240:kwnk
+px 78 91:kikkWk 139:kikpppeeWWWWWWWWWWek 172:k 225:kkkWWWWeik 240:knnk
+px 79 91:keeWk 136:kkkek 142:kkkkkeWWWWWWWWWk 228:kWWWeek 237:k 240:knnk
+px 80 92:kkk 135:kieWWk 147:kkkkkWkikk 229:kkkkk 236:kWkkbiink
+px 81 136:kkkk 152:k 154:kek 235:kWWkkbipnk
+px 82 154:kWkkkk 236:kkWibipnk
+px 83 155:kWeeik 237:kiinbink
+px 84 156:kkkk 238:knnnpnnk
+px 85 239:knnnnk
+px 86 240:knnnk
+px 87 241:kkk
+dots 1745 shade 214 rows 890 68
+state knit4 t 16 next 0 strike 0 fray 0 dim 0 him 60 80
+link 0 tight 0 gap 0 glow 0 age 0 : 68,80,22 70.77,79.34,17.87 73.44,78.69,14.26 76.34,77.98,10.88 79.53,77.23,7.81 83.04,76.45,5.18 86.87,75.65,3.1 90.99,74.85,1.68 95.28,74.04,0.98 99.63,73.23,0.95 103.94,72.4,1.6 108.07,71.56,3.02 111.92,70.73,5.14 115.47,69.93,7.78 118.73,69.19,10.79 121.8,68.48,14
+link 1 tight 0 gap 16 glow 0 age 0 : 121.8,68.48,14 125.18,67.89,11.13 128.4,67.32,8.66 131.75,66.74,6.44 135.24,66.14,4.54 138.89,65.55,3.06 142.68,65.05,2.08 146.55,64.77,1.69 150.41,64.81,1.91 154.1,65.16,2.81 157.46,65.71,4.46 158.01,65.21,6.03 156.16,63.9,4.7 159.16,63.42,7.03 160.84,63.94,10.46 162.28,64.43,14
+tail 2 tight 0 gap 0 glow 0 age 0 : 162.28,64.43,14 163.77,65.35,12.48 165.13,66.2,11.21 166.51,67.08,10.08 167.91,67.97,9.07 169.3,68.86,8.15 169.51,69.61,7.82 170.8,70.57,7.07 172.11,71.54,6.33 173.39,72.54,5.66 174.63,73.54,5.03 175.87,74.51,4.51 177.14,75.44,4.12 178.5,76.33,3.85 180,77.11,3.82 181.61,77.86,3.87
+dead 2 tight 0 gap 0 glow 0 age 2 : 211.37,85.52,14.1 210.88,85.44,12.14 210.47,85.37,10.58 210.05,85.3,9.07 209.62,85.23,7.6 209.2,85.15,6.18 208.8,85.09,4.81 208.44,85.03,3.47 208.15,85,2.16 207.98,85,0.88 209.24,85.08,0.6 210.52,85.25,0.6 211.57,85.59,0.6 212.2,85.84,0.6 213.16,86.12,0.6 214.42,86.41,0.6
+dead 2 tight 0 gap 0 glow 0 age 2 : 211.37,85.52,14.1 210.21,85.44,12.29 209.13,85.35,10.73 207.98,85.25,9.28 206.78,85.13,7.93 205.56,85.02,6.66 205.8,86.22,6 204.7,86.22,5.3 203.52,86.14,4.78 202.27,86.01,4.35 200.91,85.75,4.18 199.48,85.44,4.05
+shade 64 158:ggg
+shade 65 156:ggg 160:ggg
+shade 66 139:gggggggggggggggggggg 163:gg
+shade 67 133:ggggggg 156:ggg 164:gg
+shade 68 128:gggggg 166:gg
+shade 69 122:gggggg 167:ggg
+shade 70 118:ggggg 169:g
+shade 71 113:ggggg 170:g
+shade 72 109:ggggg 171:gg
+shade 73 104:ggggg 172:gg
+shade 74 99:ggggg 173:gg
+shade 75 93:gggggg 175:g
+shade 76 88:gggggg 176:gg
+shade 77 83:ggggg 178:g
+shade 78 78:gggggg 179:ggg
+shade 79 74:ggggg 181:gg
+shade 80 70:ggggg
+shade 81 68:ggg
+shade 86 199:g 206:gggggg
+shade 87 200:ggggggg 211:gggg
+px 43 133:kk 158:kk
+px 44 132:kiik 157:kiik
+px 45 131:kiWk 156:kWik
+px 46 131:kWWk 156:kWk
+px 47 130:kWWk 155:kWWk
+px 48 129:kkiik 154:kibbkkkkk
+px 49 128:kbWik 155:kWbbbbbbk
+px 50 124:kk 127:kkniik 156:kknbpinbk
+px 51 123:kbbkbnikk 158:kkninnbk
+px 52 119:kk 122:kbbbbnnk 160:kknnbbk
+px 53 118:kbbkiinnnnk 162:knnbk
+px 54 117:kbbbipnnnnk 162:knnnbk
+px 55 117:kbbinnnkkk 163:knnbbkk
+px 56 69:kkk 118:kbnnnnnk 163:knnnbbbk
+px 57 68:kbbbk 117:kbbipnnnk 164:kniibbk
+px 58 67:kiibbbk 116:kbbnnnnnk 164:knnppbbk
+px 59 66:kpiiibbbk 115:kbbnnnkkk 164:knnpipbnk
+px 60 65:knnpiibbk 114:kbbnnnk 165:knnpinnk
+px 61 65:knnnpibbkk 111:kkkbbbnnk 166:kbbipnk
+px 62 66:knnnnnbbbk 110:kbbbbbnnk 166:kbbinbk
+px 63 67:knnnnnbbk 77:k 109:kkbbibnnk 167:kbbnbk
+px 64 68:kkknnnbbkbkk 108:kbbbbiink 168:kknnbk
+px 65 71:knnnbbbbbk 108:kbbiiipnnk 170:knnbk
+px 66 72:knnnibbbbk 107:kkbiiipnnnk 171:knnbk
+px 67 73:knpiibbbk 105:kkbbbiipnnnk 171:knnbk
+px 68 73:knnpiiibbk 99:kkkkkkbbbbnnpnnnk 172:knnbkkk
+px 69 73:knnnpinbbbkkk 87:kkkk 97:kkbbbbbbbbpnnnknnk 173:knnbbbk 209:k
+px 70 74:knnnnnnnbbbbkbbbbk 96:kbbbbbbbbbnnnkk 112:kk 174:knibbbk 208:kbkk
+px 71 75:knnnnnnnnbbbbbbbkkkkkbbbbiiippnnnk 173:knniiibbk 208:kbbnkk
+px 72 76:kkkkknnnnniiiiibbbbbbbiiiiinnnkk 174:knnniibkk 207:kbbnnwwk
+px 73 81:kkknniiiippppppnpiiiinnkk 175:kknnipbbkk 206:kbbbnwwwk
+px 74 84:knnnppnnnnnnnnnnnnnnk 177:knnnnpnikk 206:kbbnnwwwk
+px 75 84:knnnnnnkkkkkkknnnnnk 178:kkkkniWWWk 206:kbbnwwwwk
+px 76 85:kkknnnk 98:kkkkk 182:kkkWk 206:kbnwwwwk
+px 77 88:kkk 184:kWk 205:kbnwbwkk
+px 78 185:k 200:k 203:kkbnwbbwk
+px 79 195:k 199:kbkkbkbwkbnwk
+px 80 194:knkkkkbbbbbbnkbwwk
+px 81 195:knnnnnnnnnnwkbwk
+px 82 194:knkknnnnnnwwkbnwkkk
+px 83 195:k 198:kwwwwwwkkbnbbbbk
+px 84 199:kkkkwkkbnnnnnbkkk
+px 85 203:k 205:kwwwwnnnnbbkk 219:k
+px 86 206:kwwwwwwwwnnnknk
+px 87 207:kkkkkkkkknnnk
+px 88 216:kkknk
+px 89 219:k
+dots 1004 shade 156 rows 530 38
+state knit13 t 25 next 0 strike 0 fray 0 dim 0 him 60 80
+link 0 tight 0 gap 0 glow 0 age 0 : 68,80,22 70.73,79.33,17.85 73.38,78.68,14.23 76.29,78,10.85 79.5,77.3,7.8 83.03,76.58,5.19 86.88,75.84,3.11 91,75.07,1.69 95.28,74.27,0.98 99.63,73.42,0.95 103.92,72.53,1.62 108.04,71.62,3.07 111.88,70.75,5.18 115.44,69.93,7.81 118.71,69.18,10.8 121.8,68.48,14
+link 1 tight 0 gap 7 glow 0 age 0 : 121.8,68.48,14 123.66,68.23,10.79 125.54,67.99,8.02 127.72,67.75,5.51 130.28,67.53,3.41 133.21,67.32,1.88 136.39,67.12,1.02 139.69,66.9,0.74 143.01,66.66,0.82 146.3,66.35,1.38 149.41,65.98,2.64 152.29,65.59,4.45 154.97,65.22,6.59 157.5,64.91,8.94 159.93,64.65,11.44 162.28,64.43,14
+tail 2 tight 0 gap 0 glow 0 age 0 : 162.28,64.43,14 162.12,64.45,11.82 162,64.48,10.1 161.89,64.52,8.43 161.81,64.59,6.8 161.79,64.72,5.24 161.87,64.95,3.75 162.12,65.35,2.36 162.65,66.05,1.24 163.49,67.07,0.73 164.34,68.18,0.62 165.07,69.36,0.6 165.55,70.65,0.6 165.63,71.78,0.6 166.25,71.83,0.6 167.55,71.84,0.6
+dead 2 tight 0 gap 0 glow 0 age 11 : 211.37,85.52,14.1 211.42,85.48,12.17 211.46,85.45,10.76 211.5,85.43,9.39 211.56,85.41,8.06 211.62,85.4,6.79 211.68,85.4,5.57 211.74,85.41,4.41 211.78,85.43,3.31 211.78,85.45,2.26 211.63,85.46,1.27 210.85,85.34,0.69 211.37,85.55,0.6 212.25,85.87,0.6 213.2,86.14,0.6 214.15,86.37,0.6
+dead 2 tight 0 gap 0 glow 0 age 11 : 211.37,85.52,14.1 211.8,85.8,11.95 212.16,86.02,10.27 212.52,86.25,8.65 212.91,86.51,7.1 213.31,86.79,5.61 213.71,87.13,4.19 214.06,87.56,2.86 214.29,88.2,1.64 214.24,89.31,0.84 213.89,90.6,0.63 213.05,91.64,0.6
+shade 65 162:g
+shade 66 153:gggggggggg
+shade 67 145:ggggggggg 162:gg
+shade 68 131:ggggggggggggggg 163:gg
+shade 69 122:ggggggggg 164:g
+shade 70 118:ggggg 165:g
+shade 71 113:ggggg 165:g
+shade 72 109:ggggg 166:g
+shade 73 104:gggggg 166:ggg
+shade 74 100:ggggg
+shade 75 94:gggggg
+shade 76 89:gggggg
+shade 77 83:gggggg
+shade 78 79:ggggg
+shade 79 74:ggggg
+shade 80 70:ggggg
+shade 81 68:ggg
+shade 86 211:gg
+shade 87 211:gggg
+shade 88 213:gg
+shade 89 214:g
+shade 90 214:g
+shade 91 214:g
+shade 92 213:gg
+shade 93 213:g
+px 44 150:k
+px 45 149:kik
+px 46 150:kik
+px 47 150:kiik
+px 48 133:k 151:kbbk 160:kk
+px 49 132:kik 152:kbbkk 159:kbbkk
+px 50 131:kWik 153:kbbbkkbbpiik
+px 51 130:kWWk 154:kibbbbbpiink
+px 52 119:kk 124:k 129:kbWik 155:knpbbbpipnk
+px 53 118:kbbkkkbk 128:kbWik 156:kknnbpipnk
+px 54 117:kbbbiipbbkkpWiik 158:kkkbnnk
+px 55 117:kbbnniibbkbniik 160:kbnnk
+px 56 69:kkk 118:kbnnnnnnnnnik 160:kbnk
+px 57 68:kbbbk 117:kbbnnnnnnnnkk 160:kbnk
+px 58 67:kiibbbk 116:kbbpnnnnkkkk 160:kbnk
+px 59 66:kpiiibbbk 115:kbbpnnkkk 160:kbnk
+px 60 65:knnpiibbk 114:kbbpnnk 160:kbnk
+px 61 66:knnpibbk 111:kkkbbbnnk 160:kbnk
+px 62 66:knnnnpbbk 110:kbbbbpnnk 160:kbnnk
+px 63 67:knnnnpbbk 109:kbbbibnnk 159:kbiipnk
+px 64 68:kkknnpbbkkk 108:kbbbbiink 159:kbbipnk
+px 65 71:knnpbbbbkk 108:kbbiiipnk 159:kbbiinbk
+px 66 72:knnpibbbbk 107:kkbiiipnnnk 160:kbbiibbk
+px 67 73:kniiibbbk 106:kbbbiipnnnk 160:kbnpiibk
+px 68 73:knnpiiibkk 100:kkk 104:kkbbbnnpnnnk 161:knnnnk
+px 69 73:knnnpipbbbkk 87:kkkk 97:kkkbbbkbbbbnnnknkk 162:knbnnk
+px 70 74:knnnnnnbbbbkkbbbbk 96:kbbbbbbbbbnnnkk 112:k 163:kknbkkkk 210:kkk
+px 71 75:knnknnnnnbbbbbbbkkkkkkkbbibinnnnnk 164:knnnnnikk 209:kbnwkk
+px 72 76:kk 79:kknnnnniiiibbbbbbbbiiiiinnnkk 165:knnniWWWk 208:kbbnnwwk
+px 73 81:kknnniiiinnnnnnnniiiinnkk 166:kkkkkkWk 208:kbbnnwwk
+px 74 83:kknnpppnnnnnnnnppnnnnk 172:k 208:kbbnnwwk
+px 75 84:knnnnnnkkkkkkknnnnnk 208:kbbbnwwk
+px 76 85:kknnnnk 98:knkkk 208:kbbbnwwk
+px 77 87:kkkk 99:k 209:kbbnwk
+px 78 210:kbbwk
+px 79 210:kbbwk
+px 80 210:kbbnwk
+px 81 210:kbbnwk
+px 82 210:kbwbwk
+px 83 209:kkbwbnwk
+px 84 208:kbbnbbnwk
+px 85 208:kbnnnbnwkk 219:k
+px 86 209:kwwwbnwwnknk
+px 87 210:kkbbnwwnnk
+px 88 211:kbbnwwknk
+px 89 211:kbbnwwkk
+px 90 211:kbbnwwk
+px 91 212:knnwk
+px 92 211:knnwwk
+px 93 210:knnkkk
+px 94 209:knnnk
+px 95 210:knk
+px 96 211:k
+dots 907 shade 131 rows 527 32
+state knit22 t 34 next 0 strike 0 fray 0 dim 0 him 60 80
+link 0 tight 0 gap 0 glow 0 age 0 : 68,80,22 70.72,79.35,17.84 73.39,78.73,14.22 76.31,78.1,10.86 79.55,77.45,7.83 83.09,76.78,5.22 86.94,76.06,3.13 91.04,75.28,1.69 95.32,74.43,0.98 99.64,73.51,0.96 103.92,72.56,1.64 108.03,71.61,3.08 111.88,70.71,5.18 115.44,69.89,7.79 118.72,69.16,10.79 121.8,68.48,14
+link 1 tight 0 gap 0 glow 10 age 0 : 121.8,68.48,14 124.1,68.21,11 126.3,67.97,8.48 128.7,67.73,6.2 131.34,67.5,4.24 134.21,67.27,2.67 137.28,67.03,1.57 140.49,66.78,1.01 143.74,66.5,0.99 146.96,66.2,1.55 150.04,65.87,2.71 152.9,65.53,4.39 155.54,65.22,6.45 157.95,64.92,8.8 160.17,64.67,11.35 162.28,64.43,14
+tail 2 tight 0 gap 0 glow 0 age 0 : 162.28,64.43,14 162.29,64.45,11.95 162.31,64.47,10.3 162.35,64.51,8.7 162.41,64.56,7.15 162.49,64.63,5.65 162.57,64.72,4.2 162.65,64.83,2.81 162.71,65.03,1.47 162.71,66.09,0.64 163.29,67.31,0.6 164.01,68.43,0.6 164.7,69.58,0.6 165.23,70.81,0.6 166.05,71.75,0.6 167.34,71.75,0.6
+dead 2 tight 0 gap 0 glow 0 age 20 : 211.37,85.52,14.1 211.42,85.54,12.23 211.46,85.56,10.97 211.51,85.59,9.75 211.56,85.62,8.57 211.61,85.66,7.45 211.65,85.69,6.38 211.69,85.73,5.36 211.7,85.77,4.4 211.71,85.8,3.48 211.71,85.83,2.63 211.72,85.85,1.82 211.79,85.86,1.06 212.4,85.91,0.62 213.12,86.11,0.6 213.85,86.3,0.6
+dead 2 tight 0 gap 0 glow 0 age 20 : 211.37,85.52,14.1 211.43,85.65,12.12 211.48,85.75,10.67 211.55,85.86,9.26 211.64,86,7.91 211.76,86.15,6.61 211.89,86.32,5.37 212.03,86.52,4.2 212.2,86.74,3.08 212.41,87.02,2.05 212.71,87.4,1.12 213.33,88.07,0.67
+shade 65 162:g
+shade 66 153:ggggggggggg
+shade 67 144:gggggggggg 163:g
+shade 68 132:gggggggggggg 163:g
+shade 69 122:gggggggggg 164:g
+shade 70 117:gggggg 164:g
+shade 71 113:ggggg 165:g
+shade 72 109:ggggg 165:gg
+shade 73 104:ggggg 166:gg
+shade 74 100:ggggg
+shade 75 95:gggggg
+shade 76 90:gggggg
+shade 77 85:ggggg
+shade 78 80:gggggg
+shade 79 75:ggggg
+shade 80 70:ggggg
+shade 81 68:ggg
+shade 87 211:gggg
+shade 88 212:gg
+shade 89 213:g
+px 48 160:kk
+px 49 159:kiikkk
+px 50 159:kbpipnk
+px 51 159:kbpipnk
+px 52 119:kk 123:kk 158:kkbpipnk
+px 53 118:kbbkkWik 157:kiibpipnk
+px 54 117:kbbbiWWWik 157:kWWbpinnk
+px 55 117:kbbiWWWWik 154:kkkiWWibpnk
+px 56 69:kkk 118:kbiiWWWik 153:kiiiWWWibpnk
+px 57 68:kbbbk 117:kbbiiiWWWik 152:kiiWWWiikbpnk
+px 58 67:kiibbbk 116:kbbpnnniiWWik 130:k 151:kiiWWWWikkbbnk
+px 59 66:kpiibbbbk 115:kbbpnnkkkiWWWikik 150:kiiWWWWWik 161:kbnk
+px 60 65:knnpiibbk 114:kbbnnnk 124:kiWWWiiikk 150:kkWWWWWiik 161:kbnk
+px 61 66:knnpibbk 111:kkkbbbnnk 125:kiWWWWWiik 149:kiiWWWWiik 161:kbnk
+px 62 66:knnnnnbbk 110:kbbbbnnnk 126:kiWWWWWWik 141:kkkk 147:kkiWWWWWiik 161:kbnkk
+px 63 67:knnnnnbbk 109:kbbbibnnk 126:kiiWWWWWiikkkkkiiiikkiiWWWiiiik 160:kbiinnk
+px 64 68:kkknnnbbkkk 108:kbbbbiink 127:kiiWWWWWWWiiiiWWWWWWWWWWiikkk 160:kbiinnk
+px 65 71:knnnbbbbkk 107:kbbbiiipnk 128:kiiiWWWWWWWWWWWWWWWWWiikk 160:kbiinnk
+px 66 72:knnpibbbbk 107:kbbiiinnnnk 129:kkiiiiiiWWWWWWWWWiiikk 160:kbiipbk
+px 67 73:kniiibbbk 106:kbbbiipnnnk 131:kkkkkiiiiWWWiiikkk 160:kbbiibnk
+px 68 73:knnpiiibkk 100:kk 104:kkbbnnnpnnnk 136:kkkkiiiiiik 160:kbnpink
+px 69 73:knnnpipbbbkk 87:kkk 97:kkkbbkkbbbnnnnknkk 140:kkkkkk 161:knbbnbk
+px 70 74:knnnpnpbbbbkkbbbk 96:kbbbbbbbbbnnnkk 112:k 162:kkbnbkkk 210:kk
+px 71 75:knnnnnnpbbbbbbbbkkkkkkkbbbbbnnnnnk 164:knnnnik 172:k 209:knnk
+px 72 76:kkkkknnnppiiibbbbbbbbbiiiiinnnkk 165:kknniWkWk 208:knknnkk
+px 73 81:kknnniiiiibbbbnnniiipnnkk 167:kkkWWk 209:knnkkk
+px 74 83:kknnppinnnnnnnnppnnnnk 170:kWk 208:knnkk 214:k
+px 75 84:knnnnnnnnnnnkknnnnnk 171:k 208:knknnkk
+px 76 85:knnnnnkkkkk 98:knkkk 208:knnnkkk
+px 77 86:kkkkk 99:k 208:knnnkk
+px 78 209:kkkk
+px 79 210:knk
+px 80 211:kkk
+px 81 211:knk
+px 82 211:knk
+px 83 210:knk 215:k
+px 84 211:knkknk
+px 85 212:kknkk
+px 86 211:knnkknk
+px 87 210:knknkkk 218:k
+px 88 210:knknnk 217:knk
+px 89 211:k 213:knk 218:k
+px 90 214:knk
+px 91 214:kk
+px 92 213:knk
+px 93 214:k
+dots 1033 shade 122 rows 540 27
+== tongue, veins
+tongue way 0 L 60 H 7.15 life 13 sd 7 k 0 dots 316 rows 108
+px -13 11:kkk
+px -12 9:kkiiik
+px -11 6:kkkeeeeeikk 29:kk
+px -10 2:kkkkeeeeeeeeeeikk 27:kkiWkk
+px -9 -2:kkkkeeeeeWWWWWWWeeeeik 25:kkieWWWik
+px -8 -3:keeeeeWWWWWWWWWWWWWWeeek 22:kkkeeeWWiWWik
+px -7 -4:kWWWWWWWWWWWWWWWWWWWWWWeekieeWWWeikkiWk
+px -6 -4:kWWWWWWWWWWWWWWWeWWWWWWWWeWWWWWekk 32:kk
+px -5 -4:keWWWWWWWWWWWWeeeeeeWWWWWWWWWWek
+px -4 -3:kkeWWWWWWWWWeeeeieeeWWWWWWWWek
+px -3 -1:keeWWWWWeeeekkiiiieeWWWWWek
+px -2 0:kkeeeeeekkk 13:kkkkkieeWeik
+px -1 2:keekkk 18:kkiekk
+px 0 3:kk 20:kk
+tongue way 0 L 60 H 7.15 life 13 sd 7 k 2 dots 680 rows 226
+px -14 9:kkkk 28:kk
+px -13 7:kkiiiikk 26:kkiik 47:k
+px -12 4:kkkiieeeiiikkk 23:kkkieeeik 46:kik
+px -11 0:kkkkiieeeeeeeeeiiikk 21:kkiieeeeWeikk 44:kkieikk
+px -10 -3:kkkiiieeeeeeWWWWWeeeeiikieeeeeWWWWeeik 43:kieWWWeik
+px -9 -7:kkkkiiieeeeeeeWWWWWWWWWeeeeeeeeeeWWWWWWWeikk 41:kkieWWWWWeik
+px -8 -8:kieeeeeeeeeeeeWWWWWWWWWWWeeeeeeeeWWWWWWWWWWeik 39:kkieWWWWWWWWeik
+px -7 -8:kWWWWWWWWWWWWWWWWWWWWWWWWWeeeeeWWWWWWWWWWWWWeikieWWWWWWeeWWWeik 60:k
+px -6 -8:kWWWWWWWWWWWWWWWWWWWWWWWWWWWeWWWWWWWWeWWWWWWWWeWWWWWWWekieWWWeik 59:kik
+px -5 -7:keeWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWeeeeeWWWWWWWWWWWWeik 48:kkieWWeikkkeik
+px -4 -6:kkeeWWWWWWWWWWWeeeeeWWWWWWWWWWeeeeeiieeeeWWWWWWWWeik 50:kkieWeiiekk
+px -3 -4:kkeeeeWeeeeeeeeeeeeeeeeeWeeeeeeeikkiiieeWWWWWeikk 52:kkieeek
+px -2 -2:kkieeeeeeeeiikkiieeeeeeeeeeeeik 31:kkkkieeWeeik 54:kkik
+px -1 0:kkiiiiiiikk 13:kkiieeeeeeeeikk 35:kkieikk 56:k
+px 0 2:kkkkkkk 15:kkiieeeiikk 37:kkk
+px 1 17:kkiiikk
+px 2 19:kkk
+tongue way 0 L 60 H 7.15 life 13 sd 7 k 5 dots 558 rows 209
+px -13 8:kkkk
+px -12 6:kkiiiikk 25:kkkkk 45:kk
+px -11 4:kkiiiiiiiikkk 23:kkpiiipk 43:kkiik
+px -10 2:kkiiiiiiiiiiiiikkkkkkiiiiiiiik 40:kkkiiiiikk 62:kk
+px -9 -5:kkkkkkkiiiieeeeeiiiiiiiiiiiiieeeeeiikkkkk 38:kkpiiieeeiiik 60:kkiWk
+px -8 -6:kiiiiiiieeeeeeWWWeeeiiiiiiiieeeWWWWeeiiiipkkiiieeeWeeeeiik 59:kieek
+px -7 -5:keeeeeeWWWWWWWWWWWWeeiiiieeeWWWWeeWWeeiiiiiieeWWWeiiieeeikk 57:kkiWek
+px -6 -4:kkWWWWWWWWWWWWWWWWWWeeeeeWWWWeeiiieeWeeiiieWWWWeipkiieWWeikkkieWek
+px -5 -2:kkWWWWWWeeeeeeeeeWWWWWWWWeeiiiiiiieWWWeWWWWeiikk 47:kiieWWeiiiWWik
+px -4 0:kkkkkeiiiiiiiieeeeWWeeeiiiikkppkiieWWWWWeipk 48:kkiiWWWeWWik
+px -3 5:kiikkkiiiiiiieeiiiiikk 29:kk 32:kpieWWeiikk 50:kpieWWeik
+px -2 6:kk 11:kkkiiiiiiiipkk 33:kpiiiiik 51:kkieepk
+px -1 14:kkkiiikkk 34:kkiipk 53:kkkk
+px 0 17:kkk 36:kkk
+tongue way 0 L 60 H 7.15 life 13 sd 7 k 9 dots 175 rows 117
+px -11 43:k
+px -10 40:kkkpkk 60:kkk
+px -9 38:kkppiiipk 59:kpiik
+px -8 17:k 36:kkppiieiiipkk 57:kkipkkpk
+px -7 16:kik 32:kkkkppiieiippiiipkk 55:kkpipk 63:k
+px -6 17:k 31:kipppiieeipkkkkpieipk 53:kkpiepk
+px -5 31:kiiiiieiipk 46:kkpeipkpieepk
+px -4 32:kiieiippk 48:kpieiiWikk
+px -3 32:kpiippkk 49:kkiWeik
+px -2 33:kppkk 51:kppk
+px -1 34:kk 52:kk
+tongue way -30 L 52 H 4.68 life 12 sd 7 k 0 dots 179 rows 81
+px -22 23:k
+px -21 22:kWk
+px -20 21:kiik
+px -19 21:kWk
+px -18 20:keWk
+px -17 19:keWek
+px -16 9:kkkkkkkkkkiWWk
+px -15 8:keeeWWWWWWWWWWk
+px -14 6:kkeWWWWWWWWWWWWik
+px -13 5:kieWWWeeeeeeeeeWk
+px -12 4:keeWWWikkkkkkkkkk
+px -11 3:keWWWWek
+px -10 2:keWWWWWk
+px -9 1:keWWWWWek
+px -8 -1:kkeWWWWWek
+px -7 -2:keWWWWWWWek
+px -6 -3:keWWWWWWWek
+px -5 -4:kWWWWWWWWek
+px -4 -3:keekkkkkk
+px -3 -2:kk
+tongue way -30 L 52 H 4.68 life 12 sd 7 k 2 dots 413 rows 193
+px -34 38:kkkkk
+px -33 37:kiWeiikkk
+px -32 37:keWWWWWWek
+px -31 36:kiWWkkkkkk
+px -30 36:keWek
+px -29 35:kiWWik
+px -28 35:keWWk
+px -27 34:kiWWek
+px -26 23:kkkkk 34:keWWk
+px -25 22:kiiiiikkkkkkiWWek
+px -24 21:kiWeeeeeeeeeieWWik
+px -23 20:kieWWWWWWWWWWWWWek
+px -22 20:keWWWWWWWeeeeeWeik
+px -21 19:kieWWWeeiiiiiiiiik
+px -20 19:keWWWeikkkkkkkkkk
+px -19 18:kieWWWik
+px -18 18:keWWWek
+px -17 8:kkkkkkkkkkiWWWeik
+px -16 6:kkiiieeeiiiieWWeik
+px -15 5:kieeWWWWWWWWWWWeik
+px -14 4:kieeWWWWWWWWWWWWik
+px -13 3:kieeWWWWWWWWWWeeek
+px -12 3:kieWWWWWWWeeeiiik
+px -11 2:kieWWWWWeeeiiikkk
+px -10 1:kieeWWWWeiikkkk
+px -9 1:kieWWWWeikk
+px -8 -1:kkieWWWWeik
+px -7 -3:kkeeWWWWWeik
+px -6 -5:kkeeWWWWWWeik
+px -5 -6:kieWWWWWWeeik
+px -4 -7:kiWWWWWeeeekk
+px -3 -6:kWeeiikkkk
+px -2 -5:kkkkk
+tongue way -30 L 52 H 4.68 life 12 sd 7 k 5 dots 330 rows 179
+px -33 37:kkkkk
+px -32 36:kpiiipkkkkkk 49:k
+px -31 36:kiiiieeWWWeikik
+px -30 35:kieikkkkkkkpieWk
+px -29 35:kiek 46:kkkk
+px -28 34:kiWik
+px -27 33:kpeWpk
+px -26 33:kiWik
+px -25 32:kiWWik
+px -24 22:kkkkkkkkkkkeWek
+px -23 21:kiiiiiiiiiiiWWik
+px -22 20:kieeeeeeWWWWWWik
+px -21 19:kieWeiiiiiiiiiipk
+px -20 18:kieeeikkkkkkkkkkk
+px -19 17:kiieWik
+px -18 17:kieWeik
+px -17 16:kieWeik
+px -16 13:kkkiieWiik
+px -15 7:kkkkkkiiiieWeik
+px -14 5:kkiiiiiieeeeWeik
+px -13 4:kiieeeeWWWWeeeik
+px -12 3:kiieWWWWeeeiiiipk
+px -11 2:kiieWWeeiiiikkkkk
+px -10 1:kiieWWeiiikkk
+px -9 0:kiieWWeiikk
+px -8 -1:kiieWWeiik
+px -7 -2:kiieWWekik
+px -6 -3:kieeWWkk 6:k
+px -5 -2:kkkkk
+tongue way -30 L 52 H 4.68 life 12 sd 7 k 9 dots 93 rows 59
+px -33 48:k
+px -32 47:kpk
+px -31 35:kkkkkkkkkkk 47:kek
+px -30 34:kpiiiiiiiippkpk
+px -29 34:kipkkkkkkkkppik
+px -28 33:kpik 45:kkk
+px -27 33:kipk
+px -26 32:kpik
+px -25 32:kipk
+px -24 31:kpik
+px -23 30:kpipk
+px -22 29:kkiik
+px -21 28:kiiipk
+px -20 29:kppk
+px -19 30:kk
+tongue way 90 L 40 H 8.12 life 14 sd 7 k 0 dots 221 rows 127
+px -9 -1:kkk
+px -8 -2:kWWWk
+px -7 -3:keWWWek
+px -6 -4:keWWWWWek
+px -5 -5:keWWWWWWek
+px -4 -6:keWWWWWWWeek
+px -3 -6:keWWWWWWWeek
+px -2 -6:keWWWWWWWeek
+px -1 -6:keeWWWWWWeek
+px 0 -5:keWWWWWWWek
+px 1 -5:keeWWWWWWek
+px 2 -5:kieeWWWWWeik
+px 3 -4:keeWWWWWeek
+px 4 -4:kieeWWWWeek
+px 5 -3:kieeWWWeeik
+px 6 -2:kkiWWWeik
+px 7 -1:keWWWik
+px 8 -1:keWWek
+px 9 -2:keWWWik
+px 10 -2:kWWWek
+px 11 -3:keWWWik
+px 12 -4:kiWWWek
+px 13 -4:kWWWek
+px 14 -5:keWWek
+px 15 -5:kWWik
+px 16 -4:kWek
+px 17 -3:kk
+tongue way 90 L 40 H 8.12 life 14 sd 7 k 2 dots 526 rows 294
+px -11 -1:kkkk
+px -10 -2:kWWWek
+px -9 -3:keWWWek
+px -8 -4:keWWWWeik
+px -7 -5:kieWWWWeeik
+px -6 -5:keWWWWWeeek
+px -5 -6:kieWWWWWeeek
+px -4 -7:kieeWWWWWeeeik
+px -3 -7:kieeWWWWWWeeik
+px -2 -7:kieeWWWWWWWeeik
+px -1 -8:kiieeeWWWWWWWeik
+px 0 -7:kieeeWWWWWWWeeik
+px 1 -7:kieeeWWWWWWWeeik
+px 2 -6:kieeWWWWWWWeeik
+px 3 -5:kieeWWWWWWeeiik
+px 4 -5:kieeWWWWWWeeeik
+px 5 -4:keeWWWWWWWeeik
+px 6 -4:keeWWWWWWeeiik
+px 7 -5:kieeWWWWWWeiik
+px 8 -5:keeWWWWWWeeik
+px 9 -6:kieeWWWWWWeeik
+px 10 -6:keeeWWWWWeeik
+px 11 -7:kieeeWWWWeeeik
+px 12 -8:kieeeeWWWeeeik
+px 13 -8:kieeeWWWeeeek
+px 14 -9:kieeieWWWeeeik
+px 15 -8:kieeieWWeeeek
+px 16 -7:keeeeWWWeeeik
+px 17 -7:kieeeWWWeeeek
+px 18 -6:kieeeWWWeeeik
+px 19 -5:keeeWWWWeeik
+px 20 -5:kieeeWWWWeeik
+px 21 -4:kieeWWWWWeik
+px 22 -3:kiieWWWWeeik
+px 23 -2:kiieWWWWeik
+px 24 -2:kieWWWWeik
+px 25 -2:kieWWWeik
+px 26 -2:keWWWeik
+px 27 -3:kieWWeik
+px 28 -3:keeWeik
+px 29 -4:kieWeik
+px 30 -5:kieWeik
+px 31 -5:kiWeik
+px 32 -6:kiWWik
+px 33 -5:kiWek
+px 34 -4:kiWik
+px 35 -3:kkk
+tongue way 90 L 40 H 8.12 life 14 sd 7 k 5 dots 408 rows 291
+px -11 1:kk
+px -10 0:keik
+px -9 0:keik
+px -8 -1:kWeik
+px -7 -2:kWWeik
+px -6 -2:kWWeik
+px -5 -2:kWWWeik
+px -4 -3:keWWWeik
+px -3 -4:kkeWWWeeik
+px -2 -5:kiieWWWeeiik
+px -1 -5:kiieWWWWeiik
+px 0 -4:kieWWWWeeiik
+px 1 -4:kieeWWWeeiik
+px 2 -4:kiieWWWeeiiik
+px 3 -3:kieWWWeiiiik
+px 4 -3:kieWWWeiiiik
+px 5 -4:kiieWWeeiiik
+px 6 -4:kiieWWeiiiik
+px 7 -4:kieeWWeiiik
+px 8 -5:kiieeWeiiiik
+px 9 -5:kiieWWeiiik
+px 10 -6:kiiieWeiiiik
+px 11 -6:kiieeWeiiik
+px 12 -6:kiieWeeiiik
+px 13 -6:kiieWeeiiik
+px 14 -6:kiieeWeeiik
+px 15 -5:kiieWWeiik
+px 16 -4:kieWWeeik
+px 17 -4:kiieWWeiik
+px 18 -3:kieWWWeik
+px 19 -3:kiieWWeiik
+px 20 -2:kiieWeiik
+px 21 -1:kiieeeipk
+px 22 -1:kiiWeiik
+px 23 -1:kieeiik
+px 24 -1:kiWeik
+px 25 -2:kieeik
+px 26 -2:kiWik
+px 27 -3:kiWeik
+px 28 -4:kieWik
+px 29 -5:kpeWik
+px 30 -5:keWeik
+px 31 -5:kiWWik
+px 32 -4:keWepk
+px 33 -4:kiWWik
+px 34 -3:kiWepk
+px 35 -2:kiWik
+px 36 -1:kpWk
+px 37 0:kk
+tongue way 90 L 40 H 8.12 life 14 sd 7 k 9 dots 187 rows 163
+px 4 2:k
+px 5 1:kik
+px 6 0:keik
+px 7 -1:keeik
+px 8 -2:kWeiik
+px 9 -2:keeipk
+px 10 -3:kWeeik
+px 11 -3:keeeipk
+px 12 -3:kiWeipk
+px 13 -3:kieeipk
+px 14 -3:kieeiipk
+px 15 -3:kpieeipk
+px 16 -2:kieeipk
+px 17 -2:kpieipk
+px 18 -1:kiieipk
+px 19 -1:kpieipk
+px 20 -1:kpieipk
+px 21 -1:kpiipk
+px 22 -2:kpieik
+px 23 -2:kpiipk
+px 24 -2:kiipk
+px 25 -3:kpiik
+px 26 -4:kpiipk
+px 27 -4:kiipk
+px 28 -5:kpeik
+px 29 -5:kpiipk
+px 30 -4:kpeik
+px 31 -3:kiipk
+px 32 -2:kiipk
+px 33 -1:kiik
+px 34 -1:kpepk
+px 35 0:kpik
+px 36 1:kppk
+px 37 2:kk
+veins big 0 fill 0 age 4 heat 0 t 7 dots 18
+px 1 -6:pp -2:iiii
+px 2 -4:iW -1:i 2:Wiip
+px 3 -1:W 6:p
+px 4 -2:i
+px 5 -2:i
+px 6 -2:p
+veins big 0 fill 0 age 60 heat 0 t 7 dots 36
+px 1 -7:iii -2:iiii
+px 2 -9:pi -4:iW -1:i 2:Wiii
+px 3 -12:pWp -1:W 6:ii
+px 4 -2:i 7:i
+px 5 -2:i 8:pp
+px 6 -2:i 10:Wp
+px 7 -1:i
+px 8 -1:i
+px 9 -1:p
+px 10 -2:p
+px 11 -2:W
+px 12 -3:p
+veins big 0 fill 0 age 60 heat 1 t 8 dots 36
+px 1 -7:WWW -2:WWWW
+px 2 -9:WW -4:WW -1:W 2:WWWW
+px 3 -12:WWW -1:W 6:WW
+px 4 -2:W 7:W
+px 5 -2:W 8:WW
+px 6 -2:W 10:WW
+px 7 -1:W
+px 8 -1:W
+px 9 -1:W
+px 10 -2:W
+px 11 -2:W
+px 12 -3:W
+veins big 0 fill 2 age 60 heat 0 t 9 dots 97
+px -7 -18:pppp
+px -6 -14:pi
+px -5 -12:i
+px -4 -12:iiiii
+px -3 -7:ii
+px -2 -5:i
+px -1 -5:ii
+px 0 -3:iii
+px 1 -7:iii -2:iiii
+px 2 -9:ii -4:iiii 2:iiii
+px 3 -17:pppiiiii -4:ii -1:i 6:ii
+px 4 -17:p -4:i -2:i 7:i
+px 5 -19:pp -5:i -2:i 8:ii
+px 6 -5:i -2:i 10:iiii
+px 7 -5:i -1:i 14:p
+px 8 -6:ii -1:i 15:p
+px 9 -8:ii -1:i 16:p
+px 10 -9:i -2:i 17:p
+px 11 -9:i -2:i
+px 12 -10:p -3:i
+px 13 -10:p -3:i
+px 14 -10:p -3:i
+px 15 -11:pp -3:p
+px 16 -12:p -3:p
+px 17 -2:p
+px 18 -3:p
+px 19 -3:p
+px 20 -4:p
+veins big 1 fill 3 age 60 heat 0 t 10 dots 203
+px -11 -27:ppppp
+px -10 -22:pp
+px -9 -21:p
+px -8 -20:pp
+px -7 -18:pppp
+px -6 -14:pp
+px -5 -12:p
+px -4 -12:ppppp
+px -3 -7:pp
+px -2 -5:p 23:ppp
+px -1 -5:pp 6:ppp 13:pppppp 21:pp 26:pppp
+px 0 -3:ppp 1:p 4:pp 9:pppp 19:pp
+px 1 -7:ppp -2:pppppp
+px 2 -9:pp -4:pppp 1:ppppp
+px 3 -17:pppppppp -4:pp -1:p 1:p 6:pp
+px 4 -17:p -4:p -2:p 1:p 7:p
+px 5 -25:pppppppp -5:p -2:p 1:p 8:pp
+px 6 -27:pp -5:p -2:p 1:p 10:pppp
+px 7 -29:pp -5:p -1:pp 14:p
+px 8 -6:pp -1:pp 15:p
+px 9 -8:pp -1:pp 16:p
+px 10 -9:p -2:p 1:p 17:pppp
+px 11 -9:p -2:p 1:p 21:pp
+px 12 -10:p -3:p 1:p 22:p
+px 13 -10:p -3:p 1:p 23:pp
+px 14 -10:p -3:p 1:p 25:pp
+px 15 -11:pp -3:p 0:p
+px 16 -13:pp -3:p 0:p
+px 17 -14:p -2:p 0:p
+px 18 -14:p -3:p 0:p
+px 19 -14:p -3:p 0:p
+px 20 -15:p -4:p 1:p
+px 21 -15:p -4:p 1:p
+px 22 -16:pp -4:p 1:p
+px 23 -18:pp -4:p 0:p
+px 24 -4:p 0:p
+px 25 -4:p 0:p
+px 26 -4:p 0:p
+px 27 -4:p 0:p
+px 28 -5:p 1:p
+px 29 -5:p 1:p

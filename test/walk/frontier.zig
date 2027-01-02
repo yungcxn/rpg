@@ -256,6 +256,7 @@ pub fn pack(key: anytype) Packed(@TypeOf(key)) {
 }
 
 fn bits_of(comptime T: type) comptime_int {
+    @setEvalBranchQuota(100_000);
     return switch (@typeInfo(T)) {
         .void => 0,
         .bool => 1,

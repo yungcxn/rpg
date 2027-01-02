@@ -4,6 +4,10 @@ pub const wade_back: f32 = -0.1;
 pub const wade_front: f32 = 0.3;
 pub const sword_behind: f32 = -0.5;
 pub const sword_front: f32 = 0.5;
+// Dreck's flat lies on the foe it is wiped on, whose feet stand up to this far below his
+pub const wiping: f32 = 26;
+// a wet streak over a foe and what it wears
+pub const wiped_on: f32 = 0.02;
 pub const carried: f32 = 0.1;
 pub const ripple: f32 = 0.2;
 pub const shot: f32 = 2;

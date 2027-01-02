@@ -9,6 +9,10 @@ const combat = @import("../../fight/combat.zig");
 const class = @import("../../fight/class.zig");
 const fight_weapon_reach = @import("../../fight/weapon/reach.zig");
 const player_look = @import("../../player/look.zig");
+const wield = @import("../../player/wield.zig");
+const reach_beats = @import("../../art/weapon/reach/beats.zig");
+const quick = @import("engine:quick.zig");
+const Dir = @import("engine:sheet/Strip.zig").Dir;
 const recipe = @import("recipe");
 const std = @import("std");
 const fixed = @import("engine:fixed.zig");
@@ -143,57 +147,160 @@ fn ring(level: u2) Game {
     return game;
 }
 
-test "reach: the held heavy rakes the light ones round into one annoying heap ahead" {
+test "reach: the rounds drive the light ones out, only the last blow makes annoying and calls" {
     var game = ring(2);
-    hold(&game, .heavy, combat.charge_full + 4, 0);
+    hold(&game, .heavy, combat.charge_full + 4, 1);
+    const Rounds = reach_beats.Rounds;
     const feet = fixed.to_float(game.player.feet_middle());
-    const spec = class.spec(.reach, .charged);
-    game.step(.empty);
-    var ticks: usize = 0;
-    while (game.player.mode_ticks < spec.windup + spec.active) : (ticks += 1) {
+    const before = game.mobs.hp[0];
+    while (game.player.mode_ticks < Rounds.windup + Rounds.blow_at) {
         game.step(.empty);
-        try t.expect(game.player.move == .charged and ticks < 200);
+        try t.expect(!game.runs.reach.flock.runs());
     }
-    for (0..3) |i| {
-        const middle = fixed.to_float(game.mobs.middle(i));
-        try t.expect(middle[0] > feet[0] + 12 and @abs(middle[1] - feet[1]) < 22);
-        try t.expectEqual(@as(u3, 2), annoying(&game, i));
-    }
-    const heap_x = fixed.float_of(game.mobs.middle(3)[0]);
-    try t.expect(heap_x < feet[0] and annoying(&game, 3) == 2);
-    for (0..combat.hop_wait + combat.back_hop_ticks + 2) |_| game.step(.empty);
-    try t.expect(fixed.to_float(game.player.feet_middle())[0] < feet[0] - 18);
+    const middle = fixed.to_float(game.mobs.middle(0));
+    try t.expect(feet[0] - middle[0] > 30 and game.mobs.hp[0] < before);
+    for (0..4) |i| try t.expectEqual(0, annoying(&game, i));
+    // who stands before him as it comes down has it
+    const ahead = fixed.from_floats(.{ feet[0] + 30, feet[1] });
+    game.mobs.pos[1] += ahead - game.mobs.middle(1);
+    for (0..6) |_| game.step(.empty);
+    try t.expectEqual(@as(u3, 2), annoying(&game, 1));
+    try t.expect(game.runs.reach.flock.runs());
 }
 
-test "reach: the raking body turns through every facing each round, then hops up and lands" {
+test "reach: a round strikes where the pole is drawn in that tick, on both sides of him" {
+    const Rounds = reach_beats.Rounds;
+    for ([_]Dir{ .right, .left, .up, .down }) |dir| for (0..Rounds.active) |tick| {
+        const passed: u32 = @intCast(tick);
+        if (!Rounds.at(passed).strikes) continue;
+        const now = wield.turning(dir, passed);
+        const box = Reach.swept(dir, passed, .{ 0, 0 }, 1);
+        const turn = std.math.degreesToRadians(@as(f32, @floatCast(now.degrees)));
+        const mirror: f32 = if (dir == .left) -1 else 1;
+        const along = quick.cos(turn) * mirror * 25 * @as(f32, @floatCast(now.share));
+        const left: f32 = @floatFromInt(box[0]);
+        const right: f32 = @floatFromInt(box[0] + box[2]);
+        try t.expect(along > left - 5 and along < right + 5);
+    };
+}
+
+test "reach: a bell on a foe calls the flock, a miss calls nobody" {
+    for ([_]u2{ 1, 2, 3 }, [_]usize{ 1, 3, 6 }) |level, count| {
+        var game = reach_at(test_util.big, 26, level);
+        press_lights(&game);
+        var rams: usize = 0;
+        for (&game.runs.reach.flock.rams) |*ram| rams += @intFromBool(ram.state != .none);
+        try t.expectEqual(count, rams);
+        const before = game.mobs.hp[0];
+        for (0..120) |_| game.step(.empty);
+        try t.expect(game.mobs.hp[0] < before);
+        try t.expect(!game.runs.reach.flock.runs());
+
+        var alone = reach_at(.grazer, 200, level);
+        press_lights(&alone);
+        try t.expect(!alone.runs.reach.flock.runs());
+    }
+}
+
+test "reach: after the first thrusts that hit they stand behind him, one he misses calls none" {
+    for ([_]usize{ 26, 200 }) |gap| {
+        var game = reach_at(test_util.big, @intCast(gap), 3);
+        var most: u8 = 0;
+        for (0..30) |i| {
+            game.step(if (i == 0) test_util.press(.attack) else .empty);
+            most = @max(most, game.runs.reach.flock.waiting.count);
+        }
+        try t.expectEqual(@as(u8, if (gap == 26) 3 else 0), most);
+        const waiting = &game.runs.reach.flock.waiting;
+        const feet = fixed.px_float(game.player.feet_middle());
+        for (0..most) |i| {
+            try t.expect(waiting.spot(@intCast(i))[0] < feet[0]);
+        }
+        for (0..60) |_| game.step(.empty);
+        try t.expectEqual(0, game.runs.reach.flock.waiting.ticks);
+    }
+}
+
+test "reach: the flock is heard at its own moments, a blow that met nobody only rattles" {
+    for ([_]struct { at: i32, rattles: usize, flocks: usize }{
+        .{ .at = 26, .rattles = 0, .flocks = 1 },
+        .{ .at = 200, .rattles = 1, .flocks = 0 },
+    }) |case| {
+        var game = reach_at(test_util.big, case.at, 2);
+        var rattles: usize = 0;
+        var flocks: usize = 0;
+        var butts: usize = 0;
+        for (0..140) |i| {
+            game.step(if (i == 0) test_util.press(.heavy) else .empty);
+            rattles += @intFromBool(game.sounds.contains(.reach_rattle_2));
+            flocks += @intFromBool(game.sounds.contains(.reach_flock_2));
+            butts += @intFromBool(game.sounds.contains(.reach_butt_2) or
+                game.sounds.contains(.reach_butt_2_b));
+        }
+        try t.expectEqual(case.rattles, rattles);
+        try t.expectEqual(case.flocks, flocks);
+        try t.expectEqual(case.flocks > 0, butts > 0);
+    }
+}
+
+test "reach: after the rounds one breath is still, then the ground breaks and all come" {
+    var game = reach_at(test_util.big, 200, 3);
+    const flock = &game.runs.reach.flock;
+    flock.call(game.make_scene(), .held, 2, 1);
+    for (0..19) |_| {
+        game.step(.empty);
+        try t.expect(!game.sounds.contains(.reach_thunder_3));
+        for (&flock.rams) |*ram| try t.expect(ram.state == .none or ram.state == .hidden);
+    }
+    game.step(.empty);
+    try t.expect(game.sounds.contains(.reach_thunder_3) and game.sounds.contains(.reach_tears2_3));
+    var heaps: usize = 0;
+    for (&flock.heaps) |*heap| heaps += @intFromBool(heap.ticks > 0);
+    try t.expect(heaps > 0);
+    for (0..300) |_| game.step(.empty);
+    for (&flock.heaps) |*heap| try t.expectEqual(0, heap.ticks);
+}
+
+test "reach: a flock keeps its way when the next one is called to another side" {
+    var game = reach_at(test_util.big, 200, 1);
+    const flock = &game.runs.reach.flock;
+    flock.call(game.make_scene(), .light, 0, 1);
+    for (0..10) |_| game.step(.empty);
+    const before = flock.rams[0].at;
+    game.player.dir = .up;
+    flock.call(game.make_scene(), .light, 0, 1);
+    game.step(.empty);
+    try t.expect(flock.rams[0].at[0] > before[0]);
+    try t.expectEqual(before[1], flock.rams[0].at[1]);
+}
+
+// the three lights, until the long one has struck
+fn press_lights(game: *Game) void {
+    for (0..200) |_| {
+        const done = game.player.move == .light3 and game.player.mode_ticks > 14;
+        if (done and game.player.mode == .attack) return;
+        game.step(if (game.tick % 4 == 0) test_util.press(.attack) else .empty);
+    }
+}
+
+test "reach: his body turns with the pole through every facing each round" {
     var game = ring(1);
     hold(&game, .heavy, combat.charge_full + 4, 1);
-    const spec = class.spec(.reach, .charged);
-    while (game.player.mode_ticks < spec.windup) game.step(.empty);
-    const Dir = @import("engine:sheet/Strip.zig").Dir;
-    const quarters = 4 * fight_weapon_reach.rake_rounds + 1;
-    var seen: [quarters]Dir = undefined;
+    const clockwise = [_]Dir{ .left, .up, .right, .down };
     var turns: usize = 0;
-    var highest: f32 = 0;
-    while (game.player.mode == .attack) : (game.step(.empty)) {
+    var last: ?Dir = null;
+    while (wield.facing(&game.player)) |_| : (game.step(.empty)) {
         const shown = player_look.shown_dir(&game.player);
-        if (turns == 0 or seen[turns - 1] != shown) {
-            try t.expect(turns < seen.len);
-            seen[turns] = shown;
+        if (last != shown) {
+            try t.expectEqual(clockwise[turns % 4], shown);
             turns += 1;
         }
-        const lift = game.player.hop_lift();
-        const hopping = spec.hopped(game.player.mode_ticks) != null;
-        try t.expectEqual(hopping, player_look.frame(&game.player) == 2);
-        highest = @max(highest, lift);
+        last = shown;
     }
-    try t.expectEqual(quarters, turns);
-    const clockwise = [_]Dir{ .right, .down, .left, .up };
-    for (seen, 0..) |dir, k| try t.expectEqual(clockwise[k % 4], dir);
-    try t.expect(highest > 5 and game.player.hop_lift() == 0);
+    try t.expect(turns >= 4 * fight_weapon_reach.rake_rounds);
 }
 
-test "reach: the rake whooshes once a round, each round higher" {
+test "reach: each round and the blow whoosh, each round higher" {
     var game = ring(1);
     hold(&game, .heavy, combat.charge_full + 4, 1);
     var whooshes: usize = 0;
@@ -204,7 +311,8 @@ test "reach: the rake whooshes once a round, each round higher" {
         last_pitch = whoosh.pitch;
         whooshes += 1;
     }
-    try t.expectEqual(fight_weapon_reach.rake_rounds, whooshes);
+    // the last blow has its own
+    try t.expectEqual(fight_weapon_reach.rake_rounds + 1, whooshes);
 }
 
 test "reach: the levelled run strides through its six frames, on along the facing unsteered" {
@@ -229,16 +337,6 @@ test "reach: the levelled run strides through its six frames, on along the facin
     try t.expect(game.player.move == .reach_run and ran_down);
     try t.expectEqual(at[0], game.player.pos[0]);
     try t.expect(strode & ~@as(u8, 1) != 0);
-}
-
-test "reach: the rake leaves a fresh light herd alive at every level" {
-    for ([_]u2{ 1, 2, 3 }) |level| {
-        var game = ring(level);
-        for (0..3) |i| game.mobs.hp[i] = game.mobs.row(i).hp;
-        const round = class.spec(.reach, .charged);
-        hold(&game, .heavy, combat.charge_full + 4, round.windup + round.active + 10);
-        for (0..3) |i| try t.expect(game.mobs.alive(i) and annoying(&game, i) > 0);
-    }
 }
 
 test "reach: annoying mobs heaped together go for each other, a lone one for the player" {

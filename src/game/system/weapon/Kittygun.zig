@@ -246,7 +246,8 @@ fn leaping(self: *Kittygun, scene: Scene) void {
         const facing = fixed.from_px(scene.player.dir.way());
         const spot = held_mouth(scene) + fixed.scale(facing, leap_reach);
         self.pos = fixed.toward(self.pos, spot, leap_speed);
-        if (@reduce(.And, self.pos == spot)) self.leap = .back;
+        self.prey = self.met(scene);
+        if (self.prey == null and @reduce(.And, self.pos == spot)) self.leap = .back;
         return;
     };
     if (!aim.alive(scene.mobs, prey)) {
@@ -259,6 +260,18 @@ fn leaping(self: *Kittygun, scene: Scene) void {
     self.leap = .rake;
     self.ticks = 0;
 }
+
+// its leap is seen from the hand, the prey it seeks from his feet: who stands past that, or comes
+// into its way, is what it lands on
+fn met(self: *const Kittygun, scene: Scene) ?aim.Prey {
+    const body = fight_shot.target(scene, fixed.box_about(self.pos, @splat(lands_on)), .empty);
+    return switch (body orelse return null) {
+        .mob => |i| .{ .mob = @intCast(i) },
+        .dummy => .dummy,
+        .object => null,
+    };
+}
+const lands_on = 10;
 
 fn claws_things(self: *const Kittygun, scene: Scene) void {
     const wide = 20;

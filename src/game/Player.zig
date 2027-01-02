@@ -366,6 +366,10 @@ pub fn update(self: *Player, raw_input: Input, solid: *const world_grid.Tiles.So
     self.since_roll +|= 1;
     self.since_run +|= 1;
     self.alien.step(self.alien_does(), self.mode_ticks);
+    const tugs = self.mode == .attack and self.move == .heavy;
+    if (self.form == .alien and self.alien.held.set == .nerve) {
+        self.alien.nerve.step(.{ raw_input.x, raw_input.y }, tugs);
+    }
     self.zombie.step(self.his_runs());
     self.zombie.door.step(self.door_sees());
     self.dragon.step(self.mode == .idle, self.tired);
@@ -673,7 +677,8 @@ fn attack_tick(self: *Player, input: Input, solid: *const world_grid.Tiles.Solid
         const from_here = switch (self.form) {
             .wolf => self.beast.holds(held_on orelse self.move),
             .zombie => self.fighter() != .arm or self.zombie.arm.drags(),
-            .human, .cyborg, .vampire, .pirate, .alien, .dragon => true,
+            .alien => self.alien.goes_into(held_on orelse self.move),
+            .human, .cyborg, .vampire, .pirate, .dragon => true,
         };
         if (held_on) |held| if (from_here) {
             self.follow(held);
@@ -710,6 +715,7 @@ fn beast_on(self: *Player, input: Input, solid: *const world_grid.Tiles.Solid) v
 fn alien_on(self: *Player, solid: *const world_grid.Tiles.Solid) void {
     if (self.form != .alien) return;
     if (player_form_alien.ahead(self)) |far| self.move_by(along(self.dir.way(), far), solid);
+    if (self.buffered == .heavy and self.alien.hears()) self.buffered = .none;
     self.alien.moves_on(self.move, self.landed, self.mode_ticks, self.gain);
 }
 
@@ -764,7 +770,9 @@ fn round_over(self: *const Player) bool {
         self.move,
         self.mode_ticks,
     );
-    if (self.form == .alien) return self.alien.round_over(self.move, self.mode_ticks);
+    if (self.form == .alien) {
+        return self.alien.round_over(self.move, self.mode_ticks, self.gain);
+    }
     return self.beast.round_over(self.mode_ticks, self.gain);
 }
 
@@ -1188,7 +1196,7 @@ fn begin(
     const asked = if (ripostes) opened orelse forced_move else forced_move;
     const chosen_move = if (asked) |move| self.whetted(move) else null;
     const chosen_spec = if (chosen_move) |move|
-        class.spec_at(self.fighter(), move, self.gain)
+        self.spec_at(move)
     else
         null;
     const roll_costs = 1;
@@ -1284,8 +1292,15 @@ fn carry_on(
     self.move_by(along(self.dir.way(), entry + gained), solid);
 }
 
+// what the alien holds makes his weapon's rows
+fn spec_at(self: *const Player, move: combat.Move) combat.Spec {
+    const own = class.spec_at(self.fighter(), move, self.gain);
+    if (self.form != .alien) return own;
+    return self.alien.fitted(own, move, self.gain, player_form_alien.facing(self));
+}
+
 pub fn spec(self: *const Player) combat.Spec {
-    var move_spec = class.spec_at(self.fighter(), self.move, self.gain);
+    var move_spec = self.spec_at(self.move);
     if (!self.niche.hops_back) move_spec.niche.back_hop = 0;
     if (self.niche.clings) move_spec.niche.lance = 0;
     if (self.gain > 0) move_spec.niche.lance += move_spec.niche.lance_gains[self.gain - 1];

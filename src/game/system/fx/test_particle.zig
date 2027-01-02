@@ -188,28 +188,3 @@ test "a blade hit shows its level's look at the contact, three frames, mirrored 
 const hit_at = fixed.from_px(.{ 200, 200 });
 const hit_foot = 210 * fixed.one;
 const hit_from = fixed.from_px(.{ 180, 204 });
-
-test "Reach's heavies ring the bell's hit at every level, its jabs hit as their level" {
-    const t = std.testing;
-    for (0..art_player.sword.looks) |level| for (
-        [_]combat.Move{ .light1, .heavy, .heavy2 },
-    ) |move| {
-        var game = Game.init_plain();
-        game.player.weapon = .reach;
-        game.player.move = move;
-        game.player.dir = .right;
-        game.skilltree.set_blade_level(.reach, @intCast(level + 1));
-        system_fx_particle.blade_hit(game.make_scene(), .{ 200, 200 }, 210, .{ 180, 204 });
-        var i: usize = 0;
-        while (game.parts.kind[i] != .blade_hit) i += 1;
-        const want: art_player.sword.BladeLook = if (move == .light1) @intCast(level) else 1;
-        const shown: layout.Cell = @bitCast(game_fx_particle.sprite(
-            &game.parts,
-            i,
-        ).cell);
-        const drawn: layout.Cell = @bitCast(
-            art_player.sword.hit(art_player.sword.reach, want, 0).cell,
-        );
-        try t.expectEqual([2]u32{ drawn.tx, drawn.ty }, [2]u32{ shown.tx, shown.ty });
-    };
-}

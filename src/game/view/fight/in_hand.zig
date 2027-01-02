@@ -8,7 +8,11 @@ const wield = @import("../../player/wield.zig");
 const Cutout = @import("../../art/weapon/Cutout.zig");
 const art_weapon_hedgecutter = @import("../../art/weapon/hedgecutter.zig");
 const moonstone = @import("../../art/weapon/moonstone.zig");
+const dreckknife = @import("../../art/weapon/dreckknife.zig");
+const herdpole = @import("../../art/weapon/reach/herdpole.zig");
+const flying = @import("../../art/weapon/dreck/flying.zig");
 const whetstone = @import("../../art/weapon/hedgecutter/whetstone.zig");
+const fight_weapon_dreck = @import("../../fight/weapon/dreck.zig");
 const SheetStrip = @import("engine:sheet/Strip.zig");
 const Sorted = @import("engine:Sorted.zig");
 const layout = @import("engine:shader/layout.zig");
@@ -49,6 +53,8 @@ const Placed = struct {
     turned: bool = false,
     bright: f64,
     stone: @FieldType(wield.Shown, "stone") = null,
+    body: ?wield.Body = null,
+    pole: ?wield.Pole = null,
 };
 
 fn placed(seen: FightSeen) Placed {
@@ -66,6 +72,8 @@ fn placed(seen: FightSeen) Placed {
             .turned = blow.turned,
             .bright = blow.bright,
             .stone = blow.stone,
+            .body = blow.body,
+            .pole = blow.pole,
         };
     }
     const rest = wield.at_rest(player);
@@ -74,6 +82,7 @@ fn placed(seen: FightSeen) Placed {
         .hand = rest.hand,
         .behind = rest.behind,
         .bright = player.edge.share(),
+        .pole = rest.pole,
     };
 }
 
@@ -93,7 +102,18 @@ pub noinline fn add(sorted: *Sorted, seen: FightSeen, figure: layout.Sprite, fee
         .turned = now.turned,
         .share = if (upright) moonstone.foreshortened(now.degrees) else 1,
         .beat = @floatFromInt(seen.tick / film_ticks % moonstone.turns),
-    }) else art_weapon_hedgecutter.draw(&cutout, .{
+    });
+    if (player.fighter() == .dreck) dreckknife.draw(&cutout, dirty(seen, level, now));
+    if (now.pole) |pole| herdpole.draw(&cutout, .{
+        .level = level,
+        .degrees = now.degrees,
+        .front = pole.front,
+        .share = pole.share,
+        .turned = pole.turned,
+        .two = pole.two,
+        .hang = &seen.runs.reach.hang,
+    });
+    if (player.fighter() == .hedgecutter) art_weapon_hedgecutter.draw(&cutout, .{
         .level = level,
         .degrees = @round(now.degrees),
         .turned = now.turned,
@@ -121,8 +141,105 @@ pub noinline fn add(sorted: *Sorted, seen: FightSeen, figure: layout.Sprite, fee
     const chin: i32 = if (player.dir == .down and player.mode == .attack) -5 else -10;
     // the blade under the stone points at the eye: the grip's end lies behind his head
     const top: i32 = if (player.dir == .down and now.stone != null) -12 else -2 * Cutout.middle;
-    put(&cutout, pen, foot, hand, if (player.dir == .up) null else chin, top);
-    layer.put(sorted, feet_key + if (now.behind) key_bias.sword_behind else key_bias.sword_front);
+    // both his arms go up before his face as he loads the knife over his brow
+    const arms_up = player.fighter() == .dreck and loads_heavy(player);
+    const covers_face = player.dir == .up or arms_up or draws_over(now);
+    put(&cutout, pen, foot, hand, if (covers_face) null else chin, top);
+    const on_foe = player.mode == .attack and player.fighter() == .dreck and
+        fight_weapon_dreck.wipes(player.move);
+    const before = if (on_foe) key_bias.wiping else key_bias.sword_front;
+    const key = if (now.behind != draws_over(now)) key_bias.sword_behind else before;
+    layer.put(sorted, feet_key + key);
+    if (player.fighter() == .dreck) wet(sorted, seen, &layer, &cutout, now, foot, feet_key);
+}
+
+// a stab's tongue of light and filth, and at level 3 the flies that come with the knife
+fn wet(
+    sorted: *Sorted,
+    seen: FightSeen,
+    layer: *Layer,
+    cutout: *Cutout,
+    now: Placed,
+    foot: [2]f32,
+    feet_key: f32,
+) void {
+    const player = seen.player;
+    layer.begin(seen.cam);
+    var pen = layer.lit_pen();
+    if (player.dir == .left) pen.mirror = foot[0] - 0.5;
+    const at = [2]f64{ foot[0] + now.hand[0], foot[1] + now.hand[1] };
+    if (seen.blade_look == 2) {
+        const turn: Cutout.Turn = .of(now.degrees);
+        const point = [2]f64{ at[0] + turn.cos * 10, at[1] + turn.sin * 10 };
+        const beat: f64 = @floatFromInt(seen.tick / film_ticks % dreckknife.turns);
+        flying.flies(pen, point, beat, player.mode == .attack);
+    }
+    if (tongue_frame(player)) |frame| {
+        cutout.begin();
+        const level: u2 = @intCast(seen.blade_look);
+        flying.tongue(cutout, level, dreckknife.reach[level], now.degrees, frame);
+        cutout.stamp(pen, .{ @round(at[0]), @round(at[1]) });
+    }
+    const before = if (player.dir == .up) key_bias.sword_behind else key_bias.wiping;
+    layer.put(sorted, feet_key + before);
+}
+
+fn tongue_frame(player: *const Player) ?usize {
+    if (player.mode != .attack) return null;
+    const blow = fight_weapon_dreck.blow(player.move) orelse return null;
+    if (blow == .parry or fight_weapon_dreck.wipes(player.move)) return null;
+    const windup = player.spec().windup;
+    if (player.mode_ticks < windup) return null;
+    const frame = (player.mode_ticks - windup) / film_ticks;
+    return if (frame < flying.tongue_frames) frame else null;
+}
+
+// lifted over his shoulder for the second stab it stands behind his head
+fn draws_over(now: Placed) bool {
+    const body = now.body orelse return false;
+    return switch (body) {
+        .blow => |blow| blow.arc == .hook and blow.frame == 0,
+        .walks, .carries, .runs => false,
+    };
+}
+
+fn loads_heavy(player: *const Player) bool {
+    return player.mode == .attack and player.move == .charge;
+}
+
+// the knife as filthy as its last blows left it
+fn dirty(seen: FightSeen, level: u2, now: Placed) dreckknife.Seen {
+    const player = seen.player;
+    const blade = &seen.runs.dreck.blade;
+    const strikes = player.mode == .attack and player.spec().out(player.mode_ticks);
+    const haul = if (wield.hauling(player)) |film| film.at(player.mode_ticks) else null;
+    return .{
+        .level = level,
+        .degrees = @round(now.degrees),
+        .dirt = blade.dirt,
+        .shines = blade.shines > 0,
+        .flat = strikes and fight_weapon_dreck.wipes(player.move),
+        .sunk = if (haul) |frame| frame.sunk else false,
+        .roll = if (haul) |frame| frame.roll else 0,
+        .drop = if (loads_heavy(player)) blade.hangs(wield.held_for(player), level) else 0,
+        .hand = .{ @intFromFloat(@round(now.hand[0])), @intFromFloat(@round(now.hand[1])) },
+        .arm = knife_arm(player, now),
+        .beat = @floatFromInt(seen.tick / film_ticks % dreckknife.turns),
+    };
+}
+
+// carried, loaded or laid on a foe from the side: his body has no arm that reaches the knife
+fn knife_arm(player: *const Player, now: Placed) ?dreckknife.Arm {
+    if (player.dir == .up or player.dir == .down) return null;
+    if (loads_heavy(player)) return .{ .from = .{ 4, -8 }, .elbow = .{ 10, -14 } };
+    const body = now.body orelse return .{ .from = .{ 2, -10 } };
+    return switch (body) {
+        .blow => |blow| if (blow.arc == .drag and blow.frame < 3)
+            .{ .from = .{ 5, -7 } }
+        else
+            null,
+        .walks, .carries, .runs => null,
+    };
 }
 
 fn beam(sorted: *Sorted, seen: FightSeen, figure: layout.Sprite, feet_key: f32) void {

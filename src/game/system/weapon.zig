@@ -78,6 +78,9 @@ pub const files = std.EnumArray(combat.Weapon, type).init(.{
     .mantis = @import("weapon/Mantis.zig"),
     .lure = @import("weapon/Lure.zig"),
     .colony = @import("weapon/Colony.zig"),
+    .plumb = @import("weapon/Plumb.zig"),
+    .shard = @import("weapon/Shard.zig"),
+    .nerve = @import("weapon/Nerve.zig"),
     .driven = @import("weapon/Driven.zig"),
     .door = @import("weapon/Door.zig"),
     .shovel = @import("weapon/Shovel.zig"),
@@ -279,6 +282,7 @@ pub fn after_mobs(scene: Scene, runs: *Runs) void {
         if (comptime has(weapon, "after_mobs"))
             @field(runs, @tagName(weapon)).after_mobs(hooks);
     }
+    runs.thunder.zaps.step(scene, &runs.nerve.chain);
     runs.rockets.step(hooks);
 }
 

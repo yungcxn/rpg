@@ -22,6 +22,7 @@ const particle_kind = @import("../../fx/particle/kind.zig");
 const system_world_cloud = @import("../world/cloud.zig");
 const Status = @import("../../entity/Status.zig");
 const player_look = @import("../../player/look.zig");
+const art_player = @import("../../art/player.zig");
 const wield = @import("../../player/wield.zig");
 const game_fight_status = @import("../../fight/status.zig");
 const air = @import("../../world/air.zig");
@@ -126,8 +127,8 @@ pub fn blade_hit(scene: Scene, at: @Vector(2, i32), foot: i32, from: @Vector(2, 
     const bell = fighter == .reach and heavy;
     const shown = if (bell) bell_look else look;
     const left = scene.player.dir == .left;
-    // a weapon drawn by rule has no hit cell, only what flies off
-    const stamped = !wield.is_drawn(scene.player);
+    // a weapon drawn by rule has no hit cell, a bow or a cat neither: only what flies off
+    const stamped = weapon < art_player.sword.claws and !wield.is_drawn(scene.player);
     if (stamped) game_fx_particle.blade_hit(parts, ground, height, weapon, shown, left);
     const away = touch.dir + std.math.pi;
     for (hit_sprays.get(fighter)[@min(look, 2)]) |fan| {

@@ -16,17 +16,71 @@ const Ebur = @import("../../system/weapon/Ebur.zig");
 const key_bias = @import("../key_bias.zig");
 const player_look = @import("../../player/look.zig");
 const Player = @import("../../Player.zig");
+const fight_weapon_ebur = @import("../../fight/weapon/ebur.zig");
+const wield = @import("../../player/wield.zig");
+const Cutout = @import("../../art/weapon/Cutout.zig");
+const weapon_ebur_high = @import("../../art/weapon/ebur/high.zig");
+const Layer = @import("Layer.zig");
+const fight_ebur_high = @import("ebur/high.zig");
 
-pub fn add(_: *Sorted, _: FightSeen) void {}
+pub fn add(sorted: *Sorted, seen: FightSeen) void {
+    fight_ebur_high.add(sorted, seen);
+}
 
 /// the bow over the rolling body (behind it from the back: the key), lit from level 2; the
 /// draw's star on the arrow's tip
 pub fn hand(sorted: *Sorted, seen: FightSeen, figure: layout.Sprite, key: f32) bool {
     add_star(sorted, seen.player, figure, key);
+    tipped_up(sorted, seen, figure, key);
     const bow = rolled(seen.player, figure) orelse return true;
     sorted.add_keyed(bow, key);
     if (seen.player.gain > 0) sorted.add_keyed(player_look.lit(bow), key + key_bias.lit);
     return true;
+}
+
+const feet = [2]f32{ 8, 30 };
+// his arm's start, px off the grip
+const shoulder = [2]i32{ -6, 9 };
+
+// the second light from a side: the bow and his arm up to it, both behind him
+fn tipped_up(sorted: *Sorted, seen: FightSeen, figure: layout.Sprite, key: f32) void {
+    const player = seen.player;
+    if (player.grip != null or player.flinching()) return;
+    const shown = wield.shown(player) orelse return;
+    const tip = fight_weapon_ebur.tip(player.mode_ticks) orelse return;
+    const level = player.gain;
+    var held: Cutout = undefined;
+    held.begin();
+    weapon_ebur_high.bow(&held, level, tip);
+    var reaching: Cutout = undefined;
+    reaching.begin();
+    weapon_ebur_high.arm(&reaching, shoulder);
+    reaching.outline();
+
+    var layer: Layer = undefined;
+    layer.begin(seen.cam);
+    // the vein and the bow of light shine by night, his arm never
+    const shines: []const palette.Color = switch (level) {
+        0 => &.{},
+        1 => &.{ .orange, .sand },
+        2, 3 => &.{ .snow, .sand },
+    };
+    const coat = player_look.reach(player).hand;
+    const grip = [2]f64{
+        @round(figure.x) + feet[0] + shown.hand[0] + @as(f64, @floatFromInt(coat[0])),
+        @round(figure.y) + feet[1] + shown.hand[1] + @as(f64, @floatFromInt(coat[1])),
+    };
+    const mirror: ?f64 = if (player.dir == .left) @round(figure.x) + feet[0] - 0.5 else null;
+    var pen = layer.pen().in_light(shines);
+    pen.mirror = mirror;
+    held.stamp(pen, grip);
+    var sleeve = layer.lit_pen();
+    sleeve.mirror = mirror;
+    reaching.stamp(sleeve, grip);
+    // the key he gives it lies behind him only while he winds up
+    const in_front = player.swing_phase() != 0;
+    const back = if (in_front) key_bias.sword_behind - key_bias.sword_front else 0;
+    layer.put(sorted, key + back);
 }
 
 // the draw's look (kb/design/weapons.txt Ebur, the user 2026-12-20): a dot from `dot_from` ticks
@@ -96,7 +150,11 @@ const most_motes = mote_count[2];
 const most_burst = most_motes + burst_extra;
 /// the most the draw adds a frame: the motes and their trails, the star, the embers (the burst
 /// fewer than the motes)
-pub const max_sprites = 2 * most_motes + 1 + embers;
+const max_star = 2 * most_motes + 1 + embers;
+// the bow tipped up and his arm, a px a sprite at the worst
+const max_tipped: usize = 260;
+/// the star or the tipped bow, and all that is in the sky and in the ground
+pub const max_sprites: usize = fight_ebur_high.max_sprites + @max(@as(usize, max_star), max_tipped);
 
 comptime {
     if (most_burst > 2 * most_motes) @compileError("the burst outgrows the room");

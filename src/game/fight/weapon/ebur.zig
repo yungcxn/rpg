@@ -7,6 +7,7 @@ const recipe = @import("recipe");
 const Spray = @import("../../fx/Spray.zig");
 const BranchRow = @import("../BranchRow.zig");
 const layout = @import("engine:shader/layout.zig");
+const weapon_ebur_high = @import("../../art/weapon/ebur/high.zig");
 // kb/design/weapons.txt Ebur; the arrows, the levels and the perfect release:
 // system/weapon/Ebur.zig
 
@@ -19,6 +20,9 @@ pub const pierce_range = 12 * tile;
 const arrow_width = 8;
 // stamina an arrow: range is paid for (fight/balance.zig)
 const arrow_stamina = 5;
+const both_stamina = 8;
+// ticks the bow takes up into the sky
+const tipping = 8;
 
 // a held light keeps the draw: the body walks slowly, facing locked, and the release looses; the
 // heavy volleys, the second heavy steps back and shoots; the charged heavy pierces
@@ -68,6 +72,24 @@ pub const bows = [3]Bow{
     },
 };
 pub const hit_sprays = Spray.none;
+
+/// does the move shoot into the sky
+pub fn lofts(move: combat.Move) bool {
+    return move == .light2 or move == .arm_light1;
+}
+
+/// the bow as the second light tips it up, `ticks` into it; null: it is level again
+pub fn tip(ticks: u32) ?weapon_ebur_high.Tip {
+    return switch (ticks) {
+        0, 1 => .{ .degrees = -18, .drawn = false },
+        2, 3 => .{ .degrees = -38, .drawn = false },
+        4, 5 => .{ .degrees = -58, .drawn = true },
+        6...tipping - 1 => .{ .degrees = -66, .drawn = true },
+        tipping...tipping + 5 => .{ .degrees = -66, .drawn = false },
+        tipping + 6...tipping + 9 => .{ .degrees = -34, .drawn = false },
+        else => null,
+    };
+}
 
 /// the arrows a move looses at once and the arc they spread over, the heads on its circle
 pub const Spread = struct { arrows: u8 = 1, degrees: f32 = 0 };
@@ -154,10 +176,13 @@ const draw_cycle = 30;
 
 pub const moves = .{
     .light1 = drawn_on(shot(5, 12, 8, arrow_stamina)),
-    // loosed off the drawn walk: from the full draw
-    .light2 = blk: {
-        var out = drawn_on(shot(3, 12, 8, arrow_stamina));
+    // the bow tipped up, the arrow into the sky (system/weapon/Ebur/Lofted.zig)
+    .light2 = drawn_on(shot(tipping, 12, 8, arrow_stamina)),
+    // loosed off the drawn walk, from the full draw: one low and the high ones with it
+    .arm_light1 = blk: {
+        var out = drawn_on(shot(3, 12, 8, both_stamina));
         out.motion = .ebur_release;
+        out.chain = .light3;
         break :blk out;
     },
     .light3 = blk: {
@@ -167,7 +192,7 @@ pub const moves = .{
         break :blk out;
     },
     // the drawn walk: the arrow nocked and held, the body walking slowly with its facing kept;
-    // let go, the second light looses at once
+    // let go, one arrow and the high ones loose at once
     .flurry = .{
         .windup = 0,
         .active = 0,
@@ -176,7 +201,7 @@ pub const moves = .{
         .step = 0,
         .chain_from = draw_cycle - 1,
         .cancel_from = 0,
-        .niche = .{ .walk = fixed.sub(0.5), .held = .flurry, .let_go = .light2 },
+        .niche = .{ .walk = fixed.sub(0.5), .held = .flurry, .let_go = .arm_light1 },
     },
     .heavy = blk: {
         var out = shot(10, 18, 9, 10);

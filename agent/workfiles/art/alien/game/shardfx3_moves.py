@@ -28,7 +28,7 @@ def bee(level, f):                                   # level 1 a slighter one, 3
     for t in (0, 1): o = {q: c for q, c in shape_e.tiny(t, 0).items() if c != 'k'}; o.update({(x, 0): 'k' for x in (-1, 1)}); o[-1, -1] = 'k'; level == 1 and [o.pop(q, None) for q in ((-3, 0), (2, -1), (2, 0))]; level == 3 and o.update({(-4, 0): 'W', (-2, 1): 's', (-1, 1): 'k', (0, 1): 'o', (1, 1): 'k', (3, 0): 'b', (1, -3): 'W'}); out.append(Frame({'fx': ink(o)}, 2))
     return out
 def moon(level, f):                                  # mecha: the half moon of light_mecha, 8 frames, its first 3 before the hit; his feet at 0,0, over him, from behind under him. it stands for the pen's smear in that blow
-    c, me, m = actor(level, 'mecha'); k = TALL[level - 1]; a0, a1, at = dict(right=(118, -40, (13, -9)), down=(188, 62, (0, 0)), up=(8, -118, (0, -20)))[f]; out = []; n = len(c.each); shape_a.swipe(c, me, a0, a1, 32 * k, 45 * k, .42 if f == 'right' else .5, at, 3, 7, 3, 12, False); d = c.each[n]
+    c, me, m = actor(level, 'mecha'); k = TALL[level - 1]; a0, a1, at = dict(right=(118, -40, (13, -9)), down=(202, 82, (-9, -3)), up=(22, -98, (9, -17)))[f]; out = []; n = len(c.each); shape_a.swipe(c, me, a0, a1, 32 * k, 45 * k, (.42 if f == 'right' else .86), at, 3, 7, 3, 12, False); d = c.each[n]
     for i in range(8): c.recs = []; d(c, c.t); out.append(Frame({'fx': {(round(x), round(y)): v for (x, y), v in c.recs[-1].px.items()} if c.recs else {}}, 2)); c.t += 1
     return [k for k in out if k.L['fx']]
 HEAT = (0, .75, 1.5, 2.3, 3.1); TURNS = 16           # how hot with 0 .. 4 swords up; a sword by its angle

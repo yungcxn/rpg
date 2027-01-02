@@ -83,6 +83,7 @@ fn holds_cat(player: *const Player) bool {
 pub fn shown_dir(player: *const Player) SheetStrip.Dir {
     if (player.mode != .attack) return player.dir;
     if (player.arms.looks) |dir| return dir;
+    if (wield.facing(player)) |dir| return dir;
     const move_spec = player.spec();
     return turned(player, move_spec, Pose.poses.getPtrConst(move_spec.motion).rounds);
 }
@@ -141,6 +142,7 @@ fn attack_strip(player: *const Player, move_spec: combat.Spec) SheetStrip {
     if (wield.shown(player)) |shown| return switch (shown.body) {
         .blow => |blow| art_player.arcs.getPtrConst(blow.arc).get(player.dir),
         .walks => held_look(player).move.get(player.dir),
+        .runs => held_look(player).run.get(player.dir),
         .carries => art_player.carry.get(player.dir),
     };
     const move_pose = Pose.poses.getPtrConst(move_spec.motion);
@@ -158,7 +160,7 @@ fn attack_strip(player: *const Player, move_spec: combat.Spec) SheetStrip {
 pub fn glow(player: *const Player, placed: layout.Sprite) ?layout.Sprite {
     if (player.gain == 0 or player.grip != null or player.flinching()) return null;
     const lit_body = switch (player.mode) {
-        .attack => pose(player).leveled,
+        .attack => pose(player).leveled and wield.shown(player) == null,
         .idle, .walk, .run => player.fighter() == .ebur,
         .roll, .morph, .swap => false,
     };
@@ -274,7 +276,7 @@ fn frame_of(player: *const Player, body: SheetStrip) u32 {
                     const paces = player.niche.run_ticks / Player.walk_frame_ticks;
                     break :stride quick.split(paces, body.frames).rest;
                 },
-                .carries => |at| quick.split(at, body.frames).rest,
+                .carries, .runs => |at| quick.split(at, body.frames).rest,
             };
             const move_spec = player.spec();
             const move_pose = Pose.poses.getPtrConst(move_spec.motion);

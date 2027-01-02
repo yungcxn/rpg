@@ -1,0 +1,3051 @@
+hold_home down 0 shape 0 0 248 38.9 0 1
+hold_home down 1 shape 0 0 248 38.9 0 1
+hold_home down 2 shape 0 0 248 38.9 0 1
+hold_home down 3 shape 0 0 248 38.9 0 1
+hold_home down 4 shape 0 0 248 38.9 0 1
+hold_home down 5 shape 0 0 248 38.9 0 1
+hold_home down 6 shape 0 0 248 38.9 0 1
+hold_home down 7 shape 0 0 248 38.9 0 1
+hold_home down 8 shape 0 0 248 38.9 0 1
+hold_home down 9 shape 0 0 248 38.9 0 1
+hold_home down 10 shape 0 0 248 38.9 0 1
+hold_home down 11 shape 0 0 248 38.9 0 1
+hold_home down 12 shape 0 0 248 38.9 0 1
+hold_home down 13 shape 0 0 248 38.9 0 1
+hold_home down 14 shape 0 0 248 38.9 0 1
+hold_home down 15 shape 0 0 248 38.9 0 1
+hold_home down 16 shape 0 0 248 38.9 0 1
+hold_home down 17 shape 0 0 248 38.9 0 1
+hold_home down 18 shape 0 0 248 38.9 0 1
+hold_home down 19 shape 0 0 248 38.9 0 1
+hold_home up 0 shape 0 0 292 38.9 0 1
+hold_home up 1 shape 0 0 292 38.9 0 1
+hold_home up 2 shape 0 0 292 38.9 0 1
+hold_home up 3 shape 0 0 292 38.9 0 1
+hold_home up 4 shape 0 0 292 38.9 0 1
+hold_home up 5 shape 0 0 292 38.9 0 1
+hold_home up 6 shape 0 0 292 38.9 0 1
+hold_home up 7 shape 0 0 292 38.9 0 1
+hold_home up 8 shape 0 0 292 38.9 0 1
+hold_home up 9 shape 0 0 292 38.9 0 1
+hold_home up 10 shape 0 0 292 38.9 0 1
+hold_home up 11 shape 0 0 292 38.9 0 1
+hold_home up 12 shape 0 0 292 38.9 0 1
+hold_home up 13 shape 0 0 292 38.9 0 1
+hold_home up 14 shape 0 0 292 38.9 0 1
+hold_home up 15 shape 0 0 292 38.9 0 1
+hold_home up 16 shape 0 0 292 38.9 0 1
+hold_home up 17 shape 0 0 292 38.9 0 1
+hold_home up 18 shape 0 0 292 38.9 0 1
+hold_home up 19 shape 0 0 292 38.9 0 1
+hold_home right 0 shape 0 0 338 38.9 0 1
+hold_home right 1 shape 0 0 338 38.9 0 1
+hold_home right 2 shape 0 0 338 38.9 0 1
+hold_home right 3 shape 0 0 338 38.9 0 1
+hold_home right 4 shape 0 0 338 38.9 0 1
+hold_home right 5 shape 0 0 338 38.9 0 1
+hold_home right 6 shape 0 0 338 38.9 0 1
+hold_home right 7 shape 0 0 338 38.9 0 1
+hold_home right 8 shape 0 0 338 38.9 0 1
+hold_home right 9 shape 0 0 338 38.9 0 1
+hold_home right 10 shape 0 0 338 38.9 0 1
+hold_home right 11 shape 0 0 338 38.9 0 1
+hold_home right 12 shape 0 0 338 38.9 0 1
+hold_home right 13 shape 0 0 338 38.9 0 1
+hold_home right 14 shape 0 0 338 38.9 0 1
+hold_home right 15 shape 0 0 338 38.9 0 1
+hold_home right 16 shape 0 0 338 38.9 0 1
+hold_home right 17 shape 0 0 338 38.9 0 1
+hold_home right 18 shape 0 0 338 38.9 0 1
+hold_home right 19 shape 0 0 338 38.9 0 1
+idle down 0 swim 0 0 0 0 0 0 0 0 -6 -36
+idle down 0 shape -17 -15 248 38.9 0 1.00
+idle down 0 px 201 154
+idle down 1 swim 0 0 0 0 0 0 0 0 -6 -36
+idle down 1 shape -17 -15 248 38.9 0 1.00
+idle down 1 px 194 154
+idle down 2 swim 0 0 0 0 0 0 0 0 -6 -36
+idle down 2 shape -17 -15 248 38.9 0 1.00
+idle down 2 px 190 150
+idle down 3 swim 0 0 0 0 0 0 0 0 -6 -36
+idle down 3 shape -17 -15 248 38.9 0 1.00
+idle down 3 px 162 131
+idle down 4 swim 0 0 0 0 0 0 0 0 -6 -36
+idle down 4 shape -17 -15 248 38.9 0 1.00
+idle down 4 px 151 127
+idle down 5 swim 0 0 0 0 0 0 0 0 -6 -36
+idle down 5 shape -17 -15 248 38.9 0 1.00
+idle down 5 px 156 130
+idle down 6 swim 0 0 0 0 0 0 0 0 -6 -36
+idle down 6 shape -17 -15 248 38.9 0 1.00
+idle down 6 px 156 124
+idle down 7 swim 0 0 0 0 0 0 0 0 -6 -36
+idle down 7 shape -17 -15 248 38.9 0 1.00
+idle down 7 px 175 130
+idle down 8 swim 0 0 0 0 0 0 0 0 -6 -36
+idle down 8 shape -17 -15 248 38.9 0 1.00
+idle down 8 px 169 120
+idle down 9 swim 0 0 0 0 0 0 0 0 -6 -36
+idle down 9 shape -17 -15 248 38.9 0 1.00
+idle down 9 px 162 118
+idle down 10 swim 0 0 0 0 0 0 0 0 -6 -36
+idle down 10 shape -17 -15 248 38.9 0 1.00
+idle down 10 px 152 124
+idle down 11 swim 0 0 0 0 0 0 0 0 -6 -36
+idle down 11 shape -17 -15 248 38.9 0 1.00
+idle down 11 px 141 113
+idle down 12 swim 0 0 0 0 0 0 0 0 -6 -36
+idle down 12 shape -17 -15 248 38.9 0 1.00
+idle down 12 px 136 107
+idle down 13 swim 0 0 0 0 0 0 0 0 -6 -36
+idle down 13 shape -17 -15 248 38.9 0 1.00
+idle down 13 px 135 104
+idle down 14 swim 0 0 0 0 0 0 0 0 -6 -36
+idle down 14 shape -17 -15 248 38.9 0 1.00
+idle down 14 px 123 95
+idle down 15 swim 0 0 0 0 0 0 0 0 -6 -36
+idle down 15 shape -17 -15 248 38.9 0 1.00
+idle down 15 px 121 89
+idle down 16 swim 0 0 0 0 0 0 0 0 -6 -36
+idle down 16 shape -17 -15 248 38.9 0 1.00
+idle down 16 px 122 93
+idle down 17 swim 0 0 0 0 0 0 0 0 -6 -36
+idle down 17 shape -17 -15 248 38.9 0 1.00
+idle down 17 px 123 98
+idle down 18 swim 0 0 0 0 0 0 0 0 -6 -36
+idle down 18 shape -17 -15 248 38.9 0 1.00
+idle down 18 px 126 98
+idle down 19 swim 0 0 0 0 0 0 0 0 -6 -36
+idle down 19 shape -17 -15 248 38.9 0 1.00
+idle down 19 px 127 107
+idle down 20 swim 0 0 0 0 0 0 0 0 -6 -36
+idle down 20 shape -17 -15 248 38.9 0 1.00
+idle down 20 px 136 107
+idle down 21 swim 0 0 0 0 0 0 0 0 -6 -36
+idle down 21 shape -17 -15 248 38.9 0 1.00
+idle down 21 px 144 108
+idle down 22 swim 0 0 0 0 0 0 0 0 -6 -36
+idle down 22 shape -17 -15 248 38.9 0 1.00
+idle down 22 px 150 113
+idle down 23 swim 0 0 0 0 0 0 0 0 -6 -36
+idle down 23 shape -17 -15 248 38.9 0 1.00
+idle down 23 px 150 112
+idle down 24 swim 0 0 0 0 0 0 0 0 -6 -35
+idle down 24 shape -17 -15 248 38.9 0 1.00
+idle down 24 px 144 114
+idle down 25 swim 0 0 0 0 0 0 0 0 -6 -35
+idle down 25 shape -17 -15 248 38.9 0 1.00
+idle down 25 px 138 110
+idle down 26 swim 0 0 0 0 0 0 0 0 -6 -35
+idle down 26 shape -17 -15 248 38.9 0 1.00
+idle down 26 px 135 110
+idle down 27 swim 0 0 0 0 0 0 0 0 -6 -35
+idle down 27 shape -17 -15 248 38.9 0 1.00
+idle down 27 px 140 112
+idle down 28 swim 0 0 0 0 0 0 0 0 -6 -35
+idle down 28 shape -17 -15 248 38.9 0 1.00
+idle down 28 px 145 117
+idle down 29 swim 0 0 0 0 0 0 0 0 -6 -35
+idle down 29 shape -17 -15 248 38.9 0 1.00
+idle down 29 px 152 119
+idle down 30 swim 0 0 0 0 0 0 0 0 -6 -35
+idle down 30 shape -17 -15 248 38.9 0 1.00
+idle down 30 px 175 137
+idle down 31 swim 0 0 0 0 0 0 0 0 -6 -35
+idle down 31 shape -17 -15 248 38.9 0 1.00
+idle down 31 px 169 135
+idle down 32 swim 0 0 0 0 0 0 0 0 -6 -35
+idle down 32 shape -17 -15 248 38.9 0 1.00
+idle down 32 px 159 131
+idle down 33 swim 0 0 0 0 0 0 0 0 -6 -35
+idle down 33 shape -17 -15 248 38.9 0 1.00
+idle down 33 px 158 129
+idle down 34 swim 0 0 0 0 0 0 0 0 -6 -35
+idle down 34 shape -17 -15 248 38.9 0 1.00
+idle down 34 px 158 124
+idle down 35 swim 0 0 0 0 0 0 0 0 -6 -35
+idle down 35 shape -17 -15 248 38.9 0 1.00
+idle down 35 px 159 121
+idle down 36 swim 0 0 0 0 0 0 0 0 -6 -35
+idle down 36 shape -17 -15 248 38.9 0 1.00
+idle down 36 px 156 121
+idle down 37 swim 0 0 0 0 0 0 0 0 -6 -35
+idle down 37 shape -17 -15 248 38.9 0 1.00
+idle down 37 px 150 120
+idle down 38 swim 0 0 0 0 0 0 0 0 -6 -35
+idle down 38 shape -17 -15 248 38.9 0 1.00
+idle down 38 px 133 103
+idle down 39 swim 0 0 0 0 0 0 0 0 -6 -35
+idle down 39 shape -17 -15 248 38.9 0 1.00
+idle down 39 px 130 103
+idle down 40 swim 0 0 0 0 0 0 0 0 -6 -35
+idle down 40 shape -17 -15 248 38.9 0 1.00
+idle down 40 px 130 105
+idle down 41 swim 0 0 0 0 0 0 0 0 -6 -35
+idle down 41 shape -17 -15 248 38.9 0 1.00
+idle down 41 px 138 109
+idle down 42 swim 0 0 0 0 0 0 0 0 -6 -36
+idle down 42 shape -17 -15 248 38.9 0 1.00
+idle down 42 px 143 106
+idle down 43 swim 0 0 0 0 0 0 0 0 -6 -36
+idle down 43 shape -17 -15 248 38.9 0 1.00
+idle down 43 px 150 114
+idle down 44 swim 0 0 0 0 0 0 0 0 -6 -36
+idle down 44 shape -17 -15 248 38.9 0 1.00
+idle down 44 px 150 109
+idle down 45 swim 0 0 0 0 0 0 0 0 -6 -36
+idle down 45 shape -17 -15 248 38.9 0 1.00
+idle down 45 px 145 108
+idle down 46 swim 0 0 0 0 0 0 0 0 -6 -36
+idle down 46 shape -17 -15 248 38.9 0 1.00
+idle down 46 px 143 104
+idle down 47 swim 0 0 0 0 0 0 0 0 -6 -36
+idle down 47 shape -17 -15 248 38.9 0 1.00
+idle down 47 px 134 108
+idle up 0 swim 0 0 0 0 0 0 16 -16 -6 -37
+idle up 0 shape 16 -16 292 38.9 0 1.00
+idle up 0 px 301 210
+idle up 1 swim 0 0 0 0 0 0 16 -16 -6 -37
+idle up 1 shape 16 -16 292 38.9 0 1.00
+idle up 1 px 302 214
+idle up 2 swim 0 0 0 0 0 0 16 -16 -6 -37
+idle up 2 shape 16 -16 292 38.9 0 1.00
+idle up 2 px 282 203
+idle up 3 swim 0 0 0 0 0 0 16 -16 -6 -37
+idle up 3 shape 16 -16 292 38.9 0 1.00
+idle up 3 px 281 202
+idle up 4 swim 0 0 0 0 0 0 16 -16 -6 -37
+idle up 4 shape 16 -16 292 38.9 0 1.00
+idle up 4 px 268 194
+idle up 5 swim 0 0 0 0 0 0 16 -16 -6 -37
+idle up 5 shape 16 -16 292 38.9 0 1.00
+idle up 5 px 263 191
+idle up 6 swim 0 0 0 0 0 0 16 -16 -6 -37
+idle up 6 shape 16 -16 292 38.9 0 1.00
+idle up 6 px 276 189
+idle up 7 swim 0 0 0 0 0 0 16 -16 -6 -37
+idle up 7 shape 16 -16 292 38.9 0 1.00
+idle up 7 px 277 188
+idle up 8 swim 0 0 0 0 0 0 16 -16 -6 -37
+idle up 8 shape 16 -16 292 38.9 0 1.00
+idle up 8 px 275 190
+idle up 9 swim 0 0 0 0 0 0 16 -16 -6 -37
+idle up 9 shape 16 -16 292 38.9 0 1.00
+idle up 9 px 280 193
+idle up 10 swim 0 0 0 0 0 0 16 -16 -6 -37
+idle up 10 shape 16 -16 292 38.9 0 1.00
+idle up 10 px 270 189
+idle up 11 swim 0 0 0 0 0 0 16 -16 -6 -37
+idle up 11 shape 16 -16 292 38.9 0 1.00
+idle up 11 px 262 180
+idle up 12 swim 0 0 0 0 0 0 16 -16 -6 -37
+idle up 12 shape 16 -16 292 38.9 0 1.00
+idle up 12 px 260 181
+idle up 13 swim 0 0 0 0 0 0 16 -16 -6 -37
+idle up 13 shape 16 -16 292 38.9 0 1.00
+idle up 13 px 248 173
+idle up 14 swim 0 0 0 0 0 0 16 -16 -6 -37
+idle up 14 shape 16 -16 292 38.9 0 1.00
+idle up 14 px 252 169
+idle up 15 swim 0 0 0 0 0 0 16 -16 -6 -37
+idle up 15 shape 16 -16 292 38.9 0 1.00
+idle up 15 px 241 166
+idle up 16 swim 0 0 0 0 0 0 16 -16 -6 -37
+idle up 16 shape 16 -16 292 38.9 0 1.00
+idle up 16 px 243 167
+idle up 17 swim 0 0 0 0 0 0 16 -16 -6 -37
+idle up 17 shape 16 -16 292 38.9 0 1.00
+idle up 17 px 236 158
+idle up 18 swim 0 0 0 0 0 0 16 -16 -6 -37
+idle up 18 shape 16 -16 292 38.9 0 1.00
+idle up 18 px 238 165
+idle up 19 swim 0 0 0 0 0 0 16 -16 -6 -37
+idle up 19 shape 16 -16 292 38.9 0 1.00
+idle up 19 px 233 166
+idle up 20 swim 0 0 0 0 0 0 16 -16 -6 -37
+idle up 20 shape 16 -16 292 38.9 0 1.00
+idle up 20 px 234 165
+idle up 21 swim 0 0 0 0 0 0 16 -16 -6 -37
+idle up 21 shape 16 -16 292 38.9 0 1.00
+idle up 21 px 232 163
+idle up 22 swim 0 0 0 0 0 0 16 -16 -6 -37
+idle up 22 shape 16 -16 292 38.9 0 1.00
+idle up 22 px 243 169
+idle up 23 swim 0 0 0 0 0 0 16 -16 -6 -36
+idle up 23 shape 16 -16 292 38.9 0 1.00
+idle up 23 px 236 166
+idle up 24 swim 0 0 0 0 0 0 16 -16 -6 -36
+idle up 24 shape 16 -16 292 38.9 0 1.00
+idle up 24 px 240 167
+idle up 25 swim 0 0 0 0 0 0 16 -16 -6 -36
+idle up 25 shape 16 -16 292 38.9 0 1.00
+idle up 25 px 229 160
+idle up 26 swim 0 0 0 0 0 0 16 -16 -6 -36
+idle up 26 shape 16 -16 292 38.9 0 1.00
+idle up 26 px 210 154
+idle up 27 swim 0 0 0 0 0 0 16 -16 -6 -36
+idle up 27 shape 16 -16 292 38.9 0 1.00
+idle up 27 px 213 158
+idle up 28 swim 0 0 0 0 0 0 16 -16 -6 -36
+idle up 28 shape 16 -16 292 38.9 0 1.00
+idle up 28 px 208 152
+idle up 29 swim 0 0 0 0 0 0 16 -16 -6 -36
+idle up 29 shape 16 -16 292 38.9 0 1.00
+idle up 29 px 236 178
+idle up 30 swim 0 0 0 0 0 0 16 -16 -6 -36
+idle up 30 shape 16 -16 292 38.9 0 1.00
+idle up 30 px 226 175
+idle up 31 swim 0 0 0 0 0 0 16 -16 -6 -36
+idle up 31 shape 16 -16 292 38.9 0 1.00
+idle up 31 px 219 171
+idle up 32 swim 0 0 0 0 0 0 16 -16 -6 -36
+idle up 32 shape 16 -16 292 38.9 0 1.00
+idle up 32 px 217 167
+idle up 33 swim 0 0 0 0 0 0 16 -16 -6 -36
+idle up 33 shape 16 -16 292 38.9 0 1.00
+idle up 33 px 221 167
+idle up 34 swim 0 0 0 0 0 0 16 -16 -6 -36
+idle up 34 shape 16 -16 292 38.9 0 1.00
+idle up 34 px 216 158
+idle up 35 swim 0 0 0 0 0 0 16 -16 -6 -36
+idle up 35 shape 16 -16 292 38.9 0 1.00
+idle up 35 px 216 161
+idle up 36 swim 0 0 0 0 0 0 16 -16 -6 -36
+idle up 36 shape 16 -16 292 38.9 0 1.00
+idle up 36 px 210 158
+idle up 37 swim 0 0 0 0 0 0 16 -16 -6 -36
+idle up 37 shape 16 -16 292 38.9 0 1.00
+idle up 37 px 205 157
+idle up 38 swim 0 0 0 0 0 0 16 -16 -6 -36
+idle up 38 shape 16 -16 292 38.9 0 1.00
+idle up 38 px 200 152
+idle up 39 swim 0 0 0 0 0 0 16 -16 -6 -36
+idle up 39 shape 16 -16 292 38.9 0 1.00
+idle up 39 px 197 150
+idle up 40 swim 0 0 0 0 0 0 16 -16 -6 -36
+idle up 40 shape 16 -16 292 38.9 0 1.00
+idle up 40 px 199 148
+idle up 41 swim 0 0 0 0 0 0 16 -16 -6 -37
+idle up 41 shape 16 -16 292 38.9 0 1.00
+idle up 41 px 220 155
+idle up 42 swim 0 0 0 0 0 0 16 -16 -6 -37
+idle up 42 shape 16 -16 292 38.9 0 1.00
+idle up 42 px 236 162
+idle up 43 swim 0 0 0 0 0 0 16 -16 -6 -37
+idle up 43 shape 16 -16 292 38.9 0 1.00
+idle up 43 px 238 166
+idle up 44 swim 0 0 0 0 0 0 16 -16 -6 -37
+idle up 44 shape 16 -16 292 38.9 0 1.00
+idle up 44 px 229 164
+idle up 45 swim 0 0 0 0 0 0 16 -16 -6 -37
+idle up 45 shape 16 -16 292 38.9 0 1.00
+idle up 45 px 220 157
+idle up 46 swim 0 0 0 0 0 0 16 -16 -6 -37
+idle up 46 shape 16 -16 292 38.9 0 1.00
+idle up 46 px 221 161
+idle right 0 swim 0 0 0 0 0 0 14 -13 -3 -36
+idle right 0 shape 14 -13 338 38.9 0 1.00
+idle right 0 px 227 167
+idle right 1 swim 0 0 0 0 0 0 14 -13 -3 -36
+idle right 1 shape 14 -13 338 38.9 0 1.00
+idle right 1 px 221 166
+idle right 2 swim 0 0 0 0 0 0 14 -13 -3 -36
+idle right 2 shape 14 -13 338 38.9 0 1.00
+idle right 2 px 221 167
+idle right 3 swim 0 0 0 0 0 0 14 -13 -3 -36
+idle right 3 shape 14 -13 338 38.9 0 1.00
+idle right 3 px 206 154
+idle right 4 swim 0 0 0 0 0 0 14 -13 -3 -36
+idle right 4 shape 14 -13 338 38.9 0 1.00
+idle right 4 px 205 159
+idle right 5 swim 0 0 0 0 0 0 14 -13 -3 -36
+idle right 5 shape 14 -13 338 38.9 0 1.00
+idle right 5 px 199 159
+idle right 6 swim 0 0 0 0 0 0 14 -13 -3 -36
+idle right 6 shape 14 -13 338 38.9 0 1.00
+idle right 6 px 193 151
+idle right 7 swim 0 0 0 0 0 0 14 -13 -3 -36
+idle right 7 shape 14 -13 338 38.9 0 1.00
+idle right 7 px 197 149
+idle right 8 swim 0 0 0 0 0 0 14 -13 -3 -36
+idle right 8 shape 14 -13 338 38.9 0 1.00
+idle right 8 px 196 148
+idle right 9 swim 0 0 0 0 0 0 14 -13 -3 -36
+idle right 9 shape 14 -13 338 38.9 0 1.00
+idle right 9 px 190 146
+idle right 10 swim 0 0 0 0 0 0 14 -13 -3 -36
+idle right 10 shape 14 -13 338 38.9 0 1.00
+idle right 10 px 189 148
+idle right 11 swim 0 0 0 0 0 0 14 -13 -3 -36
+idle right 11 shape 14 -13 338 38.9 0 1.00
+idle right 11 px 183 145
+idle right 12 swim 0 0 0 0 0 0 14 -13 -3 -36
+idle right 12 shape 14 -13 338 38.9 0 1.00
+idle right 12 px 188 149
+idle right 13 swim 0 0 0 0 0 0 14 -13 -3 -36
+idle right 13 shape 14 -13 338 38.9 0 1.00
+idle right 13 px 193 148
+idle right 14 swim 0 0 0 0 0 0 14 -13 -3 -36
+idle right 14 shape 14 -13 338 38.9 0 1.00
+idle right 14 px 189 145
+idle right 15 swim 0 0 0 0 0 0 14 -13 -3 -36
+idle right 15 shape 14 -13 338 38.9 0 1.00
+idle right 15 px 185 142
+idle right 16 swim 0 0 0 0 0 0 14 -13 -3 -36
+idle right 16 shape 14 -13 338 38.9 0 1.00
+idle right 16 px 176 136
+idle right 17 swim 0 0 0 0 0 0 14 -13 -3 -36
+idle right 17 shape 14 -13 338 38.9 0 1.00
+idle right 17 px 178 137
+idle right 18 swim 0 0 0 0 0 0 14 -13 -3 -36
+idle right 18 shape 14 -13 338 38.9 0 1.00
+idle right 18 px 174 133
+idle right 19 swim 0 0 0 0 0 0 14 -13 -3 -36
+idle right 19 shape 14 -13 338 38.9 0 1.00
+idle right 19 px 185 140
+idle right 20 swim 0 0 0 0 0 0 14 -13 -3 -36
+idle right 20 shape 14 -13 338 38.9 0 1.00
+idle right 20 px 188 139
+idle right 21 swim 0 0 0 0 0 0 14 -13 -3 -36
+idle right 21 shape 14 -13 338 38.9 0 1.00
+idle right 21 px 186 144
+idle right 22 swim 0 0 0 0 0 0 14 -13 -3 -36
+idle right 22 shape 14 -13 338 38.9 0 1.00
+idle right 22 px 178 140
+idle right 23 swim 0 0 0 0 0 0 14 -13 -3 -35
+idle right 23 shape 14 -13 338 38.9 0 1.00
+idle right 23 px 174 133
+idle right 24 swim 0 0 0 0 0 0 14 -13 -3 -35
+idle right 24 shape 14 -13 338 38.9 0 1.00
+idle right 24 px 174 132
+idle right 25 swim 0 0 0 0 0 0 14 -13 -3 -35
+idle right 25 shape 14 -13 338 38.9 0 1.00
+idle right 25 px 169 130
+idle right 26 swim 0 0 0 0 0 0 14 -13 -3 -35
+idle right 26 shape 14 -13 338 38.9 0 1.00
+idle right 26 px 173 133
+idle right 27 swim 0 0 0 0 0 0 14 -13 -3 -35
+idle right 27 shape 14 -13 338 38.9 0 1.00
+idle right 27 px 173 136
+idle right 28 swim 0 0 0 0 0 0 14 -13 -3 -35
+idle right 28 shape 14 -13 338 38.9 0 1.00
+idle right 28 px 189 146
+idle right 29 swim 0 0 0 0 0 0 14 -13 -3 -35
+idle right 29 shape 14 -13 338 38.9 0 1.00
+idle right 29 px 211 162
+idle right 30 swim 0 0 0 0 0 0 14 -13 -3 -35
+idle right 30 shape 14 -13 338 38.9 0 1.00
+idle right 30 px 209 161
+idle right 31 swim 0 0 0 0 0 0 14 -13 -3 -35
+idle right 31 shape 14 -13 338 38.9 0 1.00
+idle right 31 px 207 159
+idle right 32 swim 0 0 0 0 0 0 14 -13 -3 -35
+idle right 32 shape 14 -13 338 38.9 0 1.00
+idle right 32 px 203 156
+idle right 33 swim 0 0 0 0 0 0 14 -13 -3 -35
+idle right 33 shape 14 -13 338 38.9 0 1.00
+idle right 33 px 206 155
+idle right 34 swim 0 0 0 0 0 0 14 -13 -3 -35
+idle right 34 shape 14 -13 338 38.9 0 1.00
+idle right 34 px 212 161
+idle right 35 swim 0 0 0 0 0 0 14 -13 -3 -35
+idle right 35 shape 14 -13 338 38.9 0 1.00
+idle right 35 px 215 160
+idle right 36 swim 0 0 0 0 0 0 14 -13 -3 -35
+idle right 36 shape 14 -13 338 38.9 0 1.00
+idle right 36 px 212 162
+idle right 37 swim 0 0 0 0 0 0 14 -13 -3 -35
+idle right 37 shape 14 -13 338 38.9 0 1.00
+idle right 37 px 201 155
+idle right 38 swim 0 0 0 0 0 0 14 -13 -3 -35
+idle right 38 shape 14 -13 338 38.9 0 1.00
+idle right 38 px 184 149
+idle right 39 swim 0 0 0 0 0 0 14 -13 -3 -35
+idle right 39 shape 14 -13 338 38.9 0 1.00
+idle right 39 px 175 140
+idle right 40 swim 0 0 0 0 0 0 14 -13 -3 -35
+idle right 40 shape 14 -13 338 38.9 0 1.00
+idle right 40 px 184 144
+idle right 41 swim 0 0 0 0 0 0 14 -13 -3 -36
+idle right 41 shape 14 -13 338 38.9 0 1.00
+idle right 41 px 185 143
+idle right 42 swim 0 0 0 0 0 0 14 -13 -3 -36
+idle right 42 shape 14 -13 338 38.9 0 1.00
+idle right 42 px 188 144
+idle right 43 swim 0 0 0 0 0 0 14 -13 -3 -36
+idle right 43 shape 14 -13 338 38.9 0 1.00
+idle right 43 px 188 148
+idle right 44 swim 0 0 0 0 0 0 14 -13 -3 -36
+idle right 44 shape 14 -13 338 38.9 0 1.00
+idle right 44 px 185 146
+idle right 45 swim 0 0 0 0 0 0 14 -13 -3 -36
+idle right 45 shape 14 -13 338 38.9 0 1.00
+idle right 45 px 174 140
+idle right 46 swim 0 0 0 0 0 0 14 -13 -3 -36
+idle right 46 shape 14 -13 338 38.9 0 1.00
+idle right 46 px 172 137
+walk down 0 swim 0 0 0 2 0 0 0 0 -5 -33
+walk down 0 shape -11 -6 248 38.9 0 1.00
+walk down 0 px 214 167
+walk down 1 swim 0 0 0 2 0 0 0 0 -5 -33
+walk down 1 shape -11 -5 248 38.9 0 1.00
+walk down 1 px 212 168
+walk down 2 swim 0 0 0 1.5 0 0 0 0 -5 -33
+walk down 2 shape -11 -5 248 38.9 0 1.00
+walk down 2 px 197 153
+walk down 3 swim 0 0 0 1 0 0 0 0 -5 -33
+walk down 3 shape -11 -5 248 38.9 0 1.00
+walk down 3 px 189 150
+walk down 4 swim 0 0 0 1 0 0 0 0 -5 -33
+walk down 4 shape -11 -6 248 38.9 0 1.00
+walk down 4 px 188 144
+walk down 5 swim 0 0 0 1.5 0 0 0 0 -5 -33
+walk down 5 shape -11 -7 248 38.9 0 1.00
+walk down 5 px 182 144
+walk down 6 swim 0 0 0 2 0 0 0 0 -5 -33
+walk down 6 shape -11 -8 248 38.9 0 1.00
+walk down 6 px 197 153
+walk down 7 swim 0 0 0 2 0 0 0 0 -5 -33
+walk down 7 shape -11 -9 248 38.9 0 1.00
+walk down 7 px 187 150
+walk down 8 swim 0 0 0 1.5 0 0 0 0 -5 -33
+walk down 8 shape -11 -9 248 38.9 0 1.00
+walk down 8 px 182 147
+walk down 9 swim 0 0 0 1 0 0 0 0 -5 -33
+walk down 9 shape -11 -9 248 38.9 0 1.00
+walk down 9 px 188 144
+walk down 10 swim 0 0 0 1 0 0 0 0 -5 -33
+walk down 10 shape -11 -8 248 38.9 0 1.00
+walk down 10 px 190 146
+walk down 11 swim 0 0 0 1.5 0 0 0 0 -5 -33
+walk down 11 shape -11 -7 248 38.9 0 1.00
+walk down 11 px 201 153
+walk down 12 swim 0 0 0 2 0 0 0 0 -5 -33
+walk down 12 shape -11 -6 248 38.9 0 1.00
+walk down 12 px 196 148
+walk down 13 swim 0 0 0 2 0 0 0 0 -5 -33
+walk down 13 shape -11 -5 248 38.9 0 1.00
+walk down 13 px 192 148
+walk down 14 swim 0 0 0 1.5 0 0 0 0 -5 -33
+walk down 14 shape -11 -5 248 38.9 0 1.00
+walk down 14 px 188 147
+walk down 15 swim 0 0 0 1 0 0 0 0 -5 -33
+walk down 15 shape -11 -5 248 38.9 0 1.00
+walk down 15 px 183 145
+walk down 16 swim 0 0 0 1 0 0 0 0 -5 -33
+walk down 16 shape -11 -6 248 38.9 0 1.00
+walk down 16 px 178 139
+walk down 17 swim 0 0 0 1.5 0 0 0 0 -5 -33
+walk down 17 shape -11 -7 248 38.9 0 1.00
+walk down 17 px 174 139
+walk down 18 swim 0 0 0 2 0 0 0 0 -5 -34
+walk down 18 shape -11 -8 248 38.9 0 1.00
+walk down 18 px 174 139
+walk down 19 swim 0 0 0 2 0 0 0 0 -5 -34
+walk down 19 shape -11 -9 248 38.9 0 1.00
+walk down 19 px 180 140
+walk down 20 swim 0 0 0 1.5 0 0 0 0 -5 -34
+walk down 20 shape -11 -9 248 38.9 0 1.00
+walk down 20 px 180 139
+walk down 21 swim 0 0 0 1 0 0 0 0 -5 -34
+walk down 21 shape -11 -9 248 38.9 0 1.00
+walk down 21 px 178 139
+walk down 22 swim 0 0 0 1 0 0 0 0 -5 -34
+walk down 22 shape -11 -8 248 38.9 0 1.00
+walk down 22 px 168 134
+walk down 23 swim 0 0 0 1.5 0 0 0 0 -5 -34
+walk down 23 shape -11 -7 248 38.9 0 1.00
+walk down 23 px 156 132
+walk down 24 swim 0 0 0 2 0 0 0 0 -5 -34
+walk down 24 shape -11 -6 248 38.9 0 1.00
+walk down 24 px 187 155
+walk down 25 swim 0 0 0 2 0 0 0 0 -5 -34
+walk down 25 shape -11 -5 248 38.9 0 1.00
+walk down 25 px 190 154
+walk down 26 swim 0 0 0 1.5 0 0 0 0 -5 -34
+walk down 26 shape -11 -5 248 38.9 0 1.00
+walk down 26 px 194 154
+walk down 27 swim 0 0 0 1 0 0 0 0 -5 -34
+walk down 27 shape -11 -5 248 38.9 0 1.00
+walk down 27 px 195 155
+walk down 28 swim 0 0 0 1 0 0 0 0 -5 -34
+walk down 28 shape -11 -6 248 38.9 0 1.00
+walk down 28 px 192 152
+walk down 29 swim 0 0 0 1.5 0 0 0 0 -5 -34
+walk down 29 shape -11 -7 248 38.9 0 1.00
+walk down 29 px 183 149
+walk down 30 swim 0 0 0 2 0 0 0 0 -5 -34
+walk down 30 shape -11 -8 248 38.9 0 1.00
+walk down 30 px 179 141
+walk down 31 swim 0 0 0 2 0 0 0 0 -5 -34
+walk down 31 shape -11 -9 248 38.9 0 1.00
+walk down 31 px 172 141
+walk down 32 swim 0 0 0 1.5 0 0 0 0 -5 -34
+walk down 32 shape -11 -9 248 38.9 0 1.00
+walk down 32 px 173 139
+walk down 33 swim 0 0 0 1 0 0 0 0 -5 -34
+walk down 33 shape -11 -9 248 38.9 0 1.00
+walk down 33 px 165 133
+walk down 34 swim 0 0 0 1 0 0 0 0 -5 -34
+walk down 34 shape -11 -8 248 38.9 0 1.00
+walk down 34 px 168 134
+walk down 35 swim 0 0 0 1.5 0 0 0 0 -5 -34
+walk down 35 shape -11 -7 248 38.9 0 1.00
+walk down 35 px 164 131
+walk down 36 swim 0 0 0 2 0 0 0 0 -5 -34
+walk down 36 shape -11 -6 248 38.9 0 1.00
+walk down 36 px 192 160
+walk down 37 swim 0 0 0 2 0 0 0 0 -5 -34
+walk down 37 shape -11 -5 248 38.9 0 1.00
+walk down 37 px 197 161
+walk down 38 swim 0 0 0 1.5 0 0 0 0 -5 -34
+walk down 38 shape -11 -5 248 38.9 0 1.00
+walk down 38 px 201 160
+walk down 39 swim 0 0 0 1 0 0 0 0 -5 -34
+walk down 39 shape -11 -5 248 38.9 0 1.00
+walk down 39 px 205 164
+walk down 40 swim 0 0 0 1 0 0 0 0 -5 -34
+walk down 40 shape -11 -6 248 38.9 0 1.00
+walk down 40 px 202 160
+walk down 41 swim 0 0 0 1.5 0 0 0 0 -5 -34
+walk down 41 shape -11 -7 248 38.9 0 1.00
+walk down 41 px 203 156
+walk down 42 swim 0 0 0 2 0 0 0 0 -5 -34
+walk down 42 shape -11 -8 248 38.9 0 1.00
+walk down 42 px 192 155
+walk down 43 swim 0 0 0 2 0 0 0 0 -5 -34
+walk down 43 shape -11 -9 248 38.9 0 1.00
+walk down 43 px 180 148
+walk down 44 swim 0 0 0 1.5 0 0 0 0 -5 -34
+walk down 44 shape -11 -9 248 38.9 0 1.00
+walk down 44 px 181 142
+walk down 45 swim 0 0 0 1 0 0 0 0 -5 -34
+walk down 45 shape -11 -9 248 38.9 0 1.00
+walk down 45 px 185 143
+walk down 46 swim 0 0 0 1 0 0 0 0 -5 -34
+walk down 46 shape -11 -8 248 38.9 0 1.00
+walk down 46 px 189 148
+walk down 47 swim 0 0 0 1.5 0 0 0 0 -5 -34
+walk down 47 shape -11 -7 248 38.9 0 1.00
+walk down 47 px 195 152
+walk up 0 swim 0 0 0.16 2 0 2.2 16 -16 -6 -36
+walk up 0 shape 16 -16 292 38.9 0 1.00
+walk up 0 px 279 200
+walk up 1 swim 0 0 0.16 2 0 2.2 16 -16 -6 -36
+walk up 1 shape 16 -16 292 38.9 0 1.00
+walk up 1 px 280 200
+walk up 2 swim 0 0 0.16 1.5 0 2.2 16 -16 -6 -36
+walk up 2 shape 16 -16 292 38.9 0 1.00
+walk up 2 px 276 203
+walk up 3 swim 0 0 0.16 1 0 2.2 16 -16 -6 -36
+walk up 3 shape 16 -16 292 38.9 0 1.00
+walk up 3 px 281 199
+walk up 4 swim 0 0 0.16 1 0 2.2 16 -16 -6 -36
+walk up 4 shape 16 -16 292 38.9 0 1.00
+walk up 4 px 279 206
+walk up 5 swim 0 0 0.16 1.5 0 2.2 16 -16 -6 -36
+walk up 5 shape 16 -16 292 38.9 0 1.00
+walk up 5 px 258 183
+walk up 6 swim 0 0 0.16 2 0 2.2 16 -16 -6 -36
+walk up 6 shape 16 -16 292 38.9 0 1.00
+walk up 6 px 278 204
+walk up 7 swim 0 0 0.16 2 0 2.2 16 -16 -6 -36
+walk up 7 shape 16 -16 292 38.9 0 1.00
+walk up 7 px 275 203
+walk up 8 swim 0 0 0.16 1.5 0 2.2 16 -16 -6 -36
+walk up 8 shape 16 -16 292 38.9 0 1.00
+walk up 8 px 266 201
+walk up 9 swim 0 0 0.16 1 0 2.2 16 -16 -6 -36
+walk up 9 shape 16 -16 292 38.9 0 1.00
+walk up 9 px 263 196
+walk up 10 swim 0 0 0.16 1 0 2.2 16 -16 -6 -36
+walk up 10 shape 16 -16 292 38.9 0 1.00
+walk up 10 px 256 192
+walk up 11 swim 0 0 0.16 1.5 0 2.2 16 -16 -6 -36
+walk up 11 shape 16 -16 292 38.9 0 1.00
+walk up 11 px 255 192
+walk up 12 swim 0 0 0.16 2 0 2.2 16 -16 -6 -36
+walk up 12 shape 16 -16 292 38.9 0 1.00
+walk up 12 px 230 178
+walk up 13 swim 0 0 0.16 2 0 2.2 16 -16 -6 -36
+walk up 13 shape 16 -16 292 38.9 0 1.00
+walk up 13 px 226 178
+walk up 14 swim 0 0 0.16 1.5 0 2.2 16 -16 -6 -36
+walk up 14 shape 16 -16 292 38.9 0 1.00
+walk up 14 px 226 172
+walk up 15 swim 0 0 0.16 1 0 2.2 16 -16 -6 -36
+walk up 15 shape 16 -16 292 38.9 0 1.00
+walk up 15 px 221 177
+walk up 16 swim 0 0 0.16 1 0 2.2 16 -16 -6 -36
+walk up 16 shape 16 -16 292 38.9 0 1.00
+walk up 16 px 213 170
+walk up 17 swim 0 0 0.16 1.5 0 2.2 16 -16 -6 -36
+walk up 17 shape 16 -16 292 38.9 0 1.00
+walk up 17 px 213 173
+walk up 18 swim 0 0 0.16 2 0 2.2 16 -16 -6 -37
+walk up 18 shape 16 -16 292 38.9 0 1.00
+walk up 18 px 228 179
+walk up 19 swim 0 0 0.16 2 0 2.2 16 -16 -6 -37
+walk up 19 shape 16 -16 292 38.9 0 1.00
+walk up 19 px 244 186
+walk up 20 swim 0 0 0.16 1.5 0 2.2 16 -16 -6 -37
+walk up 20 shape 16 -16 292 38.9 0 1.00
+walk up 20 px 246 189
+walk up 21 swim 0 0 0.16 1 0 2.2 16 -16 -6 -37
+walk up 21 shape 16 -16 292 38.9 0 1.00
+walk up 21 px 245 192
+walk up 22 swim 0 0 0.16 1 0 2.2 16 -16 -6 -37
+walk up 22 shape 16 -16 292 38.9 0 1.00
+walk up 22 px 235 181
+walk up 23 swim 0 0 0.16 1.5 0 2.2 16 -16 -6 -37
+walk up 23 shape 16 -16 292 38.9 0 1.00
+walk up 23 px 225 182
+walk up 24 swim 0 0 0.16 2 0 2.2 16 -16 -6 -37
+walk up 24 shape 16 -16 292 38.9 0 1.00
+walk up 24 px 263 209
+walk up 25 swim 0 0 0.16 2 0 2.2 16 -16 -6 -37
+walk up 25 shape 16 -16 292 38.9 0 1.00
+walk up 25 px 264 202
+walk up 26 swim 0 0 0.16 1.5 0 2.2 16 -16 -6 -37
+walk up 26 shape 16 -16 292 38.9 0 1.00
+walk up 26 px 289 219
+walk up 27 swim 0 0 0.16 1 0 2.2 16 -16 -6 -37
+walk up 27 shape 16 -16 292 38.9 0 1.00
+walk up 27 px 294 220
+walk up 28 swim 0 0 0.16 1 0 2.2 16 -16 -6 -37
+walk up 28 shape 16 -16 292 38.9 0 1.00
+walk up 28 px 289 213
+walk up 29 swim 0 0 0.16 1.5 0 2.2 16 -16 -6 -37
+walk up 29 shape 16 -16 292 38.9 0 1.00
+walk up 29 px 268 204
+walk up 30 swim 0 0 0.16 2 0 2.2 16 -16 -6 -37
+walk up 30 shape 16 -16 292 38.9 0 1.00
+walk up 30 px 254 196
+walk up 31 swim 0 0 0.16 2 0 2.2 16 -16 -6 -37
+walk up 31 shape 16 -16 292 38.9 0 1.00
+walk up 31 px 252 195
+walk up 32 swim 0 0 0.16 1.5 0 2.2 16 -16 -6 -37
+walk up 32 shape 16 -16 292 38.9 0 1.00
+walk up 32 px 251 197
+walk up 33 swim 0 0 0.16 1 0 2.2 16 -16 -6 -37
+walk up 33 shape 16 -16 292 38.9 0 1.00
+walk up 33 px 248 186
+walk up 34 swim 0 0 0.16 1 0 2.2 16 -16 -6 -37
+walk up 34 shape 16 -16 292 38.9 0 1.00
+walk up 34 px 256 190
+walk up 35 swim 0 0 0.16 1.5 0 2.2 16 -16 -6 -37
+walk up 35 shape 16 -16 292 38.9 0 1.00
+walk up 35 px 262 184
+walk up 36 swim 0 0 0.16 2 0 2.2 16 -16 -6 -37
+walk up 36 shape 16 -16 292 38.9 0 1.00
+walk up 36 px 262 201
+walk up 37 swim 0 0 0.16 2 0 2.2 16 -16 -6 -37
+walk up 37 shape 16 -16 292 38.9 0 1.00
+walk up 37 px 253 192
+walk up 38 swim 0 0 0.16 1.5 0 2.2 16 -16 -6 -37
+walk up 38 shape 16 -16 292 38.9 0 1.00
+walk up 38 px 256 197
+walk up 39 swim 0 0 0.16 1 0 2.2 16 -16 -6 -37
+walk up 39 shape 16 -16 292 38.9 0 1.00
+walk up 39 px 273 207
+walk up 40 swim 0 0 0.16 1 0 2.2 16 -16 -6 -37
+walk up 40 shape 16 -16 292 38.9 0 1.00
+walk up 40 px 266 195
+walk up 41 swim 0 0 0.16 1.5 0 2.2 16 -16 -6 -37
+walk up 41 shape 16 -16 292 38.9 0 1.00
+walk up 41 px 266 190
+walk up 42 swim 0 0 0.16 2 0 2.2 16 -16 -6 -37
+walk up 42 shape 16 -16 292 38.9 0 1.00
+walk up 42 px 231 176
+walk up 43 swim 0 0 0.16 2 0 2.2 16 -16 -6 -37
+walk up 43 shape 16 -16 292 38.9 0 1.00
+walk up 43 px 250 182
+walk up 44 swim 0 0 0.16 1.5 0 2.2 16 -16 -6 -37
+walk up 44 shape 16 -16 292 38.9 0 1.00
+walk up 44 px 280 204
+walk up 45 swim 0 0 0.16 1 0 2.2 16 -16 -6 -37
+walk up 45 shape 16 -16 292 38.9 0 1.00
+walk up 45 px 272 194
+walk up 46 swim 0 0 0.16 1 0 2.2 16 -16 -6 -37
+walk up 46 shape 16 -16 292 38.9 0 1.00
+walk up 46 px 269 199
+walk up 47 swim 0 0 0.16 1.5 0 2.2 16 -16 -6 -37
+walk up 47 shape 16 -16 292 38.9 0 1.00
+walk up 47 px 278 204
+walk right 0 swim 0 0 0.16 2 -5 0 14 -9 0 -33
+walk right 0 shape 14 -9 348 38.9 0 1.00
+walk right 0 px 195 140
+walk right 1 swim 0 0 0.16 2 -5 0 14 -9 0 -33
+walk right 1 shape 14 -9 348 38.9 0 1.00
+walk right 1 px 193 142
+walk right 2 swim 0 0 0.16 1.5 -5 0 14 -9 0 -33
+walk right 2 shape 14 -9 348 38.9 0 1.00
+walk right 2 px 186 136
+walk right 3 swim 0 0 0.16 1 -5 0 14 -9 0 -33
+walk right 3 shape 14 -9 348 38.9 0 1.00
+walk right 3 px 181 132
+walk right 4 swim 0 0 0.16 1 -5 0 14 -9 0 -33
+walk right 4 shape 14 -9 348 38.9 0 1.00
+walk right 4 px 189 138
+walk right 5 swim 0 0 0.16 1.5 -5 0 14 -9 0 -33
+walk right 5 shape 14 -9 348 38.9 0 1.00
+walk right 5 px 181 132
+walk right 6 swim 0 0 0.16 2 -5 0 14 -9 0 -33
+walk right 6 shape 14 -9 348 38.9 0 1.00
+walk right 6 px 213 158
+walk right 7 swim 0 0 0.16 2 -5 0 14 -9 0 -33
+walk right 7 shape 14 -9 348 38.9 0 1.00
+walk right 7 px 190 146
+walk right 8 swim 0 0 0.16 1.5 -5 0 14 -9 0 -33
+walk right 8 shape 14 -9 348 38.9 0 1.00
+walk right 8 px 173 135
+walk right 9 swim 0 0 0.16 1 -5 0 14 -9 0 -33
+walk right 9 shape 14 -9 348 38.9 0 1.00
+walk right 9 px 175 136
+walk right 10 swim 0 0 0.16 1 -5 0 14 -9 0 -33
+walk right 10 shape 14 -9 348 38.9 0 1.00
+walk right 10 px 182 140
+walk right 11 swim 0 0 0.16 1.5 -5 0 14 -9 0 -33
+walk right 11 shape 14 -9 348 38.9 0 1.00
+walk right 11 px 190 146
+walk right 12 swim 0 0 0.16 2 -5 0 14 -9 0 -33
+walk right 12 shape 14 -9 348 38.9 0 1.00
+walk right 12 px 179 133
+walk right 13 swim 0 0 0.16 2 -5 0 14 -9 0 -33
+walk right 13 shape 14 -9 348 38.9 0 1.00
+walk right 13 px 180 135
+walk right 14 swim 0 0 0.16 1.5 -5 0 14 -9 0 -33
+walk right 14 shape 14 -9 348 38.9 0 1.00
+walk right 14 px 164 133
+walk right 15 swim 0 0 0.16 1 -5 0 14 -9 0 -33
+walk right 15 shape 14 -9 348 38.9 0 1.00
+walk right 15 px 176 137
+walk right 16 swim 0 0 0.16 1 -5 0 14 -9 0 -33
+walk right 16 shape 14 -9 348 38.9 0 1.00
+walk right 16 px 168 127
+walk right 17 swim 0 0 0.16 1.5 -5 0 14 -9 0 -33
+walk right 17 shape 14 -9 348 38.9 0 1.00
+walk right 17 px 169 133
+walk right 18 swim 0 0 0.16 2 -5 0 14 -9 0 -34
+walk right 18 shape 14 -9 348 38.9 0 1.00
+walk right 18 px 169 136
+walk right 19 swim 0 0 0.16 2 -5 0 14 -9 0 -34
+walk right 19 shape 14 -9 348 38.9 0 1.00
+walk right 19 px 182 139
+walk right 20 swim 0 0 0.16 1.5 -5 0 14 -9 0 -34
+walk right 20 shape 14 -9 348 38.9 0 1.00
+walk right 20 px 192 150
+walk right 21 swim 0 0 0.16 1 -5 0 14 -9 0 -34
+walk right 21 shape 14 -9 348 38.9 0 1.00
+walk right 21 px 166 132
+walk right 22 swim 0 0 0.16 1 -5 0 14 -9 0 -34
+walk right 22 shape 14 -9 348 38.9 0 1.00
+walk right 22 px 165 130
+walk right 23 swim 0 0 0.16 1.5 -5 0 14 -9 0 -34
+walk right 23 shape 14 -9 348 38.9 0 1.00
+walk right 23 px 168 131
+walk right 24 swim 0 0 0.16 2 -5 0 14 -9 0 -34
+walk right 24 shape 14 -9 348 38.9 0 1.00
+walk right 24 px 160 127
+walk right 25 swim 0 0 0.16 2 -5 0 14 -9 0 -34
+walk right 25 shape 14 -9 348 38.9 0 1.00
+walk right 25 px 156 126
+walk right 26 swim 0 0 0.16 1.5 -5 0 14 -9 0 -34
+walk right 26 shape 14 -9 348 38.9 0 1.00
+walk right 26 px 164 133
+walk right 27 swim 0 0 0.16 1 -5 0 14 -9 0 -34
+walk right 27 shape 14 -9 348 38.9 0 1.00
+walk right 27 px 161 133
+walk right 28 swim 0 0 0.16 1 -5 0 14 -9 0 -34
+walk right 28 shape 14 -9 348 38.9 0 1.00
+walk right 28 px 162 132
+walk right 29 swim 0 0 0.16 1.5 -5 0 14 -9 0 -34
+walk right 29 shape 14 -9 348 38.9 0 1.00
+walk right 29 px 162 131
+walk right 30 swim 0 0 0.16 2 -5 0 14 -9 0 -34
+walk right 30 shape 14 -9 348 38.9 0 1.00
+walk right 30 px 154 125
+walk right 31 swim 0 0 0.16 2 -5 0 14 -9 0 -34
+walk right 31 shape 14 -9 348 38.9 0 1.00
+walk right 31 px 157 127
+walk right 32 swim 0 0 0.16 1.5 -5 0 14 -9 0 -34
+walk right 32 shape 14 -9 348 38.9 0 1.00
+walk right 32 px 154 120
+walk right 33 swim 0 0 0.16 1 -5 0 14 -9 0 -34
+walk right 33 shape 14 -9 348 38.9 0 1.00
+walk right 33 px 161 127
+walk right 34 swim 0 0 0.16 1 -5 0 14 -9 0 -34
+walk right 34 shape 14 -9 348 38.9 0 1.00
+walk right 34 px 163 130
+walk right 35 swim 0 0 0.16 1.5 -5 0 14 -9 0 -34
+walk right 35 shape 14 -9 348 38.9 0 1.00
+walk right 35 px 159 130
+walk right 36 swim 0 0 0.16 2 -5 0 14 -9 0 -34
+walk right 36 shape 14 -9 348 38.9 0 1.00
+walk right 36 px 181 150
+walk right 37 swim 0 0 0.16 2 -5 0 14 -9 0 -34
+walk right 37 shape 14 -9 348 38.9 0 1.00
+walk right 37 px 192 155
+walk right 38 swim 0 0 0.16 1.5 -5 0 14 -9 0 -34
+walk right 38 shape 14 -9 348 38.9 0 1.00
+walk right 38 px 191 153
+walk right 39 swim 0 0 0.16 1 -5 0 14 -9 0 -34
+walk right 39 shape 14 -9 348 38.9 0 1.00
+walk right 39 px 208 157
+walk right 40 swim 0 0 0.16 1 -5 0 14 -9 0 -34
+walk right 40 shape 14 -9 348 38.9 0 1.00
+walk right 40 px 207 158
+walk right 41 swim 0 0 0.16 1.5 -5 0 14 -9 0 -34
+walk right 41 shape 14 -9 348 38.9 0 1.00
+walk right 41 px 205 157
+walk right 42 swim 0 0 0.16 2 -5 0 14 -9 0 -34
+walk right 42 shape 14 -9 348 38.9 0 1.00
+walk right 42 px 200 158
+walk right 43 swim 0 0 0.16 2 -5 0 14 -9 0 -34
+walk right 43 shape 14 -9 348 38.9 0 1.00
+walk right 43 px 198 157
+walk right 44 swim 0 0 0.16 1.5 -5 0 14 -9 0 -34
+walk right 44 shape 14 -9 348 38.9 0 1.00
+walk right 44 px 198 154
+walk right 45 swim 0 0 0.16 1 -5 0 14 -9 0 -34
+walk right 45 shape 14 -9 348 38.9 0 1.00
+walk right 45 px 200 159
+walk right 46 swim 0 0 0.16 1 -5 0 14 -9 0 -34
+walk right 46 shape 14 -9 348 38.9 0 1.00
+walk right 46 px 201 153
+walk right 47 swim 0 0 0.16 1.5 -5 0 14 -9 0 -34
+walk right 47 shape 14 -9 348 38.9 0 1.00
+walk right 47 px 197 149
+run down 0 swim 0 0 0 0 0 0 0 0 -5 -34
+run down 0 shape -11 -6 248 38.9 0 1.00
+run down 0 px 200 157
+run down 1 swim 0 0 0 1.5 0 0 0 0 -5 -31
+run down 1 shape -11 -5 248 38.9 0 1.00
+run down 1 px 207 164
+run down 2 swim 0 0 0 2 0 0 0 0 -5 -31
+run down 2 shape -11 -5 248 38.9 0 1.00
+run down 2 px 206 164
+run down 3 swim 0 0 0 2 0 0 0 0 -5 -32
+run down 3 shape -11 -6 248 38.9 0 1.00
+run down 3 px 210 162
+run down 4 swim 0 0 0 2 0 0 0 0 -5 -32
+run down 4 shape -11 -7 248 38.9 0 1.00
+run down 4 px 202 161
+run down 5 swim 0 0 0 2 0 0 0 0 -5 -33
+run down 5 shape -11 -8 248 38.9 0 1.00
+run down 5 px 205 166
+run down 6 swim 0 0 0 2 0 0 0 0 -5 -33
+run down 6 shape -11 -9 248 38.9 0 1.00
+run down 6 px 196 158
+run down 7 swim 0 0 0 1.5 0 0 0 0 -5 -33
+run down 7 shape -11 -9 248 38.9 0 1.00
+run down 7 px 193 156
+run down 8 swim 0 0 0 0 0 0 0 0 -5 -35
+run down 8 shape -11 -8 248 38.9 0 1.00
+run down 8 px 201 165
+run down 9 swim 0 0 0 -0.5 0 0 0 0 -5 -35
+run down 9 shape -11 -7 248 38.9 0 1.00
+run down 9 px 207 164
+run down 10 swim 0 0 0 0 0 0 0 0 -5 -34
+run down 10 shape -11 -6 248 38.9 0 1.00
+run down 10 px 211 168
+run down 11 swim 0 0 0 1.5 0 0 0 0 -5 -32
+run down 11 shape -11 -5 248 38.9 0 1.00
+run down 11 px 206 166
+run down 12 swim 0 0 0 2 0 0 0 0 -5 -32
+run down 12 shape -11 -5 248 38.9 0 1.00
+run down 12 px 213 166
+run down 13 swim 0 0 0 2 0 0 0 0 -5 -33
+run down 13 shape -11 -6 248 38.9 0 1.00
+run down 13 px 209 162
+run down 14 swim 0 0 0 2 0 0 0 0 -5 -33
+run down 14 shape -11 -7 248 38.9 0 1.00
+run down 14 px 205 166
+run down 15 swim 0 0 0 2 0 0 0 0 -5 -34
+run down 15 shape -11 -8 248 38.9 0 1.00
+run down 15 px 210 167
+run down 16 swim 0 0 0 2 0 0 0 0 -5 -34
+run down 16 shape -11 -9 248 38.9 0 1.00
+run down 16 px 217 170
+run down 17 swim 0 0 0 1.5 0 0 0 0 -5 -34
+run down 17 shape -11 -9 248 38.9 0 1.00
+run down 17 px 217 170
+run down 18 swim 0 0 0 0 0 0 0 0 -5 -36
+run down 18 shape -11 -8 248 38.9 0 1.00
+run down 18 px 212 164
+run down 19 swim 0 0 0 -0.5 0 0 0 0 -5 -36
+run down 19 shape -11 -7 248 38.9 0 1.00
+run down 19 px 221 171
+run down 20 swim 0 0 0 0 0 0 0 0 -5 -35
+run down 20 shape -11 -6 248 38.9 0 1.00
+run down 20 px 212 166
+run down 21 swim 0 0 0 1.5 0 0 0 0 -5 -32
+run down 21 shape -11 -5 248 38.9 0 1.00
+run down 21 px 189 150
+run down 22 swim 0 0 0 2 0 0 0 0 -5 -32
+run down 22 shape -11 -5 248 38.9 0 1.00
+run down 22 px 215 169
+run down 23 swim 0 0 0 2 0 0 0 0 -5 -33
+run down 23 shape -11 -6 248 38.9 0 1.00
+run down 23 px 201 155
+run down 24 swim 0 0 0 2 0 0 0 0 -5 -33
+run down 24 shape -11 -7 248 38.9 0 1.00
+run down 24 px 211 166
+run down 25 swim 0 0 0 2 0 0 0 0 -5 -34
+run down 25 shape -11 -8 248 38.9 0 1.00
+run down 25 px 222 174
+run down 26 swim 0 0 0 2 0 0 0 0 -5 -34
+run down 26 shape -11 -9 248 38.9 0 1.00
+run down 26 px 206 166
+run down 27 swim 0 0 0 1.5 0 0 0 0 -5 -34
+run down 27 shape -11 -9 248 38.9 0 1.00
+run down 27 px 201 161
+run down 28 swim 0 0 0 0 0 0 0 0 -5 -36
+run down 28 shape -11 -8 248 38.9 0 1.00
+run down 28 px 191 153
+run down 29 swim 0 0 0 -0.5 0 0 0 0 -5 -36
+run down 29 shape -11 -7 248 38.9 0 1.00
+run down 29 px 205 159
+run down 30 swim 0 0 0 0 0 0 0 0 -5 -35
+run down 30 shape -11 -6 248 38.9 0 1.00
+run down 30 px 204 152
+run down 31 swim 0 0 0 1.5 0 0 0 0 -5 -32
+run down 31 shape -11 -5 248 38.9 0 1.00
+run down 31 px 218 166
+run down 32 swim 0 0 0 2 0 0 0 0 -5 -32
+run down 32 shape -11 -5 248 38.9 0 1.00
+run down 32 px 219 165
+run down 33 swim 0 0 0 2 0 0 0 0 -5 -33
+run down 33 shape -11 -6 248 38.9 0 1.00
+run down 33 px 211 163
+run down 34 swim 0 0 0 2 0 0 0 0 -5 -33
+run down 34 shape -11 -7 248 38.9 0 1.00
+run down 34 px 202 159
+run down 35 swim 0 0 0 2 0 0 0 0 -5 -34
+run down 35 shape -11 -8 248 38.9 0 1.00
+run down 35 px 195 157
+run down 36 swim 0 0 0 2 0 0 0 0 -5 -33
+run down 36 shape -11 -9 248 38.9 0 1.00
+run down 36 px 197 153
+run down 37 swim 0 0 0 1.5 0 0 0 0 -5 -33
+run down 37 shape -11 -9 248 38.9 0 1.00
+run down 37 px 197 156
+run down 38 swim 0 0 0 0 0 0 0 0 -5 -35
+run down 38 shape -11 -8 248 38.9 0 1.00
+run down 38 px 198 156
+run down 39 swim 0 0 0 -0.5 0 0 0 0 -5 -35
+run down 39 shape -11 -7 248 38.9 0 1.00
+run down 39 px 199 157
+run up 0 swim 0 0 0.32 0 0 4 16 -16 -6 -38
+run up 0 shape 16 -16 292 38.9 0 1.00
+run up 0 px 281 217
+run up 1 swim 0 0 0.32 1.5 0 4 16 -16 -6 -36
+run up 1 shape 16 -16 292 38.9 0 1.00
+run up 1 px 283 212
+run up 2 swim 0 0 0.32 2 0 4 16 -16 -6 -35
+run up 2 shape 16 -16 292 38.9 0 1.00
+run up 2 px 277 209
+run up 3 swim 0 0 0.32 2 0 4 16 -16 -6 -36
+run up 3 shape 16 -16 292 38.9 0 1.00
+run up 3 px 281 207
+run up 4 swim 0 0 0.32 2 0 4 16 -16 -6 -36
+run up 4 shape 16 -16 292 38.9 0 1.00
+run up 4 px 278 205
+run up 5 swim 0 0 0.32 2 0 4 16 -16 -6 -37
+run up 5 shape 16 -16 292 38.9 0 1.00
+run up 5 px 280 210
+run up 6 swim 0 0 0.28 2 0 4 16 -16 -6 -37
+run up 6 shape 16 -16 292 38.9 0 1.00
+run up 6 px 273 201
+run up 7 swim 0 0 0.28 1.5 0 4 16 -16 -6 -38
+run up 7 shape 16 -16 292 38.9 0 1.00
+run up 7 px 266 208
+run up 8 swim 0 0 0.32 0 0 4 16 -16 -6 -39
+run up 8 shape 16 -16 292 38.9 0 1.00
+run up 8 px 261 206
+run up 9 swim 0 0 0.32 -0.5 0 4 16 -16 -6 -39
+run up 9 shape 16 -16 292 38.9 0 1.00
+run up 9 px 265 201
+run up 10 swim 0 0 0.32 0 0 4 16 -16 -6 -38
+run up 10 shape 16 -16 292 38.9 0 1.00
+run up 10 px 266 201
+run up 11 swim 0 0 0.32 1.5 0 4 16 -16 -6 -37
+run up 11 shape 16 -16 292 38.9 0 1.00
+run up 11 px 268 204
+run up 12 swim 0 0 0.32 2 0 4 16 -16 -6 -36
+run up 12 shape 16 -16 292 38.9 0 1.00
+run up 12 px 263 200
+run up 13 swim 0 0 0.32 2 0 4 16 -16 -6 -37
+run up 13 shape 16 -16 292 38.9 0 1.00
+run up 13 px 247 187
+run up 14 swim 0 0 0.32 2 0 4 16 -16 -6 -37
+run up 14 shape 16 -16 292 38.9 0 1.00
+run up 14 px 258 187
+run up 15 swim 0 0 0.32 2 0 4 16 -16 -6 -38
+run up 15 shape 16 -16 292 38.9 0 1.00
+run up 15 px 245 177
+run up 16 swim 0 0 0.28 2 0 4 16 -16 -6 -38
+run up 16 shape 16 -16 292 38.9 0 1.00
+run up 16 px 250 182
+run up 17 swim 0 0 0.28 1.5 0 4 16 -16 -6 -39
+run up 17 shape 16 -16 292 38.9 0 1.00
+run up 17 px 277 205
+run up 18 swim 0 0 0.32 0 0 4 16 -16 -6 -40
+run up 18 shape 16 -16 292 38.9 0 1.00
+run up 18 px 270 199
+run up 19 swim 0 0 0.32 -0.5 0 4 16 -16 -6 -40
+run up 19 shape 16 -16 292 38.9 0 1.00
+run up 19 px 287 211
+run up 20 swim 0 0 0.32 0 0 4 16 -16 -6 -39
+run up 20 shape 16 -16 292 38.9 0 1.00
+run up 20 px 268 202
+run up 21 swim 0 0 0.32 1.5 0 4 16 -16 -6 -37
+run up 21 shape 16 -16 292 38.9 0 1.00
+run up 21 px 236 175
+run up 22 swim 0 0 0.32 2 0 4 16 -16 -6 -36
+run up 22 shape 16 -16 292 38.9 0 1.00
+run up 22 px 256 187
+run up 23 swim 0 0 0.32 2 0 4 16 -16 -6 -37
+run up 23 shape 16 -16 292 38.9 0 1.00
+run up 23 px 264 191
+run up 24 swim 0 0 0.32 2 0 4 16 -16 -6 -37
+run up 24 shape 16 -16 292 38.9 0 1.00
+run up 24 px 261 195
+run up 25 swim 0 0 0.32 2 0 4 16 -16 -6 -38
+run up 25 shape 16 -16 292 38.9 0 1.00
+run up 25 px 260 192
+run up 26 swim 0 0 0.28 2 0 4 16 -16 -6 -38
+run up 26 shape 16 -16 292 38.9 0 1.00
+run up 26 px 245 187
+run up 27 swim 0 0 0.28 1.5 0 4 16 -16 -6 -39
+run up 27 shape 16 -16 292 38.9 0 1.00
+run up 27 px 258 193
+run up 28 swim 0 0 0.32 0 0 4 16 -16 -6 -40
+run up 28 shape 16 -16 292 38.9 0 1.00
+run up 28 px 262 202
+run up 29 swim 0 0 0.32 -0.5 0 4 16 -16 -6 -40
+run up 29 shape 16 -16 292 38.9 0 1.00
+run up 29 px 265 201
+run up 30 swim 0 0 0.32 0 0 4 16 -16 -6 -39
+run up 30 shape 16 -16 292 38.9 0 1.00
+run up 30 px 272 202
+run up 31 swim 0 0 0.32 1.5 0 4 16 -16 -6 -37
+run up 31 shape 16 -16 292 38.9 0 1.00
+run up 31 px 273 200
+run up 32 swim 0 0 0.32 2 0 4 16 -16 -6 -36
+run up 32 shape 16 -16 292 38.9 0 1.00
+run up 32 px 266 194
+run up 33 swim 0 0 0.32 2 0 4 16 -16 -6 -37
+run up 33 shape 16 -16 292 38.9 0 1.00
+run up 33 px 269 199
+run up 34 swim 0 0 0.32 2 0 4 16 -16 -6 -37
+run up 34 shape 16 -16 292 38.9 0 1.00
+run up 34 px 269 198
+run up 35 swim 0 0 0.32 2 0 4 16 -16 -6 -38
+run up 35 shape 16 -16 292 38.9 0 1.00
+run up 35 px 237 186
+run up 36 swim 0 0 0.28 2 0 4 16 -16 -6 -37
+run up 36 shape 16 -16 292 38.9 0 1.00
+run up 36 px 227 176
+run up 37 swim 0 0 0.28 1.5 0 4 16 -16 -6 -38
+run up 37 shape 16 -16 292 38.9 0 1.00
+run up 37 px 238 185
+run up 38 swim 0 0 0.32 0 0 4 16 -16 -6 -39
+run up 38 shape 16 -16 292 38.9 0 1.00
+run up 38 px 242 189
+run up 39 swim 0 0 0.32 -0.5 0 4 16 -16 -6 -39
+run up 39 shape 16 -16 292 38.9 0 1.00
+run up 39 px 252 191
+run right 0 swim 0 0 0.32 0 -8 0 14 -7 2 -34
+run right 0 shape 14 -7 4 38.9 0 1.00
+run right 0 px 179 143
+run right 1 swim 0 0 0.32 1.5 -8 0 14 -7 2 -31
+run right 1 shape 14 -7 4 38.9 0 1.00
+run right 1 px 177 139
+run right 2 swim 0 0 0.32 2 -8 0 14 -7 2 -31
+run right 2 shape 14 -7 4 38.9 0 1.00
+run right 2 px 155 127
+run right 3 swim 0 0 0.32 2 -8 0 14 -7 2 -32
+run right 3 shape 14 -7 4 38.9 0 1.00
+run right 3 px 151 123
+run right 4 swim 0 0 0.32 2 -8 0 14 -7 2 -32
+run right 4 shape 14 -7 4 38.9 0 1.00
+run right 4 px 148 122
+run right 5 swim 0 0 0.32 2 -8 0 14 -7 2 -33
+run right 5 shape 14 -7 4 38.9 0 1.00
+run right 5 px 161 131
+run right 6 swim 0 0 0.28 2 -8 0 14 -7 2 -33
+run right 6 shape 14 -7 4 38.9 0 1.00
+run right 6 px 176 135
+run right 7 swim 0 0 0.28 1.5 -8 0 14 -7 2 -33
+run right 7 shape 14 -7 4 38.9 0 1.00
+run right 7 px 170 130
+run right 8 swim 0 0 0.32 0 -8 0 14 -7 2 -35
+run right 8 shape 14 -7 4 38.9 0 1.00
+run right 8 px 174 133
+run right 9 swim 0 0 0.32 -0.5 -8 0 14 -7 2 -35
+run right 9 shape 13 -8 4 38.9 0 1.00
+run right 9 px 170 129
+run right 10 swim 0 0 0.32 0 -8 0 14 -7 2 -34
+run right 10 shape 14 -7 4 38.9 0 1.00
+run right 10 px 173 134
+run right 11 swim 0 0 0.32 1.5 -8 0 14 -7 2 -32
+run right 11 shape 14 -7 4 38.9 0 1.00
+run right 11 px 171 136
+run right 12 swim 0 0 0.32 2 -8 0 14 -7 2 -32
+run right 12 shape 14 -7 4 38.9 0 1.00
+run right 12 px 169 129
+run right 13 swim 0 0 0.32 2 -8 0 14 -7 2 -33
+run right 13 shape 14 -7 4 38.9 0 1.00
+run right 13 px 169 130
+run right 14 swim 0 0 0.32 2 -8 0 14 -7 2 -33
+run right 14 shape 14 -7 4 38.9 0 1.00
+run right 14 px 162 122
+run right 15 swim 0 0 0.32 2 -8 0 14 -7 2 -34
+run right 15 shape 14 -7 4 38.9 0 1.00
+run right 15 px 169 130
+run right 16 swim 0 0 0.28 2 -8 0 14 -7 2 -34
+run right 16 shape 14 -7 4 38.9 0 1.00
+run right 16 px 175 128
+run right 17 swim 0 0 0.28 1.5 -8 0 14 -7 2 -34
+run right 17 shape 14 -7 4 38.9 0 1.00
+run right 17 px 177 135
+run right 18 swim 0 0 0.32 0 -8 0 14 -7 2 -36
+run right 18 shape 14 -7 4 38.9 0 1.00
+run right 18 px 180 137
+run right 19 swim 0 0 0.32 -0.5 -8 0 14 -7 2 -36
+run right 19 shape 13 -8 4 38.9 0 1.00
+run right 19 px 165 122
+run right 20 swim 0 0 0.32 0 -8 0 14 -7 2 -35
+run right 20 shape 14 -7 4 38.9 0 1.00
+run right 20 px 161 120
+run right 21 swim 0 0 0.32 1.5 -8 0 14 -7 2 -32
+run right 21 shape 14 -7 4 38.9 0 1.00
+run right 21 px 159 120
+run right 22 swim 0 0 0.32 2 -8 0 14 -7 2 -32
+run right 22 shape 14 -7 4 38.9 0 1.00
+run right 22 px 194 142
+run right 23 swim 0 0 0.32 2 -8 0 14 -7 2 -33
+run right 23 shape 14 -7 4 38.9 0 1.00
+run right 23 px 198 146
+run right 24 swim 0 0 0.32 2 -8 0 14 -7 2 -33
+run right 24 shape 14 -7 4 38.9 0 1.00
+run right 24 px 200 152
+run right 25 swim 0 0 0.32 2 -8 0 14 -7 2 -34
+run right 25 shape 14 -7 4 38.9 0 1.00
+run right 25 px 194 148
+run right 26 swim 0 0 0.28 2 -8 0 14 -7 2 -34
+run right 26 shape 14 -7 4 38.9 0 1.00
+run right 26 px 192 151
+run right 27 swim 0 0 0.28 1.5 -8 0 14 -7 2 -34
+run right 27 shape 14 -7 4 38.9 0 1.00
+run right 27 px 170 131
+run right 28 swim 0 0 0.32 0 -8 0 14 -7 2 -36
+run right 28 shape 14 -7 4 38.9 0 1.00
+run right 28 px 182 140
+run right 29 swim 0 0 0.32 -0.5 -8 0 14 -7 2 -36
+run right 29 shape 13 -8 4 38.9 0 1.00
+run right 29 px 201 155
+run right 30 swim 0 0 0.32 0 -8 0 14 -7 2 -35
+run right 30 shape 14 -7 4 38.9 0 1.00
+run right 30 px 181 140
+run right 31 swim 0 0 0.32 1.5 -8 0 14 -7 2 -32
+run right 31 shape 14 -7 4 38.9 0 1.00
+run right 31 px 188 146
+run right 32 swim 0 0 0.32 2 -8 0 14 -7 2 -32
+run right 32 shape 14 -7 4 38.9 0 1.00
+run right 32 px 185 147
+run right 33 swim 0 0 0.32 2 -8 0 14 -7 2 -33
+run right 33 shape 14 -7 4 38.9 0 1.00
+run right 33 px 190 149
+run right 34 swim 0 0 0.32 2 -8 0 14 -7 2 -33
+run right 34 shape 14 -7 4 38.9 0 1.00
+run right 34 px 189 149
+run right 35 swim 0 0 0.32 2 -8 0 14 -7 2 -34
+run right 35 shape 14 -7 4 38.9 0 1.00
+run right 35 px 191 148
+run right 36 swim 0 0 0.28 2 -8 0 14 -7 2 -33
+run right 36 shape 14 -7 4 38.9 0 1.00
+run right 36 px 184 143
+run right 37 swim 0 0 0.28 1.5 -8 0 14 -7 2 -33
+run right 37 shape 14 -7 4 38.9 0 1.00
+run right 37 px 187 146
+run right 38 swim 0 0 0.32 0 -8 0 14 -7 2 -35
+run right 38 shape 14 -7 4 38.9 0 1.00
+run right 38 px 190 144
+run right 39 swim 0 0 0.32 -0.5 -8 0 14 -7 2 -35
+run right 39 shape 13 -8 4 38.9 0 1.00
+run right 39 px 199 142
+dodge down 0 swim 0 0 0 1 0 0 0 0 -6 -34
+dodge down 0 shape -14 -11 202 38.9 0 1.00
+dodge down 0 px 202 155
+dodge down 1 swim 0 0 0 3.5 0 0 0 0 -6 -30
+dodge down 1 shape -12 -5 156 38.9 0 1.00
+dodge down 1 px 216 169
+dodge down 2 swim 0 0 0 5.5 0 0 0 0 -6 -26
+dodge down 2 shape -9 -1 112 38.9 0 1.00
+dodge down 2 px 214 172
+dodge down 3 swim 0 0 0 6 0 0 0 0 -6 -26
+dodge down 3 shape -9 0 112 38.9 0 1.00
+dodge down 3 px 185 147
+dodge down 4 swim 0 -2 0 3 0 0 0 0 -6 -27
+dodge down 4 shape -5 -4 112 38.9 0 1.00
+dodge down 4 px 216 171
+dodge down 5 swim 0 -4 0 3 0 0 0 0 -6 -26
+dodge down 5 shape -5 -6 112 38.9 0 1.00
+dodge down 5 px 231 180
+dodge down 6 swim 0 -6 0 3.5 0 0 0 0 -6 -26
+dodge down 6 shape -5 -8 112 38.9 0 1.00
+dodge down 6 px 243 173
+dodge down 7 swim 0 -8 0 3 0 0 0 0 -6 -26
+dodge down 7 shape -6 -11 112 38.9 0 1.00
+dodge down 7 px 237 155
+dodge down 8 swim 0 -9 0 3 0 0 0 0 -6 -26
+dodge down 8 shape -6 -12 112 38.9 0 1.00
+dodge down 8 px 286 190
+dodge down 9 swim 0 -9 0 3 0 0 0 0 -6 -26
+dodge down 9 shape -6 -12 112 38.9 0 1.00
+dodge down 9 px 300 200
+dodge down 10 swim 0 -9 0 3 0 0 0 0 -6 -27
+dodge down 10 shape -7 -12 112 38.9 0 1.00
+dodge down 10 px 284 206
+dodge down 11 swim 0 -8 0 3 0 0 0 0 -6 -27
+dodge down 11 shape -7 -11 112 38.9 0 1.00
+dodge down 11 px 301 207
+dodge down 12 swim 0 -6 0 3 0 0 0 0 -6 -28
+dodge down 12 shape -8 -9 112 38.9 0 1.00
+dodge down 12 px 321 221
+dodge down 13 swim 0 -4 0 2.5 0 0 0 0 -6 -30
+dodge down 13 shape -8 -7 112 38.9 0 1.00
+dodge down 13 px 341 248
+dodge down 14 swim 0 -2 0 2.5 0 0 0 0 -6 -30
+dodge down 14 shape -8 -5 112 38.9 0 1.00
+dodge down 14 px 372 257
+dodge down 15 swim 0 0 0 2.5 0 0 0 0 -6 -32
+dodge down 15 shape -9 -3 112 38.9 0 1.00
+dodge down 15 px 371 259
+dodge down 16 swim 0 0 0 5.5 0 0 0 0 -6 -28
+dodge down 16 shape -8 0 112 38.9 0 1.00
+dodge down 16 px 382 263
+dodge down 17 swim 0 0 0 5.5 0 0 0 0 -6 -26
+dodge down 17 shape -8 0 112 38.9 0 1.00
+dodge down 17 px 387 274
+dodge down 18 swim 0 0 0 5.5 0 0 0 0 -6 -26
+dodge down 18 shape -8 0 112 38.9 0 1.00
+dodge down 18 px 354 257
+dodge down 19 swim 0 0 0 5.5 0 0 0 0 -6 -26
+dodge down 19 shape -8 0 112 38.9 0 1.00
+dodge down 19 px 339 260
+dodge down 20 swim 0 0 0 4.5 0 0 0 0 -6 -28
+dodge down 20 shape -8 -1 112 38.9 0 1.00
+dodge down 20 px 314 238
+dodge down 21 swim 0 0 0 3.5 0 0 0 0 -6 -30
+dodge down 21 shape -8 -2 112 38.9 0 1.00
+dodge down 21 px 274 201
+dodge down 22 swim 0 0 0 2 0 0 0 0 -6 -33
+dodge down 22 shape -8 -4 112 38.9 0 1.00
+dodge down 22 px 269 200
+dodge down 23 swim 0 0 0 0.5 0 0 0 0 -6 -36
+dodge down 23 shape -8 -5 112 38.9 0 1.00
+dodge down 23 px 235 182
+dodge down 24 swim 0 0 0 0 0 0 0 0 -6 -35
+dodge down 24 shape -8 -6 112 38.9 0 1.00
+dodge down 24 px 254 198
+dodge down 25 swim 0 0 0 0 0 0 0 0 -6 -35
+dodge down 25 shape -10 -6 146 38.9 0 1.00
+dodge down 25 px 261 205
+dodge down 26 swim 0 0 0 0 0 0 0 0 -6 -35
+dodge down 26 shape -13 -9 180 38.9 0 1.00
+dodge down 26 px 282 212
+dodge down 27 swim 0 0 0 0 0 0 0 0 -6 -35
+dodge down 27 shape -15 -12 214 38.9 0 1.00
+dodge down 27 px 280 215
+dodge down 28 swim 0 0 0 0 0 0 0 0 -6 -35
+dodge down 28 shape -17 -15 248 38.9 0 1.00
+dodge down 28 px 276 211
+dodge up 0 swim 0 0 0 1 0 -0.12 13 -11 -6 -36
+dodge up 0 shape 13 -11 292 38.9 0 1.00
+dodge up 0 px 306 213
+dodge up 1 swim 0 0 0 2.5 0 -0.35 12 -8 -6 -35
+dodge up 1 shape 12 -8 292 38.9 0 1.00
+dodge up 1 px 285 205
+dodge up 2 swim 0 0 0 4 0 -0.52 11 -5 -6 -32
+dodge up 2 shape 11 -5 292 38.9 0 1.00
+dodge up 2 px 251 183
+dodge up 3 swim 0 0 0 4 0 -0.51 10 -3 -6 -32
+dodge up 3 shape 10 -3 292 38.9 0 1.00
+dodge up 3 px 216 161
+dodge up 4 swim 0 -4 0.24 2 0 0.62 10 -20 -6 -37
+dodge up 4 shape 10 -24 292 38.9 0 1.00
+dodge up 4 px 256 192
+dodge up 5 swim 0 -6 0.36 -0.5 0 1.47 11 -35 -6 -42
+dodge up 5 shape 11 -41 292 38.9 0 1.00
+dodge up 5 px 383 285
+dodge up 6 swim 0 -8 0.36 0 0 2.1 11 -33 -6 -41
+dodge up 6 shape 11 -41 292 38.9 0 1.00
+dodge up 6 px 349 265
+dodge up 7 swim 0 -9 0.32 0.5 0 2.57 11 -31 -6 -41
+dodge up 7 shape 11 -40 292 38.9 0 1.00
+dodge up 7 px 363 275
+dodge up 8 swim 0 -9 0.32 0.5 0 2.93 11 -29 -6 -41
+dodge up 8 shape 11 -38 292 38.9 0 1.00
+dodge up 8 px 441 328
+dodge up 9 swim 0 -8 0.32 1 0 3.2 11 -27 -6 -40
+dodge up 9 shape 11 -35 292 38.9 0 1.00
+dodge up 9 px 395 309
+dodge up 10 swim 0 -7 0.28 1.5 0 3.4 11 -24 -6 -39
+dodge up 10 shape 11 -31 292 38.9 0 1.00
+dodge up 10 px 428 327
+dodge up 11 swim 0 -6 0.24 2 0 3.52 10 -21 -6 -37
+dodge up 11 shape 10 -27 292 38.9 0 1.00
+dodge up 11 px 455 353
+dodge up 12 swim 0 -4 0.2 2.5 0 3.41 10 -17 -6 -36
+dodge up 12 shape 10 -21 292 38.9 0 1.00
+dodge up 12 px 446 348
+dodge up 13 swim 0 -2 0.12 3.5 0 3.09 10 -11 -6 -34
+dodge up 13 shape 10 -13 292 38.9 0 1.00
+dodge up 13 px 443 344
+dodge up 14 swim 0 0 0 4 0 2.55 10 -3 -6 -32
+dodge up 14 shape 10 -3 292 38.9 0 1.00
+dodge up 14 px 444 347
+dodge up 15 swim 0 0 0 4 0 1.92 11 -3 -6 -32
+dodge up 15 shape 11 -3 292 38.9 0 1.00
+dodge up 15 px 495 388
+dodge up 16 swim 0 0 0 4 0 1.44 12 -3 -6 -32
+dodge up 16 shape 12 -3 292 38.9 0 1.00
+dodge up 16 px 491 370
+dodge up 17 swim 0 0 0 4 0 1.08 12 -3 -6 -32
+dodge up 17 shape 12 -3 292 38.9 0 1.00
+dodge up 17 px 505 382
+dodge up 18 swim 0 0 0 4 0 0.81 12 -4 -6 -32
+dodge up 18 shape 12 -4 292 38.9 0 1.00
+dodge up 18 px 487 375
+dodge up 19 swim 0 0 0 3.5 0 0.61 13 -6 -6 -33
+dodge up 19 shape 13 -6 292 38.9 0 1.00
+dodge up 19 px 474 367
+dodge up 20 swim 0 0 0 2.5 0 0.45 13 -8 -6 -35
+dodge up 20 shape 13 -8 292 38.9 0 1.00
+dodge up 20 px 469 368
+dodge up 21 swim 0 0 0 1.5 0 0.34 13 -10 -6 -35
+dodge up 21 shape 13 -10 292 38.9 0 1.00
+dodge up 21 px 469 371
+dodge up 22 swim 0 0 0 0.5 0 0.26 14 -12 -6 -37
+dodge up 22 shape 14 -12 292 38.9 0 1.00
+dodge up 22 px 500 370
+dodge up 23 swim 0 0 0 0 0 0.19 14 -13 -6 -37
+dodge up 23 shape 14 -13 292 38.9 0 1.00
+dodge up 23 px 507 376
+dodge up 24 swim 0 0 0 0 0 0.14 14 -13 -6 -36
+dodge up 24 shape 14 -13 292 38.9 0 1.00
+dodge up 24 px 495 365
+dodge up 25 swim 0 0 0 0 0 0.11 14 -13 -6 -36
+dodge up 25 shape 14 -13 292 38.9 0 1.00
+dodge up 25 px 524 383
+dodge up 26 swim 0 0 0 0 0 0.08 14 -13 -6 -36
+dodge up 26 shape 14 -13 292 38.9 0 1.00
+dodge up 26 px 472 344
+dodge up 27 swim 0 0 0 0 0 0.06 14 -13 -6 -36
+dodge up 27 shape 14 -13 292 38.9 0 1.00
+dodge up 27 px 440 332
+dodge right 0 swim 0 0 0.04 1 0 0 13.2 -11.6 -2 -35
+dodge right 0 shape 13 -12 338 38.9 0 1.00
+dodge right 0 px 257 190
+dodge right 1 swim 0 0 0.16 3 1 0 11.5 -8.5 -1 -31
+dodge right 1 shape 12 -8 338 38.9 0 1.00
+dodge right 1 px 211 165
+dodge right 2 swim 0 0 0.24 4.5 2 0 9.8 -5.4 1 -28
+dodge right 2 shape 10 -5 338 38.9 0 1.00
+dodge right 2 px 180 145
+dodge right 3 swim 0 0 0.32 5 2 0 9 -4 2 -28
+dodge right 3 shape 9 -4 338 38.9 0 1.00
+dodge right 3 px 163 131
+dodge right 4 swim 0 -2 0.36 4 1 0 23.2 -9.4 4 -29
+dodge right 4 shape 19 -13 338 38.9 0 1.00
+dodge right 4 px 180 138
+dodge right 5 swim 0 -4 0.4 3 -1 0 22.4 -8.8 4 -30
+dodge right 5 shape 19 -14 338 38.9 0 1.00
+dodge right 5 px 196 150
+dodge right 6 swim 0 -6 0.44 2 -5 0 21.5 -8.2 5 -32
+dodge right 6 shape 19 -16 338 38.9 0 1.00
+dodge right 6 px 202 150
+dodge right 7 swim 0 -8 0.44 2.5 -8 0 20.6 -7.5 5 -32
+dodge right 7 shape 19 -17 338 38.9 0 1.00
+dodge right 7 px 268 192
+dodge right 8 swim 0 -9 0.4 2.5 -8 0 19.6 -6.9 4 -32
+dodge right 8 shape 18 -18 338 38.9 0 1.00
+dodge right 8 px 343 227
+dodge right 9 swim 0 -9 0.36 3 -8 0 18.6 -6.3 3 -31
+dodge right 9 shape 17 -16 338 38.9 0 1.00
+dodge right 9 px 362 237
+dodge right 10 swim 0 -9 0.36 3.5 -8 0 17.5 -5.7 3 -30
+dodge right 10 shape 17 -15 338 38.9 0 1.00
+dodge right 10 px 378 243
+dodge right 11 swim 0 -8 0.32 3.5 -8 0 16.3 -5.1 2 -32
+dodge right 11 shape 15 -14 338 38.9 0 1.00
+dodge right 11 px 374 250
+dodge right 12 swim 0 -6 0.32 4 -8 0 14.9 -4.5 2 -31
+dodge right 12 shape 15 -10 338 38.9 0 1.00
+dodge right 12 px 414 293
+dodge right 13 swim 0 -4 0.28 4 -8 0 13.3 -3.9 1 -31
+dodge right 13 shape 13 -8 338 38.9 0 1.00
+dodge right 13 px 376 274
+dodge right 14 swim 0 -2 0.24 4 -8 0 11.1 -3.3 0 -31
+dodge right 14 shape 11 -5 338 38.9 0 1.00
+dodge right 14 px 387 272
+dodge right 15 swim 0 0 0.2 4 -7 0 9 -3 0 -31
+dodge right 15 shape 9 -3 338 38.9 0 1.00
+dodge right 15 px 424 292
+dodge right 16 swim 0 0 0.24 4.5 -3 0 11.1 -3 1 -30
+dodge right 16 shape 11 -3 338 38.9 0 1.00
+dodge right 16 px 414 295
+dodge right 17 swim 0 0 0.24 4.5 0 0 11.9 -3 1 -28
+dodge right 17 shape 12 -3 338 38.9 0 1.00
+dodge right 17 px 395 275
+dodge right 18 swim 0 0 0.24 5 2 0 12 -3 1 -28
+dodge right 18 shape 12 -3 338 38.9 0 1.00
+dodge right 18 px 401 274
+dodge right 19 swim 0 0 0.24 4.5 3 0 12.1 -3.7 1 -28
+dodge right 19 shape 12 -4 338 38.9 0 1.00
+dodge right 19 px 371 268
+dodge right 20 swim 0 0 0.16 4 3 0 12.5 -5.6 0 -30
+dodge right 20 shape 13 -6 338 38.9 0 1.00
+dodge right 20 px 390 286
+dodge right 21 swim 0 0 0.12 3 3 0 13 -8 -1 -31
+dodge right 21 shape 13 -8 338 38.9 0 1.00
+dodge right 21 px 381 287
+dodge right 22 swim 0 0 0.08 1.5 2 0 13.5 -10.4 -2 -34
+dodge right 22 shape 13 -10 338 38.9 0 1.00
+dodge right 22 px 405 302
+dodge right 23 swim 0 0 0 0.5 1 0 13.9 -12.3 -3 -36
+dodge right 23 shape 14 -12 338 38.9 0 1.00
+dodge right 23 px 420 309
+dodge right 24 swim 0 0 0 0 0 0 14 -13 -3 -35
+dodge right 24 shape 14 -13 338 38.9 0 1.00
+dodge right 24 px 386 288
+dodge right 25 swim 0 0 0 0 0 0 14 -13 -3 -35
+dodge right 25 shape 14 -13 338 38.9 0 1.00
+dodge right 25 px 379 279
+dodge right 26 swim 0 0 0 0 0 0 14 -13 -3 -35
+dodge right 26 shape 14 -13 338 38.9 0 1.00
+dodge right 26 px 381 295
+dodge right 27 swim 0 0 0 0 0 0 14 -13 -3 -35
+dodge right 27 shape 14 -13 338 38.9 0 1.00
+dodge right 27 px 398 302
+dodge right 28 swim 0 0 0 0 0 0 14 -13 -3 -35
+dodge right 28 shape 14 -13 338 38.9 0 1.00
+dodge right 28 px 404 306
+hurt down 0 swim 0 0 0 0 0 0 0 0 -6 -34
+hurt down 0 shape -17 -17 202 38.9 0 1.00
+hurt down 0 px 210 160
+hurt down 1 swim 0 0 0 1.5 0 0 0 0 -5 -32
+hurt down 1 shape -19 -22 156 38.9 0 1.00
+hurt down 1 px 180 147
+hurt down 2 swim 0 0 0 1.5 0 0 0 0 -5 -32
+hurt down 2 shape -19 -22 112 38.9 0 1.00
+hurt down 2 px 166 141
+hurt down 3 swim 0 0 0 1.5 0 0 0 0 -5 -32
+hurt down 3 shape -19 -22 112 38.9 0 1.00
+hurt down 3 px 142 121
+hurt down 4 swim 0 0 0 1 0 0 0 0 -5 -32
+hurt down 4 shape -19 -21 112 38.9 0 1.00
+hurt down 4 px 146 125
+hurt down 5 swim 0 0 0 1 0 0 0 0 -5 -32
+hurt down 5 shape -18 -20 112 38.9 0 1.00
+hurt down 5 px 154 126
+hurt down 6 swim 0 0 0 1 0 0 0 0 -5 -33
+hurt down 6 shape -17 -18 112 38.9 0 1.00
+hurt down 6 px 160 123
+hurt down 7 swim 0 0 0 1 0 0 0 0 -5 -33
+hurt down 7 shape -15 -15 112 38.9 0 1.00
+hurt down 7 px 181 138
+hurt down 8 swim 0 0 0 1 0 0 0 0 -5 -34
+hurt down 8 shape -13 -12 112 38.9 0 1.00
+hurt down 8 px 185 141
+hurt down 9 swim 0 0 0 0.5 0 0 0 0 -5 -34
+hurt down 9 shape -11 -8 112 38.9 0 1.00
+hurt down 9 px 182 139
+hurt down 10 swim 0 0 0 0.5 0 0 0 0 -6 -36
+hurt down 10 shape -11 -8 146 38.9 0 1.00
+hurt down 10 px 168 136
+hurt down 11 swim 0 0 0 0 0 0 0 0 -6 -36
+hurt down 11 shape -13 -10 180 38.9 0 1.00
+hurt down 11 px 160 127
+hurt down 12 swim 0 0 0 0 0 0 0 0 -6 -36
+hurt down 12 shape -15 -12 214 38.9 0 1.00
+hurt down 12 px 160 126
+hurt down 13 swim 0 0 0 0 0 0 0 0 -6 -36
+hurt down 13 shape -17 -15 248 38.9 0 1.00
+hurt down 13 px 152 120
+hurt up 0 swim 0 0 -0.28 1 0 -0.75 17 -18 -6 -32
+hurt up 0 shape 17 -18 292 38.9 0 1.00
+hurt up 0 px 274 188
+hurt up 1 swim 0 0 -0.32 2.5 0 -0.6 19 -22 -6 -29
+hurt up 1 shape 19 -22 292 38.9 0 1.00
+hurt up 1 px 213 150
+hurt up 2 swim 0 0 -0.32 2.5 0 -0.74 19 -22 -6 -29
+hurt up 2 shape 19 -22 292 38.9 0 1.00
+hurt up 2 px 223 163
+hurt up 3 swim 0 0 -0.32 2.5 0 -0.7 19 -22 -6 -29
+hurt up 3 shape 19 -22 292 38.9 0 1.00
+hurt up 3 px 206 153
+hurt up 4 swim 0 0 -0.32 2.5 0 -0.58 19 -21 -6 -29
+hurt up 4 shape 19 -21 292 38.9 0 1.00
+hurt up 4 px 181 137
+hurt up 5 swim 0 0 -0.32 2 0 -0.44 18 -21 -6 -29
+hurt up 5 shape 18 -21 292 38.9 0 1.00
+hurt up 5 px 188 138
+hurt up 6 swim 0 0 -0.24 2 0 -0.33 17 -20 -6 -30
+hurt up 6 shape 17 -20 292 38.9 0 1.00
+hurt up 6 px 209 154
+hurt up 7 swim 0 0 -0.16 1.5 0 -0.25 15 -19 -6 -33
+hurt up 7 shape 15 -19 292 38.9 0 1.00
+hurt up 7 px 240 172
+hurt up 8 swim 0 0 -0.04 1 0 -0.19 13 -18 -6 -35
+hurt up 8 shape 13 -18 292 38.9 0 1.00
+hurt up 8 px 252 174
+hurt up 9 swim 0 0 0 0.5 0 -0.14 11 -18 -6 -36
+hurt up 9 shape 11 -18 292 38.9 0 1.00
+hurt up 9 px 241 174
+hurt up 10 swim 0 0 0 0.5 0 -0.11 11 -17 -6 -37
+hurt up 10 shape 11 -17 292 38.9 0 1.00
+hurt up 10 px 254 185
+hurt up 11 swim 0 0 0 0 0 -0.08 12 -17 -6 -37
+hurt up 11 shape 12 -17 292 38.9 0 1.00
+hurt up 11 px 252 176
+hurt up 12 swim 0 0 0 0 0 -0.06 14 -16 -6 -37
+hurt up 12 shape 14 -16 292 38.9 0 1.00
+hurt up 12 px 269 176
+hurt up 13 swim 0 0 0 0 0 0 16 -16 -6 -37
+hurt up 13 shape 16 -16 292 38.9 0 1.00
+hurt up 13 px 263 186
+hurt right 0 swim 0 0 -0.28 0 2 0 6.1 -14.8 -12 -34
+hurt right 0 shape 6 -15 338 38.9 0 1.00
+hurt right 0 px 204 155
+hurt right 1 swim 0 0 -0.32 0 3 0 5 -15 -12 -34
+hurt right 1 shape 5 -15 338 38.9 0 1.00
+hurt right 1 px 183 135
+hurt right 2 swim 0 0 -0.32 0 4 0 5 -15 -12 -34
+hurt right 2 shape 5 -15 338 38.9 0 1.00
+hurt right 2 px 177 137
+hurt right 3 swim 0 0 -0.32 0 4 0 5 -15 -12 -34
+hurt right 3 shape 5 -15 338 38.9 0 1.00
+hurt right 3 px 165 132
+hurt right 4 swim 0 0 -0.32 0 3 0 5 -15 -12 -34
+hurt right 4 shape 5 -15 338 38.9 0 1.00
+hurt right 4 px 164 129
+hurt right 5 swim 0 0 -0.32 0 2 0 5 -15 -12 -34
+hurt right 5 shape 5 -15 338 38.9 0 1.00
+hurt right 5 px 183 144
+hurt right 6 swim 0 0 -0.24 0 1 0 6.4 -14.7 -11 -34
+hurt right 6 shape 6 -15 338 38.9 0 1.00
+hurt right 6 px 192 155
+hurt right 7 swim 0 0 -0.16 0 0 0 9.5 -14 -8 -35
+hurt right 7 shape 10 -14 338 38.9 0 1.00
+hurt right 7 px 223 169
+hurt right 8 swim 0 0 -0.04 0 -1 0 12.6 -13.3 -5 -36
+hurt right 8 shape 13 -13 338 38.9 0 1.00
+hurt right 8 px 224 166
+hurt right 9 swim 0 0 0 0 -1 0 14 -13 -3 -36
+hurt right 9 shape 14 -13 338 38.9 0 1.00
+hurt right 9 px 192 152
+hurt right 10 swim 0 0 0 0 -1 0 14 -13 -3 -36
+hurt right 10 shape 14 -13 338 38.9 0 1.00
+hurt right 10 px 193 153
+hurt right 11 swim 0 0 0 0 0 0 14 -13 -3 -36
+hurt right 11 shape 14 -13 338 38.9 0 1.00
+hurt right 11 px 183 145
+hurt right 12 swim 0 0 0 0 0 0 14 -13 -3 -36
+hurt right 12 shape 14 -13 338 38.9 0 1.00
+hurt right 12 px 188 149
+learn down 0 swim 0 0 0 0.5 0 0 0 0 -6 -36
+learn down 0 shape -14 -12 205 38.9 0 1.00
+learn down 0 px 208 155
+learn down 1 swim 0 0 0 2 0 0 0 0 -6 -34
+learn down 1 shape -12 -11 175 38.9 0 1.00
+learn down 1 px 205 160
+learn down 2 swim 0 0 0 2.5 0 0 0 0 -7 -32
+learn down 2 shape -10 -11 150 38.9 0 1.00
+learn down 2 px 189 154
+learn down 3 swim 0 0 0 2.5 0 0 0 0 -7 -32
+learn down 3 shape -10 -10 148 38.9 0 1.00
+learn down 3 px 162 135
+learn down 4 swim 0 0 0 2.5 0 0 0 0 -6 -34
+learn down 4 shape -9 -8 131 38.9 0 1.00
+learn down 4 px 179 148
+learn down 5 swim 0 0 0 2.5 0 0 0 0 -5 -32
+learn down 5 shape -6 -3 87 38.9 0 1.00
+learn down 5 px 202 162
+learn down 6 swim 0 0 0 2.5 0 0 0 0 -5 -32
+learn down 6 shape -6 -3 87 38.9 0 1.00
+learn down 6 px 241 182
+learn down 7 swim 0 0 0 3.5 0 0 0 0 -5 -30
+learn down 7 shape -6 -3 87 38.9 0 1.00
+learn down 7 px 334 224
+learn down 8 swim 0 0 0 2.5 0 0 0 0 -5 -32
+learn down 8 shape -6 -3 87 38.9 0 1.00
+learn down 8 px 453 288
+learn down 9 swim 0 0 0 3.5 0 0 0 0 -5 -30
+learn down 9 shape -6 -2 87 38.9 0 1.00
+learn down 9 px 468 292
+learn down 10 swim 0 0 0 2.5 0 0 0 0 -5 -32
+learn down 10 shape -6 -3 87 38.9 0 1.00
+learn down 10 px 541 335
+learn down 11 swim 0 0 0 3.5 0 0 0 0 -5 -30
+learn down 11 shape -6 -3 87 38.9 0 1.00
+learn down 11 px 573 353
+learn down 12 swim 0 0 0 2.5 0 0 0 0 -5 -32
+learn down 12 shape -6 -3 87 38.9 0 1.00
+learn down 12 px 417 276
+learn down 13 swim 0 0 0 3.5 0 0 0 0 -5 -30
+learn down 13 shape -6 -2 87 38.9 0 1.00
+learn down 13 px 303 213
+learn down 14 swim 0 0 0 2.5 0 0 0 0 -5 -32
+learn down 14 shape -6 -3 87 38.9 0 1.00
+learn down 14 px 168 131
+learn down 15 swim 0 0 0 3.5 0 0 0 0 -5 -32
+learn down 15 shape -7 -5 87 38.9 0 1.00
+learn down 15 px 170 131
+learn down 16 swim 0 0 0 3.5 0 0 0 0 -5 -32
+learn down 16 shape -7 -5 87 38.9 0 1.00
+learn down 16 px 163 130
+learn down 17 swim 0 0 0 3 0 0 0 0 -5 -32
+learn down 17 shape -7 -5 99 38.9 0 1.00
+learn down 17 px 794 502
+learn down 18 swim 0 0 0 2 0 0 0 0 -6 -34
+learn down 18 shape -8 -4 112 38.9 0 1.00
+learn down 18 px 790 501
+learn down 19 swim 0 0 0 1.5 0 0 0 0 -6 -34
+learn down 19 shape -8 -4 124 38.9 0 1.00
+learn down 19 px 493 316
+learn down 20 swim 0 0 0 1 0 0 0 0 -6 -35
+learn down 20 shape -8 -5 124 38.9 0 1.00
+learn down 20 px 503 315
+learn down 21 swim 0 0 0 0.5 0 0 0 0 -6 -36
+learn down 21 shape -8 -5 124 38.9 0 1.00
+learn down 21 px 507 313
+learn down 22 swim 0 0 0 0.5 0 0 0 0 -6 -36
+learn down 22 shape -8 -5 124 38.9 0 1.00
+learn down 22 px 508 318
+learn down 23 swim 0 0 0 0.5 0 0 0 0 -6 -36
+learn down 23 shape -8 -5 124 38.9 0 1.00
+learn down 23 px 552 331
+learn down 24 swim 0 0 0 0.5 0 0 0 0 -6 -35
+learn down 24 shape -8 -5 124 38.9 0 1.00
+learn down 24 px 658 400
+learn down 25 swim 0 0 0 0.5 0 0 0 0 -6 -35
+learn down 25 shape -8 -5 124 11.4 0 1.00
+learn down 25 px 704 412
+learn down 26 swim 0 0 0 0.5 0 0 0 0 -6 -35
+learn down 26 shape -8 -5 124 15.6 0 1.00
+learn down 26 px 627 375
+learn down 27 swim 0 0 0 0.5 0 0 0 0 -6 -35
+learn down 27 shape -8 -5 124 21.1 0 1.00
+learn down 27 px 375 244
+learn down 28 swim 0 0 0 0.5 0 0 0 0 -6 -35
+learn down 28 shape -8 -5 124 26.5 0 1.00
+learn down 28 px 189 152
+learn down 29 swim 0 0 0 0 0 0 0 0 -6 -35
+learn down 29 shape -10 -6 154 30.7 0 1.00
+learn down 29 px 157 124
+learn down 30 swim 0 0 0 0 0 0 0 0 -6 -35
+learn down 30 shape -13 -9 183 32.4 0 1.00
+learn down 30 px 193 149
+learn down 31 swim 0 0 0 0 0 0 0 0 -6 -35
+learn down 31 shape -15 -12 214 32.4 0 1.00
+learn down 31 px 185 143
+learn down 32 swim 0 0 0 0 0 0 0 0 -6 -35
+learn down 32 shape -17 -15 248 32.4 0 1.00
+learn down 32 px 171 128
+learn up 0 swim 0 0 -0.04 1 0 0 13 -16 -6 -36
+learn up 0 shape 13 -16 295 38.9 0 1.00
+learn up 0 px 270 187
+learn up 1 swim 0 0 -0.08 2 0 0 12 -17 -6 -33
+learn up 1 shape 12 -17 311 38.9 0 1.00
+learn up 1 px 276 192
+learn up 2 swim 0 0 -0.12 3 0 0 10 -17 -6 -31
+learn up 2 shape 10 -17 330 38.9 0 1.00
+learn up 2 px 239 181
+learn up 3 swim 0 0 -0.12 3 0 0 10 -18 -6 -31
+learn up 3 shape 10 -18 328 38.9 0 1.00
+learn up 3 px 229 167
+learn up 4 swim 0 0 -0.04 2.5 0 0 9 -19 -6 -34
+learn up 4 shape 9 -19 311 38.9 0 1.00
+learn up 4 px 236 174
+learn up 5 swim 0 0 0.16 2 0 0 6 -21 -6 -39
+learn up 5 shape 6 -21 267 38.9 0 1.00
+learn up 5 px 298 204
+learn up 6 swim 0 0 0.16 2 0 0 6 -21 -6 -39
+learn up 6 shape 6 -21 267 38.9 0 1.00
+learn up 6 px 360 234
+learn up 7 swim 0 0 0.16 2.5 0 0 6 -21 -6 -39
+learn up 7 shape 6 -21 267 38.9 0 1.00
+learn up 7 px 414 248
+learn up 8 swim 0 0 0.16 2 0 0 6 -20 -6 -39
+learn up 8 shape 6 -20 267 38.9 0 1.00
+learn up 8 px 486 289
+learn up 9 swim 0 0 0.16 2.5 0 0 6 -20 -6 -39
+learn up 9 shape 6 -20 267 38.9 0 1.00
+learn up 9 px 525 320
+learn up 10 swim 0 0 0.16 2 0 0 6 -21 -6 -39
+learn up 10 shape 6 -21 267 38.9 0 1.00
+learn up 10 px 643 370
+learn up 11 swim 0 0 0.16 2.5 0 0 6 -21 -6 -39
+learn up 11 shape 6 -21 267 38.9 0 1.00
+learn up 11 px 614 388
+learn up 12 swim 0 0 0.16 2 0 0 6 -20 -6 -39
+learn up 12 shape 6 -20 267 38.9 0 1.00
+learn up 12 px 471 303
+learn up 13 swim 0 0 0.16 2.5 0 0 6 -20 -6 -39
+learn up 13 shape 6 -20 267 38.9 0 1.00
+learn up 13 px 352 233
+learn up 14 swim 0 0 0.16 2 0 0 6 -21 -6 -39
+learn up 14 shape 6 -21 267 38.9 0 1.00
+learn up 14 px 236 160
+learn up 15 swim 0 0 0.16 3 0 0 7 -21 -6 -38
+learn up 15 shape 7 -21 267 38.9 0 1.00
+learn up 15 px 250 168
+learn up 16 swim 0 0 0.16 3 0 0 7 -21 -6 -38
+learn up 16 shape 7 -21 267 38.9 0 1.00
+learn up 16 px 239 161
+learn up 17 swim 0 0 0.12 2.5 0 0 7 -20 -6 -38
+learn up 17 shape 7 -20 279 38.9 0 1.00
+learn up 17 px 862 528
+learn up 18 swim 0 0 0.08 2 0 -0.1 8 -20 -6 -37
+learn up 18 shape 8 -20 292 38.9 0 1.00
+learn up 18 px 854 522
+learn up 19 swim 0 0 0 1.5 0 -0.17 8 -19 -6 -37
+learn up 19 shape 8 -19 304 38.9 0 1.00
+learn up 19 px 553 331
+learn up 20 swim 0 0 -0.04 1 0 -0.23 8 -18 -6 -36
+learn up 20 shape 8 -18 304 38.9 0 1.00
+learn up 20 px 543 317
+learn up 21 swim 0 0 -0.08 1 0 -0.27 8 -18 -6 -35
+learn up 21 shape 8 -18 304 38.9 0 1.00
+learn up 21 px 513 303
+learn up 22 swim 0 0 -0.08 1 0 -0.31 8 -18 -6 -35
+learn up 22 shape 8 -18 304 38.9 0 1.00
+learn up 22 px 516 305
+learn up 23 swim 0 0 -0.08 1 0 -0.33 8 -18 -6 -35
+learn up 23 shape 8 -18 304 38.9 0 1.00
+learn up 23 px 578 349
+learn up 24 swim 0 0 -0.08 1 0 -0.35 8 -18 -6 -34
+learn up 24 shape 8 -18 304 38.9 0 1.00
+learn up 24 px 668 395
+learn up 25 swim 0 0 -0.08 1 0 -0.36 8 -18 -6 -34
+learn up 25 shape 8 -18 304 11.4 0 1.00
+learn up 25 px 686 406
+learn up 26 swim 0 0 -0.08 1 0 -0.37 8 -18 -6 -34
+learn up 26 shape 8 -18 304 15.6 0 1.00
+learn up 26 px 648 364
+learn up 27 swim 0 0 -0.08 1 0 -0.38 8 -18 -6 -34
+learn up 27 shape 8 -18 304 21.1 0 1.00
+learn up 27 px 431 257
+learn up 28 swim 0 0 -0.08 1 0 -0.38 8 -18 -6 -34
+learn up 28 shape 8 -18 304 26.5 0 1.00
+learn up 28 px 270 185
+learn up 29 swim 0 0 0 0 0 -0.29 10 -17 -6 -36
+learn up 29 shape 10 -17 300 30.7 0 1.00
+learn up 29 px 204 141
+learn up 30 swim 0 0 0 0 0 -0.22 12 -16 -6 -36
+learn up 30 shape 12 -16 295 32.4 0 1.00
+learn up 30 px 229 157
+learn up 31 swim 0 0 0 0 0 -0.16 14 -16 -6 -36
+learn up 31 shape 14 -16 292 32.4 0 1.00
+learn up 31 px 241 181
+learn up 32 swim 0 0 0 0 0 -0.12 16 -16 -6 -36
+learn up 32 shape 16 -16 292 32.4 0 1.00
+learn up 32 px 217 168
+learn right 0 swim 0 0 -0.04 1 0 0 12.4 -14 -5 -35
+learn right 0 shape 12 -14 328 38.9 0 1.00
+learn right 0 px 227 168
+learn right 1 swim 0 0 -0.08 2 0 0 9.6 -16 -5 -33
+learn right 1 shape 10 -16 310 38.9 0 1.00
+learn right 1 px 218 168
+learn right 2 swim 0 0 -0.12 3 0 0 8 -17 -7 -32
+learn right 2 shape 8 -17 300 38.9 0 1.00
+learn right 2 px 209 162
+learn right 3 swim 0 0 -0.04 3 0 0 10.5 -16.5 -5 -32
+learn right 3 shape 11 -17 314 38.9 0 1.00
+learn right 3 px 197 156
+learn right 4 swim 0 0 0.08 2.5 0 0 14.8 -15.8 -1 -34
+learn right 4 shape 15 -16 339 38.9 0 1.00
+learn right 4 px 211 164
+learn right 5 swim 0 0 0.16 2 0 0 19 -15 2 -35
+learn right 5 shape 18 -15 3 38.9 0 1.00
+learn right 5 px 260 198
+learn right 6 swim 0 0 0.16 2 0 0 19 -15 2 -35
+learn right 6 shape 18 -15 3 38.9 0 1.00
+learn right 6 px 313 222
+learn right 7 swim 0 0 0.16 2.5 0 0 19 -15 2 -34
+learn right 7 shape 18 -15 3 38.9 0 1.00
+learn right 7 px 359 240
+learn right 8 swim 0 0 0.16 2 0 0 19 -14 2 -35
+learn right 8 shape 18 -14 3 38.9 0 1.00
+learn right 8 px 442 278
+learn right 9 swim 0 0 0.16 2.5 0 0 19 -14 2 -34
+learn right 9 shape 18 -14 3 38.9 0 1.00
+learn right 9 px 447 297
+learn right 10 swim 0 0 0.16 2 0 0 19 -15 2 -35
+learn right 10 shape 18 -15 3 38.9 0 1.00
+learn right 10 px 549 346
+learn right 11 swim 0 0 0.16 2.5 0 0 19 -15 2 -34
+learn right 11 shape 18 -15 3 38.9 0 1.00
+learn right 11 px 493 326
+learn right 12 swim 0 0 0.16 2 0 0 19 -14 2 -35
+learn right 12 shape 18 -14 3 38.9 0 1.00
+learn right 12 px 380 260
+learn right 13 swim 0 0 0.16 2.5 0 0 19 -14 2 -34
+learn right 13 shape 18 -14 3 38.9 0 1.00
+learn right 13 px 301 215
+learn right 14 swim 0 0 0.16 2 0 0 19 -15 2 -35
+learn right 14 shape 18 -15 3 38.9 0 1.00
+learn right 14 px 193 147
+learn right 15 swim 0 0 0.16 3 0 0 17 -16 2 -34
+learn right 15 shape 17 -16 3 38.9 0 1.00
+learn right 15 px 193 144
+learn right 16 swim 0 0 0.16 3 0 0 17 -16 2 -34
+learn right 16 shape 17 -16 3 38.9 0 1.00
+learn right 16 px 187 141
+learn right 17 swim 0 0 0.12 2.5 0 0 16.2 -15.5 1 -34
+learn right 17 shape 16 -16 351 38.9 0 1.00
+learn right 17 px 799 494
+learn right 18 swim 0 0 0.08 2 0 0 15.5 -15 0 -34
+learn right 18 shape 16 -15 338 38.9 0 1.00
+learn right 18 px 801 499
+learn right 19 swim 0 0 0 1.5 1 0 14.8 -14.5 -2 -34
+learn right 19 shape 15 -14 326 38.9 0 1.00
+learn right 19 px 520 327
+learn right 20 swim 0 0 -0.04 1 1 0 14 -14 -4 -35
+learn right 20 shape 14 -14 326 38.9 0 1.00
+learn right 20 px 492 304
+learn right 21 swim 0 0 -0.08 1 1 0 14 -14 -4 -35
+learn right 21 shape 14 -14 326 38.9 0 1.00
+learn right 21 px 498 309
+learn right 22 swim 0 0 -0.08 1 1 0 14 -14 -4 -35
+learn right 22 shape 14 -14 326 38.9 0 1.00
+learn right 22 px 507 314
+learn right 23 swim 0 0 -0.08 1 1 0 14 -14 -4 -35
+learn right 23 shape 14 -14 326 38.9 0 1.00
+learn right 23 px 570 346
+learn right 24 swim 0 0 -0.08 1 1 0 14 -14 -4 -34
+learn right 24 shape 14 -14 326 38.9 0 1.00
+learn right 24 px 666 421
+learn right 25 swim 0 0 -0.08 1 1 0 14 -14 -4 -34
+learn right 25 shape 14 -14 326 11.4 0 1.00
+learn right 25 px 704 431
+learn right 26 swim 0 0 -0.08 1 1 0 14 -14 -4 -34
+learn right 26 shape 14 -14 326 15.6 0 1.00
+learn right 26 px 626 374
+learn right 27 swim 0 0 -0.08 1 1 0 14 -14 -4 -34
+learn right 27 shape 14 -14 326 21.1 0 1.00
+learn right 27 px 434 266
+learn right 28 swim 0 0 -0.08 1 1 0 14 -14 -4 -34
+learn right 28 shape 14 -14 326 26.5 0 1.00
+learn right 28 px 245 174
+learn right 29 swim 0 0 0 0 0 0 14 -13 -3 -35
+learn right 29 shape 14 -13 328 30.7 0 1.00
+learn right 29 px 172 135
+learn right 30 swim 0 0 0 0 0 0 14 -13 -3 -35
+learn right 30 shape 14 -13 332 32.4 0 1.00
+learn right 30 px 191 151
+learn right 31 swim 0 0 0 0 0 0 14 -13 -3 -35
+learn right 31 shape 14 -13 336 32.4 0 1.00
+learn right 31 px 190 152
+learn right 32 swim 0 0 0 0 0 0 14 -13 -3 -35
+learn right 32 shape 14 -13 338 32.4 0 1.00
+learn right 32 px 215 161
+light1 down 0 swim 0 0 0 0 0 0 0 0 -6 -36
+light1 down 0 shape -15 -13 223 38.9 0 1.00
+light1 down 0 px 200 153
+light1 down 1 swim 0 0 0 0.5 0 0 0 0 -6 -36
+light1 down 1 shape -14 -11 212 38.9 0 1.00
+light1 down 1 px 200 155
+light1 down 2 swim 0 0 0 1 0 0 0 0 -6 -35
+light1 down 2 shape -12 -10 216 38.9 0 1.00
+light1 down 2 px 191 155
+light1 down 3 swim 0 0 0 1 0 0 0 0 -7 -36
+light1 down 3 shape -10 -9 231 38.9 0 1.00
+light1 down 3 px 168 142
+light1 down 4 swim 0 0 0 1 0 0 0 0 -7 -36
+light1 down 4 shape -9 -8 240 38.9 0 1.00
+light1 down 4 px 169 142
+light1 down 5 swim 0 0 0 1.5 0 0 0 0 -6 -36
+light1 down 5 shape -8 -8 220 38.9 1 1.00
+light1 down 5 px 682 352
+light1 down 6 swim 0 0 0 1.5 0 0 0 0 -6 -36
+light1 down 6 shape -8 -6 177 38.9 1 1.00
+light1 down 6 px 1176 641
+light1 down 7 swim 0 0 0 2 0 0 0 0 -5 -34
+light1 down 7 shape -6 -4 70 38.9 1 1.00
+light1 down 7 px 2415 1188
+light1 down 8 swim 0 0 0 2 0 0 0 0 -5 -34
+light1 down 8 shape -6 -4 63 38.9 0 1.00
+light1 down 8 px 1590 963
+light1 down 9 swim 0 0 0 2 0 0 0 0 -5 -34
+light1 down 9 shape -6 -4 60 38.9 0 1.00
+light1 down 9 px 1069 679
+light1 down 10 swim 0 0 0 2 0 0 0 0 -5 -34
+light1 down 10 shape -6 -4 60 38.9 0 1.00
+light1 down 10 px 494 353
+light1 down 11 swim 0 0 0 2 0 0 0 0 -5 -34
+light1 down 11 shape -7 -4 86 38.9 0 1.00
+light1 down 11 px 176 133
+light1 down 12 swim 0 0 0 1.5 0 0 0 0 -5 -34
+light1 down 12 shape -9 -5 115 38.9 0 1.00
+light1 down 12 px 169 133
+light1 down 13 swim 0 0 0 1 0 0 0 0 -6 -35
+light1 down 13 shape -11 -7 144 38.9 0 1.00
+light1 down 13 px 164 133
+light1 down 14 swim 0 0 0 0.5 0 0 0 0 -6 -36
+light1 down 14 shape -12 -9 170 38.9 0 1.00
+light1 down 14 px 168 125
+light1 down 15 swim 0 0 0 0 0 0 0 0 -6 -36
+light1 down 15 shape -13 -10 192 38.9 0 1.00
+light1 down 15 px 147 113
+light1 down 16 swim 0 0 0 0 0 0 0 0 -6 -36
+light1 down 16 shape -15 -12 210 38.9 0 1.00
+light1 down 16 px 139 108
+light1 down 17 swim 0 0 0 0 0 0 0 0 -6 -36
+light1 down 17 shape -16 -13 226 38.9 0 1.00
+light1 down 17 px 139 112
+light1 down 18 swim 0 0 0 0 0 0 0 0 -6 -36
+light1 down 18 shape -17 -15 243 38.9 0 1.00
+light1 down 18 px 133 107
+light1 down 19 swim 0 0 0 0 0 0 0 0 -6 -36
+light1 down 19 shape -17 -15 248 38.9 0 1.00
+light1 down 19 px 129 109
+light1 down 20 swim 0 0 0 0 0 0 0 0 -6 -36
+light1 down 20 shape -17 -15 248 38.9 0 1.00
+light1 down 20 px 138 110
+light1 up 0 swim 0 0 -0.04 0 0 -0.08 14 -16 -6 -37
+light1 up 0 shape 14 -16 295 38.9 0 1.00
+light1 up 0 px 297 204
+light1 up 1 swim 0 0 -0.08 0.5 0 -0.24 13 -17 -6 -36
+light1 up 1 shape 13 -17 310 38.9 0 1.00
+light1 up 1 px 283 199
+light1 up 2 swim 0 0 -0.12 1.5 0 -0.41 12 -18 -6 -34
+light1 up 2 shape 12 -18 342 38.9 0 1.00
+light1 up 2 px 245 179
+light1 up 3 swim 0 0 -0.16 2 0 -0.49 10 -19 -6 -33
+light1 up 3 shape 10 -19 24 38.9 0 1.00
+light1 up 3 px 234 180
+light1 up 4 swim 0 0 -0.2 2 0 -0.45 9 -20 -6 -33
+light1 up 4 shape 9 -20 60 38.9 0 1.00
+light1 up 4 px 218 158
+light1 up 5 swim 0 0 -0.16 2 0 -0.09 8 -20 -6 -34
+light1 up 5 shape 8 -20 40 38.9 1 1.00
+light1 up 5 px 607 353
+light1 up 6 swim 0 0 -0.08 2 0 0.43 8 -20 -6 -35
+light1 up 6 shape 8 -20 357 38.9 1 1.00
+light1 up 6 px 1006 587
+light1 up 7 swim 0 0 0.16 1.5 0 1.32 6 -21 -6 -42
+light1 up 7 shape 6 -21 250 38.9 1 1.00
+light1 up 7 px 2366 1130
+light1 up 8 swim 0 0 0.16 1.5 0 1.17 6 -21 -6 -42
+light1 up 8 shape 6 -21 243 38.9 0 1.00
+light1 up 8 px 1705 1011
+light1 up 9 swim 0 0 0.16 1.5 0 0.94 6 -21 -6 -42
+light1 up 9 shape 6 -21 240 38.9 0 1.00
+light1 up 9 px 1034 667
+light1 up 10 swim 0 0 0.16 1.5 0 0.71 6 -21 -6 -42
+light1 up 10 shape 6 -21 240 38.9 0 1.00
+light1 up 10 px 469 334
+light1 up 11 swim 0 0 0.16 1.5 0 0.54 7 -20 -6 -41
+light1 up 11 shape 7 -20 249 38.9 0 1.00
+light1 up 11 px 250 174
+light1 up 12 swim 0 0 0.12 1 0 0.4 9 -19 -6 -41
+light1 up 12 shape 9 -19 263 38.9 0 1.00
+light1 up 12 px 238 168
+light1 up 13 swim 0 0 0.08 1 0 0.3 10 -18 -6 -39
+light1 up 13 shape 10 -18 275 38.9 0 1.00
+light1 up 13 px 242 169
+light1 up 14 swim 0 0 0.04 0.5 0 0.23 12 -17 -6 -38
+light1 up 14 shape 12 -17 285 38.9 0 1.00
+light1 up 14 px 273 181
+light1 up 15 swim 0 0 0 0 0 0.17 13 -16 -6 -37
+light1 up 15 shape 13 -16 290 38.9 0 1.00
+light1 up 15 px 269 178
+light1 up 16 swim 0 0 0 0 0 0.13 14 -16 -6 -37
+light1 up 16 shape 14 -16 292 38.9 0 1.00
+light1 up 16 px 267 178
+light1 up 17 swim 0 0 0 0 0 0.1 15 -16 -6 -37
+light1 up 17 shape 15 -16 292 38.9 0 1.00
+light1 up 17 px 233 165
+light1 up 18 swim 0 0 0 0 0 0.07 16 -16 -6 -37
+light1 up 18 shape 16 -16 292 38.9 0 1.00
+light1 up 18 px 241 168
+light1 up 19 swim 0 0 0 0 0 0.05 16 -16 -6 -37
+light1 up 19 shape 16 -16 292 38.9 0 1.00
+light1 up 19 px 228 161
+light1 up 20 swim 0 0 0 0 0 0 16 -16 -6 -37
+light1 up 20 shape 16 -16 292 38.9 0 1.00
+light1 up 20 px 223 157
+light1 right 0 swim 0 0 -0.04 0 0 0 13.8 -13.4 -4 -36
+light1 right 0 shape 14 -13 325 38.9 0 1.00
+light1 right 0 px 224 164
+light1 right 1 swim 0 0 -0.08 0.5 1 0 13.3 -14.4 -5 -36
+light1 right 1 shape 13 -14 293 38.9 0 1.00
+light1 right 1 px 228 171
+light1 right 2 swim 0 0 -0.12 1.5 1 0 12.7 -15.6 -6 -34
+light1 right 2 shape 13 -16 255 38.9 0 1.00
+light1 right 2 px 225 174
+light1 right 3 swim 0 0 -0.16 2 2 0 12.2 -16.6 -7 -34
+light1 right 3 shape 12 -17 223 38.9 0 1.00
+light1 right 3 px 199 149
+light1 right 4 swim 0 0 -0.2 2 2 0 12 -17 -8 -34
+light1 right 4 shape 12 -17 210 38.9 0 1.00
+light1 right 4 px 199 155
+light1 right 5 swim 0 0 -0.16 2 1 0 13 -16.6 -6 -34
+light1 right 5 shape 13 -17 230 38.9 1 1.00
+light1 right 5 px 483 314
+light1 right 6 swim 0 0 -0.08 2 -1 0 15 -15.9 -4 -35
+light1 right 6 shape 15 -16 273 38.9 1 1.00
+light1 right 6 px 1014 502
+light1 right 7 swim 0 0 0.16 1.5 -4 0 20 -14 2 -36
+light1 right 7 shape 18 -15 20 38.9 1 1.00
+light1 right 7 px 2573 1150
+light1 right 8 swim 0 0 0.16 1.5 -6 0 20 -14 2 -36
+light1 right 8 shape 18 -15 27 38.9 0 1.00
+light1 right 8 px 1732 1012
+light1 right 9 swim 0 0 0.16 1.5 -6 0 20 -14 2 -36
+light1 right 9 shape 18 -15 30 38.9 0 1.00
+light1 right 9 px 948 643
+light1 right 10 swim 0 0 0.16 1.5 -5 0 20 -14 2 -36
+light1 right 10 shape 18 -15 30 38.9 0 1.00
+light1 right 10 px 545 405
+light1 right 11 swim 0 0 0.16 1.5 -3 0 19.6 -13.9 2 -36
+light1 right 11 shape 18 -15 26 38.9 0 1.00
+light1 right 11 px 237 192
+light1 right 12 swim 0 0 0.12 1 -1 0 18.4 -13.7 1 -36
+light1 right 12 shape 17 -14 17 38.9 0 1.00
+light1 right 12 px 179 140
+light1 right 13 swim 0 0 0.08 1 0 0 17 -13.5 0 -36
+light1 right 13 shape 17 -14 4 38.9 0 1.00
+light1 right 13 px 184 140
+light1 right 14 swim 0 0 0.04 0.5 1 0 15.6 -13.3 -1 -36
+light1 right 14 shape 16 -13 352 38.9 0 1.00
+light1 right 14 px 185 138
+light1 right 15 swim 0 0 0 0 2 0 14.4 -13.1 -3 -36
+light1 right 15 shape 14 -13 342 38.9 0 1.00
+light1 right 15 px 180 137
+light1 right 16 swim 0 0 0 0 2 0 14 -13 -3 -36
+light1 right 16 shape 14 -13 338 38.9 0 1.00
+light1 right 16 px 175 134
+light1 right 17 swim 0 0 0 0 1 0 14 -13 -3 -36
+light1 right 17 shape 14 -13 338 38.9 0 1.00
+light1 right 17 px 174 137
+light1 right 18 swim 0 0 0 0 0 0 14 -13 -3 -36
+light1 right 18 shape 14 -13 338 38.9 0 1.00
+light1 right 18 px 178 137
+light1 right 19 swim 0 0 0 0 0 0 14 -13 -3 -36
+light1 right 19 shape 14 -13 338 38.9 0 1.00
+light1 right 19 px 174 133
+light1 right 20 swim 0 0 0 0 0 0 14 -13 -3 -36
+light1 right 20 shape 14 -13 338 38.9 0 1.00
+light1 right 20 px 185 140
+light2 down 0 swim 0 0 0 0 0 0 0 0 -6 -36
+light2 down 0 shape -15 -13 219 38.9 0 1.00
+light2 down 0 px 200 153
+light2 down 1 swim 0 0 0 0.5 0 0 0 0 -6 -36
+light2 down 1 shape -14 -11 182 38.9 0 1.00
+light2 down 1 px 200 156
+light2 down 2 swim 0 0 0 1 0 0 0 0 -6 -35
+light2 down 2 shape -12 -10 135 38.9 0 1.00
+light2 down 2 px 191 156
+light2 down 3 swim 0 0 0 1 0 0 0 0 -7 -36
+light2 down 3 shape -10 -9 82 38.9 0 1.00
+light2 down 3 px 168 142
+light2 down 4 swim 0 0 0 1 0 0 0 0 -7 -36
+light2 down 4 shape -9 -8 32 38.9 0 1.00
+light2 down 4 px 169 142
+light2 down 5 swim 0 0 0 1.5 0 0 0 0 -6 -36
+light2 down 5 shape -8 -8 44 38.9 1 1.00
+light2 down 5 px 494 338
+light2 down 6 swim 0 0 0 1.5 0 0 0 0 -6 -36
+light2 down 6 shape -8 -6 68 38.9 1 1.00
+light2 down 6 px 740 430
+light2 down 7 swim 0 0 0 2 0 0 0 0 -5 -34
+light2 down 7 shape -6 -4 130 38.9 1 1.00
+light2 down 7 px 1366 642
+light2 down 8 swim 0 0 0 2 0 0 0 0 -5 -34
+light2 down 8 shape -6 -4 134 38.9 0 1.00
+light2 down 8 px 1005 519
+light2 down 9 swim 0 0 0 2 0 0 0 0 -5 -34
+light2 down 9 shape -6 -4 136 38.9 0 1.00
+light2 down 9 px 757 425
+light2 down 10 swim 0 0 0 2 0 0 0 0 -5 -34
+light2 down 10 shape -6 -4 136 38.9 0 1.00
+light2 down 10 px 333 239
+light2 down 11 swim 0 0 0 2 0 0 0 0 -5 -34
+light2 down 11 shape -7 -4 148 38.9 0 1.00
+light2 down 11 px 200 149
+light2 down 12 swim 0 0 0 1.5 0 0 0 0 -5 -34
+light2 down 12 shape -9 -5 158 38.9 0 1.00
+light2 down 12 px 169 133
+light2 down 13 swim 0 0 0 1 0 0 0 0 -6 -35
+light2 down 13 shape -11 -7 169 38.9 0 1.00
+light2 down 13 px 164 133
+light2 down 14 swim 0 0 0 0.5 0 0 0 0 -6 -36
+light2 down 14 shape -12 -9 180 38.9 0 1.00
+light2 down 14 px 168 126
+light2 down 15 swim 0 0 0 0 0 0 0 0 -6 -36
+light2 down 15 shape -13 -10 194 38.9 0 1.00
+light2 down 15 px 148 114
+light2 down 16 swim 0 0 0 0 0 0 0 0 -6 -36
+light2 down 16 shape -15 -12 210 38.9 0 1.00
+light2 down 16 px 144 113
+light2 down 17 swim 0 0 0 0 0 0 0 0 -6 -36
+light2 down 17 shape -16 -13 226 38.9 0 1.00
+light2 down 17 px 141 114
+light2 down 18 swim 0 0 0 0 0 0 0 0 -6 -36
+light2 down 18 shape -17 -15 243 38.9 0 1.00
+light2 down 18 px 134 109
+light2 down 19 swim 0 0 0 0 0 0 0 0 -6 -36
+light2 down 19 shape -17 -15 248 38.9 0 1.00
+light2 down 19 px 129 109
+light2 down 20 swim 0 0 0 0 0 0 0 0 -6 -36
+light2 down 20 shape -17 -15 248 38.9 0 1.00
+light2 down 20 px 138 110
+light2 up 0 swim 0 0 -0.04 0 0 -0.08 14 -16 -6 -37
+light2 up 0 shape 14 -16 290 38.9 0 1.00
+light2 up 0 px 297 204
+light2 up 1 swim 0 0 -0.08 0.5 0 -0.24 13 -17 -6 -36
+light2 up 1 shape 13 -17 281 38.9 0 1.00
+light2 up 1 px 283 199
+light2 up 2 swim 0 0 -0.12 1.5 0 -0.41 12 -18 -6 -34
+light2 up 2 shape 12 -18 261 38.9 0 1.00
+light2 up 2 px 245 179
+light2 up 3 swim 0 0 -0.16 2 0 -0.49 10 -19 -6 -33
+light2 up 3 shape 10 -19 235 38.9 0 1.00
+light2 up 3 px 234 180
+light2 up 4 swim 0 0 -0.2 2 0 -0.45 9 -20 -6 -33
+light2 up 4 shape 9 -20 212 38.9 0 1.00
+light2 up 4 px 218 158
+light2 up 5 swim 0 0 -0.16 2 0 -0.09 8 -20 -6 -34
+light2 up 5 shape 8 -20 224 38.9 1 1.00
+light2 up 5 px 482 322
+light2 up 6 swim 0 0 -0.08 2 0 0.43 8 -20 -6 -35
+light2 up 6 shape 8 -20 248 38.9 1 1.00
+light2 up 6 px 763 448
+light2 up 7 swim 0 0 0.16 1.5 0 1.32 6 -21 -6 -42
+light2 up 7 shape 6 -21 310 38.9 1 1.00
+light2 up 7 px 1402 632
+light2 up 8 swim 0 0 0.16 1.5 0 1.17 6 -21 -6 -42
+light2 up 8 shape 6 -21 314 38.9 0 1.00
+light2 up 8 px 1033 536
+light2 up 9 swim 0 0 0.16 1.5 0 0.94 6 -21 -6 -42
+light2 up 9 shape 6 -21 316 38.9 0 1.00
+light2 up 9 px 645 371
+light2 up 10 swim 0 0 0.16 1.5 0 0.71 6 -21 -6 -42
+light2 up 10 shape 6 -21 316 38.9 0 1.00
+light2 up 10 px 346 239
+light2 up 11 swim 0 0 0.16 1.5 0 0.54 7 -20 -6 -41
+light2 up 11 shape 7 -20 311 38.9 0 1.00
+light2 up 11 px 250 174
+light2 up 12 swim 0 0 0.12 1 0 0.4 9 -19 -6 -41
+light2 up 12 shape 9 -19 305 38.9 0 1.00
+light2 up 12 px 238 168
+light2 up 13 swim 0 0 0.08 1 0 0.3 10 -18 -6 -39
+light2 up 13 shape 10 -18 300 38.9 0 1.00
+light2 up 13 px 242 169
+light2 up 14 swim 0 0 0.04 0.5 0 0.23 12 -17 -6 -38
+light2 up 14 shape 12 -17 295 38.9 0 1.00
+light2 up 14 px 273 181
+light2 up 15 swim 0 0 0 0 0 0.17 13 -16 -6 -37
+light2 up 15 shape 13 -16 293 38.9 0 1.00
+light2 up 15 px 269 178
+light2 up 16 swim 0 0 0 0 0 0.13 14 -16 -6 -37
+light2 up 16 shape 14 -16 292 38.9 0 1.00
+light2 up 16 px 266 178
+light2 up 17 swim 0 0 0 0 0 0.1 15 -16 -6 -37
+light2 up 17 shape 15 -16 292 38.9 0 1.00
+light2 up 17 px 230 163
+light2 up 18 swim 0 0 0 0 0 0.07 16 -16 -6 -37
+light2 up 18 shape 16 -16 292 38.9 0 1.00
+light2 up 18 px 237 164
+light2 up 19 swim 0 0 0 0 0 0.05 16 -16 -6 -37
+light2 up 19 shape 16 -16 292 38.9 0 1.00
+light2 up 19 px 224 157
+light2 up 20 swim 0 0 0 0 0 0 16 -16 -6 -37
+light2 up 20 shape 16 -16 292 38.9 0 1.00
+light2 up 20 px 222 155
+light2 right 0 swim 0 0 -0.04 0 0 0 13.8 -13.4 -4 -36
+light2 right 0 shape 14 -13 346 38.9 0 1.00
+light2 right 0 px 224 164
+light2 right 1 swim 0 0 -0.08 0.5 1 0 13.3 -14.4 -5 -36
+light2 right 1 shape 13 -14 6 38.9 0 1.00
+light2 right 1 px 228 171
+light2 right 2 swim 0 0 -0.12 1.5 1 0 12.7 -15.6 -6 -34
+light2 right 2 shape 13 -16 30 38.9 0 1.00
+light2 right 2 px 225 174
+light2 right 3 swim 0 0 -0.16 2 2 0 12.2 -16.6 -7 -34
+light2 right 3 shape 12 -17 50 38.9 0 1.00
+light2 right 3 px 199 149
+light2 right 4 swim 0 0 -0.2 2 2 0 12 -17 -8 -34
+light2 right 4 shape 12 -17 58 38.9 0 1.00
+light2 right 4 px 199 155
+light2 right 5 swim 0 0 -0.16 2 1 0 13 -16.6 -6 -34
+light2 right 5 shape 13 -17 46 38.9 1 1.00
+light2 right 5 px 317 220
+light2 right 6 swim 0 0 -0.08 2 -1 0 15 -15.9 -4 -35
+light2 right 6 shape 15 -16 22 38.9 1 1.00
+light2 right 6 px 422 249
+light2 right 7 swim 0 0 0.16 1.5 -4 0 20 -14 2 -36
+light2 right 7 shape 18 -15 320 38.9 1 1.00
+light2 right 7 px 1143 633
+light2 right 8 swim 0 0 0.16 1.5 -6 0 20 -14 2 -36
+light2 right 8 shape 18 -15 316 38.9 0 1.00
+light2 right 8 px 832 558
+light2 right 9 swim 0 0 0.16 1.5 -6 0 20 -14 2 -36
+light2 right 9 shape 18 -15 314 38.9 0 1.00
+light2 right 9 px 626 421
+light2 right 10 swim 0 0 0.16 1.5 -5 0 20 -14 2 -36
+light2 right 10 shape 18 -15 314 38.9 0 1.00
+light2 right 10 px 358 280
+light2 right 11 swim 0 0 0.16 1.5 -3 0 19.6 -13.9 2 -36
+light2 right 11 shape 18 -15 316 38.9 0 1.00
+light2 right 11 px 195 154
+light2 right 12 swim 0 0 0.12 1 -1 0 18.4 -13.7 1 -36
+light2 right 12 shape 17 -14 320 38.9 0 1.00
+light2 right 12 px 179 140
+light2 right 13 swim 0 0 0.08 1 0 0 17 -13.5 0 -36
+light2 right 13 shape 17 -14 326 38.9 0 1.00
+light2 right 13 px 184 140
+light2 right 14 swim 0 0 0.04 0.5 1 0 15.6 -13.3 -1 -36
+light2 right 14 shape 16 -13 332 38.9 0 1.00
+light2 right 14 px 185 138
+light2 right 15 swim 0 0 0 0 2 0 14.4 -13.1 -3 -36
+light2 right 15 shape 14 -13 336 38.9 0 1.00
+light2 right 15 px 180 137
+light2 right 16 swim 0 0 0 0 2 0 14 -13 -3 -36
+light2 right 16 shape 14 -13 338 38.9 0 1.00
+light2 right 16 px 175 134
+light2 right 17 swim 0 0 0 0 1 0 14 -13 -3 -36
+light2 right 17 shape 14 -13 338 38.9 0 1.00
+light2 right 17 px 174 137
+light2 right 18 swim 0 0 0 0 0 0 14 -13 -3 -36
+light2 right 18 shape 14 -13 338 38.9 0 1.00
+light2 right 18 px 178 137
+light2 right 19 swim 0 0 0 0 0 0 14 -13 -3 -36
+light2 right 19 shape 14 -13 338 38.9 0 1.00
+light2 right 19 px 174 133
+light2 right 20 swim 0 0 0 0 0 0 14 -13 -3 -36
+light2 right 20 shape 14 -13 338 38.9 0 1.00
+light2 right 20 px 174 130
+light3 down 0 swim 0 0 0 0 0 0 0 0 -6 -36
+light3 down 0 shape -15 -13 223 38.9 0 1.00
+light3 down 0 px 200 153
+light3 down 1 swim 0 0 0 0.5 0 0 0 0 -6 -36
+light3 down 1 shape -14 -11 207 38.9 0 1.00
+light3 down 1 px 200 155
+light3 down 2 swim 0 0 0 1 0 0 0 0 -6 -35
+light3 down 2 shape -12 -10 205 38.9 0 1.00
+light3 down 2 px 191 156
+light3 down 3 swim 0 0 0 1 0 0 0 0 -7 -36
+light3 down 3 shape -10 -9 209 38.9 0 1.00
+light3 down 3 px 168 142
+light3 down 4 swim 0 0 0 1 0 0 0 0 -7 -36
+light3 down 4 shape -9 -8 210 38.9 0 1.00
+light3 down 4 px 169 142
+light3 down 5 swim 0 0 0 1.5 0 0 0 0 -6 -36
+light3 down 5 shape -8 -8 195 38.9 1 1.00
+light3 down 5 px 622 362
+light3 down 6 swim 0 0 0 1.5 0 0 0 0 -6 -36
+light3 down 6 shape -8 -6 163 38.9 1 1.00
+light3 down 6 px 1003 617
+light3 down 7 swim 0 0 0 2 0 0 0 0 -5 -34
+light3 down 7 shape -6 -4 82 38.9 1 1.00
+light3 down 7 px 1979 1036
+light3 down 8 swim 0 0 0 2 0 0 0 0 -5 -34
+light3 down 8 shape -6 -4 77 38.9 0 1.00
+light3 down 8 px 1342 838
+light3 down 9 swim 0 0 0 2 0 0 0 0 -5 -34
+light3 down 9 shape -6 -4 75 38.9 0 1.00
+light3 down 9 px 851 568
+light3 down 10 swim 0 0 0 2 0 0 0 0 -5 -34
+light3 down 10 shape -6 -4 74 38.9 0 1.00
+light3 down 10 px 356 268
+light3 down 11 swim 0 0 0 2 0 0 0 0 -5 -34
+light3 down 11 shape -7 -4 98 38.9 0 1.00
+light3 down 11 px 201 150
+light3 down 12 swim 0 0 0 1.5 0 0 0 0 -5 -34
+light3 down 12 shape -9 -5 123 38.9 0 1.00
+light3 down 12 px 169 133
+light3 down 13 swim 0 0 0 1 0 0 0 0 -6 -35
+light3 down 13 shape -11 -7 149 38.9 0 1.00
+light3 down 13 px 164 133
+light3 down 14 swim 0 0 0 0.5 0 0 0 0 -6 -36
+light3 down 14 shape -12 -9 172 38.9 0 1.00
+light3 down 14 px 168 125
+light3 down 15 swim 0 0 0 0 0 0 0 0 -6 -36
+light3 down 15 shape -13 -10 192 38.9 0 1.00
+light3 down 15 px 145 109
+light3 down 16 swim 0 0 0 0 0 0 0 0 -6 -36
+light3 down 16 shape -15 -12 210 38.9 0 1.00
+light3 down 16 px 142 111
+light3 down 17 swim 0 0 0 0 0 0 0 0 -6 -36
+light3 down 17 shape -16 -13 226 38.9 0 1.00
+light3 down 17 px 139 112
+light3 down 18 swim 0 0 0 0 0 0 0 0 -6 -36
+light3 down 18 shape -17 -15 243 38.9 0 1.00
+light3 down 18 px 134 109
+light3 down 19 swim 0 0 0 0 0 0 0 0 -6 -36
+light3 down 19 shape -17 -15 248 38.9 0 1.00
+light3 down 19 px 129 109
+light3 down 20 swim 0 0 0 0 0 0 0 0 -6 -36
+light3 down 20 shape -17 -15 248 38.9 0 1.00
+light3 down 20 px 138 110
+light3 up 0 swim 0 0 -0.04 0 0 -0.08 14 -16 -6 -37
+light3 up 0 shape 14 -16 294 38.9 0 1.00
+light3 up 0 px 297 204
+light3 up 1 swim 0 0 -0.08 0.5 0 -0.24 13 -17 -6 -36
+light3 up 1 shape 13 -17 306 38.9 0 1.00
+light3 up 1 px 283 199
+light3 up 2 swim 0 0 -0.12 1.5 0 -0.41 12 -18 -6 -34
+light3 up 2 shape 12 -18 330 38.9 0 1.00
+light3 up 2 px 245 179
+light3 up 3 swim 0 0 -0.16 2 0 -0.49 10 -19 -6 -33
+light3 up 3 shape 10 -19 2 38.9 0 1.00
+light3 up 3 px 234 180
+light3 up 4 swim 0 0 -0.2 2 0 -0.45 9 -20 -6 -33
+light3 up 4 shape 9 -20 30 38.9 0 1.00
+light3 up 4 px 218 158
+light3 up 5 swim 0 0 -0.16 2 0 -0.09 8 -20 -6 -34
+light3 up 5 shape 8 -20 15 38.9 1 1.00
+light3 up 5 px 595 364
+light3 up 6 swim 0 0 -0.08 2 0 0.43 8 -20 -6 -35
+light3 up 6 shape 8 -20 343 38.9 1 1.00
+light3 up 6 px 895 553
+light3 up 7 swim 0 0 0.16 1.5 0 1.32 6 -21 -6 -42
+light3 up 7 shape 6 -21 262 38.9 1 1.00
+light3 up 7 px 1832 903
+light3 up 8 swim 0 0 0.16 1.5 0 1.17 6 -21 -6 -42
+light3 up 8 shape 6 -21 257 38.9 0 1.00
+light3 up 8 px 1298 767
+light3 up 9 swim 0 0 0.16 1.5 0 0.94 6 -21 -6 -42
+light3 up 9 shape 6 -21 255 38.9 0 1.00
+light3 up 9 px 836 554
+light3 up 10 swim 0 0 0.16 1.5 0 0.71 6 -21 -6 -42
+light3 up 10 shape 6 -21 254 38.9 0 1.00
+light3 up 10 px 416 289
+light3 up 11 swim 0 0 0.16 1.5 0 0.54 7 -20 -6 -41
+light3 up 11 shape 7 -20 261 38.9 0 1.00
+light3 up 11 px 250 174
+light3 up 12 swim 0 0 0.12 1 0 0.4 9 -19 -6 -41
+light3 up 12 shape 9 -19 271 38.9 0 1.00
+light3 up 12 px 238 168
+light3 up 13 swim 0 0 0.08 1 0 0.3 10 -18 -6 -39
+light3 up 13 shape 10 -18 280 38.9 0 1.00
+light3 up 13 px 242 169
+light3 up 14 swim 0 0 0.04 0.5 0 0.23 12 -17 -6 -38
+light3 up 14 shape 12 -17 287 38.9 0 1.00
+light3 up 14 px 273 181
+light3 up 15 swim 0 0 0 0 0 0.17 13 -16 -6 -37
+light3 up 15 shape 13 -16 291 38.9 0 1.00
+light3 up 15 px 269 178
+light3 up 16 swim 0 0 0 0 0 0.13 14 -16 -6 -37
+light3 up 16 shape 14 -16 292 38.9 0 1.00
+light3 up 16 px 267 178
+light3 up 17 swim 0 0 0 0 0 0.1 15 -16 -6 -37
+light3 up 17 shape 15 -16 292 38.9 0 1.00
+light3 up 17 px 233 165
+light3 up 18 swim 0 0 0 0 0 0.07 16 -16 -6 -37
+light3 up 18 shape 16 -16 292 38.9 0 1.00
+light3 up 18 px 241 168
+light3 up 19 swim 0 0 0 0 0 0.05 16 -16 -6 -37
+light3 up 19 shape 16 -16 292 38.9 0 1.00
+light3 up 19 px 228 161
+light3 up 20 swim 0 0 0 0 0 0 16 -16 -6 -37
+light3 up 20 shape 16 -16 292 38.9 0 1.00
+light3 up 20 px 223 157
+light3 right 0 swim 0 0 -0.04 0 0 0 13.8 -13.4 -4 -36
+light3 right 0 shape 14 -13 328 38.9 0 1.00
+light3 right 0 px 224 164
+light3 right 1 swim 0 0 -0.08 0.5 1 0 13.3 -14.4 -5 -36
+light3 right 1 shape 13 -14 304 38.9 0 1.00
+light3 right 1 px 228 171
+light3 right 2 swim 0 0 -0.12 1.5 1 0 12.7 -15.6 -6 -34
+light3 right 2 shape 13 -16 274 38.9 0 1.00
+light3 right 2 px 225 174
+light3 right 3 swim 0 0 -0.16 2 2 0 12.2 -16.6 -7 -34
+light3 right 3 shape 12 -17 250 38.9 0 1.00
+light3 right 3 px 199 149
+light3 right 4 swim 0 0 -0.2 2 2 0 12 -17 -8 -34
+light3 right 4 shape 12 -17 240 38.9 0 1.00
+light3 right 4 px 199 155
+light3 right 5 swim 0 0 -0.16 2 1 0 13 -16.6 -6 -34
+light3 right 5 shape 13 -17 255 38.9 1 1.00
+light3 right 5 px 487 319
+light3 right 6 swim 0 0 -0.08 2 -1 0 15 -15.9 -4 -35
+light3 right 6 shape 15 -16 287 38.9 1 1.00
+light3 right 6 px 815 408
+light3 right 7 swim 0 0 0.16 1.5 -4 0 20 -14 2 -36
+light3 right 7 shape 18 -15 8 38.9 1 1.00
+light3 right 7 px 1914 839
+light3 right 8 swim 0 0 0.16 1.5 -6 0 20 -14 2 -36
+light3 right 8 shape 18 -15 13 38.9 0 1.00
+light3 right 8 px 1320 770
+light3 right 9 swim 0 0 0.16 1.5 -6 0 20 -14 2 -36
+light3 right 9 shape 18 -15 15 38.9 0 1.00
+light3 right 9 px 760 516
+light3 right 10 swim 0 0 0.16 1.5 -5 0 20 -14 2 -36
+light3 right 10 shape 18 -15 16 38.9 0 1.00
+light3 right 10 px 439 329
+light3 right 11 swim 0 0 0.16 1.5 -3 0 19.6 -13.9 2 -36
+light3 right 11 shape 18 -15 13 38.9 0 1.00
+light3 right 11 px 219 175
+light3 right 12 swim 0 0 0.12 1 -1 0 18.4 -13.7 1 -36
+light3 right 12 shape 17 -14 6 38.9 0 1.00
+light3 right 12 px 179 140
+light3 right 13 swim 0 0 0.08 1 0 0 17 -13.5 0 -36
+light3 right 13 shape 17 -14 357 38.9 0 1.00
+light3 right 13 px 184 140
+light3 right 14 swim 0 0 0.04 0.5 1 0 15.6 -13.3 -1 -36
+light3 right 14 shape 16 -13 348 38.9 0 1.00
+light3 right 14 px 185 138
+light3 right 15 swim 0 0 0 0 2 0 14.4 -13.1 -3 -36
+light3 right 15 shape 14 -13 341 38.9 0 1.00
+light3 right 15 px 180 137
+light3 right 16 swim 0 0 0 0 2 0 14 -13 -3 -36
+light3 right 16 shape 14 -13 338 38.9 0 1.00
+light3 right 16 px 175 134
+light3 right 17 swim 0 0 0 0 1 0 14 -13 -3 -36
+light3 right 17 shape 14 -13 338 38.9 0 1.00
+light3 right 17 px 174 137
+light3 right 18 swim 0 0 0 0 0 0 14 -13 -3 -36
+light3 right 18 shape 14 -13 338 38.9 0 1.00
+light3 right 18 px 178 137
+light3 right 19 swim 0 0 0 0 0 0 14 -13 -3 -36
+light3 right 19 shape 14 -13 338 38.9 0 1.00
+light3 right 19 px 174 133
+light3 right 20 swim 0 0 0 0 0 0 14 -13 -3 -36
+light3 right 20 shape 14 -13 338 38.9 0 1.00
+light3 right 20 px 185 140
+heavy down 0 swim 0 0 0 0 0 0 0 0 -6 -36
+heavy down 0 shape -15 -13 222 39.3 0 1.00
+heavy down 0 px 200 153
+heavy down 1 swim 0 0 0 0 0 0 0 0 -6 -36
+heavy down 1 shape -13 -11 201 40.6 0 1.00
+heavy down 1 px 204 162
+heavy down 2 swim 0 0 0 0.5 0 0 0 0 -6 -36
+heavy down 2 shape -12 -9 189 42.4 0 1.00
+heavy down 2 px 193 158
+heavy down 3 swim 0 0 0 0.5 0 0 0 0 -6 -36
+heavy down 3 shape -10 -7 188 44.6 0 1.00
+heavy down 3 px 175 143
+heavy down 4 swim 0 0 0 0.5 0 0 0 0 -6 -36
+heavy down 4 shape -9 -6 197 46.8 0 1.00
+heavy down 4 px 169 137
+heavy down 5 swim 0 0 0 1 0 0 0 0 -6 -35
+heavy down 5 shape -9 -7 220 49.0 0 1.00
+heavy down 5 px 174 143
+heavy down 6 swim 0 0 0 1 0 0 0 0 -7 -36
+heavy down 6 shape -9 -8 240 50.8 0 1.00
+heavy down 6 px 171 134
+heavy down 7 swim 0 0 0 1 0 0 0 0 -7 -36
+heavy down 7 shape -9 -8 253 52.0 0 1.00
+heavy down 7 px 190 144
+heavy down 8 swim 0 0 0 1 0 0 0 0 -7 -36
+heavy down 8 shape -9 -8 258 52.5 0 1.00
+heavy down 8 px 188 141
+heavy down 9 swim 0 0 0 1 0 0 0 0 -7 -36
+heavy down 9 shape -9 -8 248 52.5 1 1.00
+heavy down 9 px 587 305
+heavy down 10 swim 0 0 0 1.5 0 0 0 0 -6 -36
+heavy down 10 shape -8 -7 227 52.5 1 1.00
+heavy down 10 px 701 372
+heavy down 11 swim 0 0 0 1.5 0 0 0 0 -6 -36
+heavy down 11 shape -8 -5 180 52.5 1 1.00
+heavy down 11 px 1340 727
+heavy down 12 swim 0 0 0 2 0 0 0 0 -5 -34
+heavy down 12 shape -6 -4 64 52.5 1 1.00
+heavy down 12 px 3447 1744
+heavy down 13 swim 0 0 0 2 0 0 0 0 -5 -34
+heavy down 13 shape -6 -4 58 52.5 0 1.00
+heavy down 13 px 2310 1516
+heavy down 14 swim 0 0 0 2 0 0 0 0 -5 -34
+heavy down 14 shape -6 -4 55 52.5 0 1.00
+heavy down 14 px 1406 957
+heavy down 15 swim 0 0 0 2 0 0 0 0 -5 -34
+heavy down 15 shape -6 -4 53 52.5 0 1.00
+heavy down 15 px 571 386
+heavy down 16 swim 0 0 0 2 0 0 0 0 -5 -34
+heavy down 16 shape -6 -4 52 52.5 0 1.00
+heavy down 16 px 193 145
+heavy down 17 swim 0 0 0 2 0 0 0 0 -5 -34
+heavy down 17 shape -6 -4 52 52.5 0 1.00
+heavy down 17 px 161 132
+heavy down 18 swim 0 0 0 2 0 0 0 0 -5 -34
+heavy down 18 shape -6 -4 55 52.5 0 1.00
+heavy down 18 px 158 131
+heavy down 19 swim 0 0 0 2 0 0 0 0 -5 -34
+heavy down 19 shape -7 -4 80 52.5 0 1.00
+heavy down 19 px 157 132
+heavy down 20 swim 0 0 0 1.5 0 0 0 0 -5 -34
+heavy down 20 shape -9 -4 107 52.5 0 1.00
+heavy down 20 px 162 125
+heavy down 21 swim 0 0 0 1 0 0 0 0 -6 -35
+heavy down 21 shape -10 -6 132 52.5 0 1.00
+heavy down 21 px 169 125
+heavy down 22 swim 0 0 0 0.5 0 0 0 0 -6 -36
+heavy down 22 shape -11 -8 155 52.5 0 1.00
+heavy down 22 px 167 127
+heavy down 23 swim 0 0 0 0.5 0 0 0 0 -6 -36
+heavy down 23 shape -12 -9 175 52.5 0 1.00
+heavy down 23 px 162 127
+heavy down 24 swim 0 0 0 0 0 0 0 0 -6 -35
+heavy down 24 shape -13 -10 193 52.5 0 1.00
+heavy down 24 px 164 128
+heavy down 25 swim 0 0 0 0 0 0 0 0 -6 -35
+heavy down 25 shape -14 -11 207 52.5 0 1.00
+heavy down 25 px 155 122
+heavy down 26 swim 0 0 0 0 0 0 0 0 -6 -35
+heavy down 26 shape -15 -13 221 38.9 0 1.00
+heavy down 26 px 143 116
+heavy down 27 swim 0 0 0 0 0 0 0 0 -6 -35
+heavy down 27 shape -16 -14 234 38.9 0 1.00
+heavy down 27 px 142 113
+heavy down 28 swim 0 0 0 0 0 0 0 0 -6 -35
+heavy down 28 shape -17 -15 248 38.9 0 1.00
+heavy down 28 px 145 117
+heavy down 29 swim 0 0 0 0 0 0 0 0 -6 -35
+heavy down 29 shape -17 -15 248 38.9 0 1.00
+heavy down 29 px 135 108
+heavy up 0 swim 0 0 0 0 0 0 14 -16 -6 -37
+heavy up 0 shape 14 -16 293 39.3 0 1.00
+heavy up 0 px 296 206
+heavy up 1 swim 0 0 -0.04 0.5 0 -0.07 13 -16 -6 -36
+heavy up 1 shape 13 -16 299 40.6 0 1.00
+heavy up 1 px 277 201
+heavy up 2 swim 0 0 -0.04 0.5 0 -0.15 11 -17 -6 -36
+heavy up 2 shape 11 -17 315 42.4 0 1.00
+heavy up 2 px 264 193
+heavy up 3 swim 0 0 -0.08 1 0 -0.23 10 -18 -6 -35
+heavy up 3 shape 10 -18 341 44.6 0 1.00
+heavy up 3 px 248 181
+heavy up 4 swim 0 0 -0.12 1 0 -0.3 9 -18 -6 -35
+heavy up 4 shape 9 -18 17 46.8 0 1.00
+heavy up 4 px 229 163
+heavy up 5 swim 0 0 -0.16 1.5 0 -0.34 9 -19 -6 -34
+heavy up 5 shape 9 -19 40 49.0 0 1.00
+heavy up 5 px 233 171
+heavy up 6 swim 0 0 -0.16 1.5 0 -0.36 9 -19 -6 -33
+heavy up 6 shape 9 -19 60 50.8 0 1.00
+heavy up 6 px 235 169
+heavy up 7 swim 0 0 -0.2 2 0 -0.34 9 -20 -6 -33
+heavy up 7 shape 9 -20 73 52.0 0 1.00
+heavy up 7 px 226 154
+heavy up 8 swim 0 0 -0.2 2 0 -0.28 9 -20 -6 -33
+heavy up 8 shape 9 -20 78 52.5 0 1.00
+heavy up 8 px 239 166
+heavy up 9 swim 0 0 -0.2 2 0 -0.06 9 -20 -6 -33
+heavy up 9 shape 9 -20 68 52.5 1 1.00
+heavy up 9 px 251 173
+heavy up 10 swim 0 0 -0.16 2 0 0.29 8 -20 -6 -34
+heavy up 10 shape 8 -20 47 52.5 1 1.00
+heavy up 10 px 299 208
+heavy up 11 swim 0 0 -0.04 2 0 0.93 8 -20 -6 -36
+heavy up 11 shape 8 -20 0 52.5 1 1.00
+heavy up 11 px 903 472
+heavy up 12 swim 0 0 0.16 1.5 0 1.7 6 -21 -6 -42
+heavy up 12 shape 6 -21 244 52.5 1 1.00
+heavy up 12 px 3332 1629
+heavy up 13 swim 0 0 0.16 1.5 0 1.4 6 -21 -6 -42
+heavy up 13 shape 6 -21 238 52.5 0 1.00
+heavy up 13 px 2488 1552
+heavy up 14 swim 0 0 0.16 1.5 0 1.12 6 -21 -6 -42
+heavy up 14 shape 6 -21 235 52.5 0 1.00
+heavy up 14 px 1601 1021
+heavy up 15 swim 0 0 0.16 1.5 0 0.88 6 -21 -6 -42
+heavy up 15 shape 6 -21 233 52.5 0 1.00
+heavy up 15 px 643 438
+heavy up 16 swim 0 0 0.16 1.5 0 0.67 6 -21 -6 -42
+heavy up 16 shape 6 -21 232 52.5 0 1.00
+heavy up 16 px 250 178
+heavy up 17 swim 0 0 0.16 1.5 0 0.51 6 -21 -6 -42
+heavy up 17 shape 6 -21 232 52.5 0 1.00
+heavy up 17 px 234 173
+heavy up 18 swim 0 0 0.16 1.5 0 0.38 6 -21 -6 -41
+heavy up 18 shape 6 -21 235 52.5 0 1.00
+heavy up 18 px 215 156
+heavy up 19 swim 0 0 0.12 1.5 0 0.29 7 -20 -6 -40
+heavy up 19 shape 7 -20 247 52.5 0 1.00
+heavy up 19 px 217 154
+heavy up 20 swim 0 0 0.12 1 0 0.21 9 -19 -6 -40
+heavy up 20 shape 9 -19 259 52.5 0 1.00
+heavy up 20 px 211 144
+heavy up 21 swim 0 0 0.08 1 0 0.16 10 -18 -6 -39
+heavy up 21 shape 10 -18 271 52.5 0 1.00
+heavy up 21 px 238 156
+heavy up 22 swim 0 0 0.04 0.5 0 0.12 11 -17 -6 -38
+heavy up 22 shape 11 -17 281 52.5 0 1.00
+heavy up 22 px 219 147
+heavy up 23 swim 0 0 0.04 0 0 0.09 12 -17 -6 -38
+heavy up 23 shape 12 -17 287 52.5 0 1.00
+heavy up 23 px 235 159
+heavy up 24 swim 0 0 0 0 0 0.07 13 -16 -6 -36
+heavy up 24 shape 13 -16 291 52.5 0 1.00
+heavy up 24 px 217 151
+heavy up 25 swim 0 0 0 0 0 0.05 14 -16 -6 -36
+heavy up 25 shape 14 -16 292 52.5 0 1.00
+heavy up 25 px 216 147
+heavy up 26 swim 0 0 0 0 0 0 14 -16 -6 -36
+heavy up 26 shape 14 -16 292 38.9 0 1.00
+heavy up 26 px 224 155
+heavy up 27 swim 0 0 0 0 0 0 15 -16 -6 -36
+heavy up 27 shape 15 -16 292 38.9 0 1.00
+heavy up 27 px 229 161
+heavy up 28 swim 0 0 0 0 0 0 16 -16 -6 -36
+heavy up 28 shape 16 -16 292 38.9 0 1.00
+heavy up 28 px 213 158
+heavy up 29 swim 0 0 0 0 0 0 16 -16 -6 -36
+heavy up 29 shape 16 -16 292 38.9 0 1.00
+heavy up 29 px 208 152
+heavy right 0 swim 0 0 0 0 0 0 13.9 -13.1 -3 -36
+heavy right 0 shape 14 -13 333 39.3 0 1.00
+heavy right 0 px 231 168
+heavy right 1 swim 0 0 -0.04 0.5 0 0 13.7 -13.5 -4 -36
+heavy right 1 shape 14 -14 320 40.6 0 1.00
+heavy right 1 px 223 170
+heavy right 2 swim 0 0 -0.04 0.5 0 0 13.5 -14 -5 -36
+heavy right 2 shape 13 -14 300 42.4 0 1.00
+heavy right 2 px 221 173
+heavy right 3 swim 0 0 -0.08 1 1 0 13.2 -14.7 -5 -35
+heavy right 3 shape 13 -15 277 44.6 0 1.00
+heavy right 3 px 202 157
+heavy right 4 swim 0 0 -0.12 1 1 0 12.8 -15.3 -6 -35
+heavy right 4 shape 13 -15 253 46.8 0 1.00
+heavy right 4 px 191 151
+heavy right 5 swim 0 0 -0.16 1.5 1 0 12.5 -16 -6 -34
+heavy right 5 shape 13 -16 230 49.0 0 1.00
+heavy right 5 px 207 158
+heavy right 6 swim 0 0 -0.16 1.5 1 0 12.3 -16.5 -7 -34
+heavy right 6 shape 12 -16 210 50.8 0 1.00
+heavy right 6 px 191 149
+heavy right 7 swim 0 0 -0.2 2 1 0 12.1 -16.9 -8 -34
+heavy right 7 shape 12 -17 197 52.0 0 1.00
+heavy right 7 px 187 145
+heavy right 8 swim 0 0 -0.2 2 1 0 12 -17 -8 -34
+heavy right 8 shape 12 -17 192 52.5 0 1.00
+heavy right 8 px 190 139
+heavy right 9 swim 0 0 -0.2 2 0 0 12.4 -16.9 -8 -34
+heavy right 9 shape 12 -17 202 52.5 1 1.00
+heavy right 9 px 298 201
+heavy right 10 swim 0 0 -0.16 2 -1 0 13.3 -16.5 -6 -34
+heavy right 10 shape 13 -17 223 52.5 1 1.00
+heavy right 10 px 545 317
+heavy right 11 swim 0 0 -0.04 2 -3 0 15.2 -15.8 -4 -35
+heavy right 11 shape 15 -16 270 52.5 1 1.00
+heavy right 11 px 1428 673
+heavy right 12 swim 0 0 0.16 1.5 -7 0 20 -14 2 -36
+heavy right 12 shape 18 -15 26 52.5 1 1.00
+heavy right 12 px 4198 1802
+heavy right 13 swim 0 0 0.16 1.5 -8 0 20 -14 2 -36
+heavy right 13 shape 18 -15 32 52.5 0 1.00
+heavy right 13 px 2870 1744
+heavy right 14 swim 0 0 0.16 1.5 -8 0 20 -14 2 -36
+heavy right 14 shape 18 -15 35 52.5 0 1.00
+heavy right 14 px 1643 1071
+heavy right 15 swim 0 0 0.16 1.5 -6 0 20 -14 2 -36
+heavy right 15 shape 18 -15 37 52.5 0 1.00
+heavy right 15 px 800 590
+heavy right 16 swim 0 0 0.16 1.5 -3 0 20 -14 2 -36
+heavy right 16 shape 18 -15 38 52.5 0 1.00
+heavy right 16 px 245 184
+heavy right 17 swim 0 0 0.16 1.5 -1 0 20 -14 2 -36
+heavy right 17 shape 18 -15 38 52.5 0 1.00
+heavy right 17 px 181 137
+heavy right 18 swim 0 0 0.16 1.5 1 0 19.7 -14 2 -36
+heavy right 18 shape 18 -15 35 52.5 0 1.00
+heavy right 18 px 191 152
+heavy right 19 swim 0 0 0.12 1.5 2 0 19.1 -13.8 2 -36
+heavy right 19 shape 17 -15 28 52.5 0 1.00
+heavy right 19 px 178 145
+heavy right 20 swim 0 0 0.12 1 3 0 18.1 -13.7 1 -36
+heavy right 20 shape 17 -14 19 52.5 0 1.00
+heavy right 20 px 169 134
+heavy right 21 swim 0 0 0.08 1 2 0 17 -13.5 0 -36
+heavy right 21 shape 17 -14 8 52.5 0 1.00
+heavy right 21 px 178 140
+heavy right 22 swim 0 0 0.04 0.5 2 0 15.9 -13.3 -1 -36
+heavy right 22 shape 16 -13 357 52.5 0 1.00
+heavy right 22 px 188 143
+heavy right 23 swim 0 0 0.04 0 1 0 14.9 -13.2 -2 -36
+heavy right 23 shape 15 -13 347 52.5 0 1.00
+heavy right 23 px 171 135
+heavy right 24 swim 0 0 0 0 0 0 14.3 -13 -3 -35
+heavy right 24 shape 14 -13 341 52.5 0 1.00
+heavy right 24 px 172 132
+heavy right 25 swim 0 0 0 0 0 0 14 -13 -3 -35
+heavy right 25 shape 14 -13 338 52.5 0 1.00
+heavy right 25 px 174 132
+heavy right 26 swim 0 0 0 0 0 0 14 -13 -3 -35
+heavy right 26 shape 14 -13 338 38.9 0 1.00
+heavy right 26 px 169 130
+heavy right 27 swim 0 0 0 0 0 0 14 -13 -3 -35
+heavy right 27 shape 14 -13 338 38.9 0 1.00
+heavy right 27 px 173 133
+heavy right 28 swim 0 0 0 0 0 0 14 -13 -3 -35
+heavy right 28 shape 14 -13 338 38.9 0 1.00
+heavy right 28 px 173 136
+heavy right 29 swim 0 0 0 0 0 0 14 -13 -3 -35
+heavy right 29 shape 14 -13 338 38.9 0 1.00
+heavy right 29 px 172 135
+call down 0 swim 0 0 0 0 0 0 0 0 -6 -36
+call down 0 shape -14 -13 208 38.9 0 1.00
+call down 0 px 205 158
+call down 1 swim 0 0 0 0 0 0 0 0 -6 -36
+call down 1 shape -13 -16 196 38.9 0 1.00
+call down 1 px 193 154
+call down 2 swim 0 0 0 -0.5 0 0 0 0 -6 -38
+call down 2 shape -14 -21 214 38.9 0 1.00
+call down 2 px 197 155
+call down 3 swim 0 0 0 -0.5 0 0 0 0 -6 -38
+call down 3 shape -16 -27 243 38.9 0 1.00
+call down 3 px 169 144
+call down 4 swim 0 0 0 -0.5 0 0 0 0 -7 -38
+call down 4 shape -17 -30 254 38.9 0 1.00
+call down 4 px 167 138
+call down 5 swim 0 0 0 -0.5 0 0 0 0 -7 -38
+call down 5 shape -17 -30 254 38.9 0 1.00
+call down 5 px 170 140
+call down 6 swim 0 0 0 -0.5 0 0 0 0 -7 -38
+call down 6 shape -17 -30 254 38.9 0 1.00
+call down 6 px 170 133
+call down 7 swim 0 0 0 -0.5 0 0 0 0 -7 -38
+call down 7 shape -17 -30 254 38.9 0 1.00
+call down 7 px 186 143
+call down 8 swim 0 0 0 -0.5 0 0 0 0 -7 -38
+call down 8 shape -17 -30 254 38.9 0 1.00
+call down 8 px 185 136
+call down 9 swim 0 0 0 -0.5 0 0 0 0 -7 -38
+call down 9 shape -17 -30 254 38.9 0 1.00
+call down 9 px 180 135
+call down 10 swim 0 0 0 -0.5 0 0 0 0 -7 -38
+call down 10 shape -17 -30 254 38.9 0 1.00
+call down 10 px 162 129
+call down 11 swim 0 0 0 0 0 0 0 0 -7 -37
+call down 11 shape -17 -30 254 38.9 0 1.00
+call down 11 px 153 125
+call down 12 swim 0 0 0 0 0 0 0 0 -7 -37
+call down 12 shape -17 -30 254 38.9 0 1.00
+call down 12 px 150 123
+call down 13 swim 0 0 0 0 0 0 0 0 -7 -37
+call down 13 shape -17 -30 254 38.9 0 1.00
+call down 13 px 155 124
+call down 14 swim 0 0 0 0 0 0 0 0 -7 -37
+call down 14 shape -17 -30 254 38.9 0 1.00
+call down 14 px 148 117
+call down 15 swim 0 0 0 -0.5 0 0 0 0 -7 -38
+call down 15 shape -17 -30 254 38.9 0 1.00
+call down 15 px 141 115
+call down 16 swim 0 0 0 -0.5 0 0 0 0 -7 -38
+call down 16 shape -17 -30 254 38.9 0 1.00
+call down 16 px 142 115
+call down 17 swim 0 0 0 -0.5 0 0 0 0 -7 -38
+call down 17 shape -17 -30 254 38.9 0 1.00
+call down 17 px 140 115
+call down 18 swim 0 0 0 -0.5 0 0 0 0 -7 -38
+call down 18 shape -17 -30 254 38.9 0 1.00
+call down 18 px 138 115
+call down 19 swim 0 0 0 -0.5 0 0 0 0 -7 -38
+call down 19 shape -17 -30 254 38.9 0 1.00
+call down 19 px 147 118
+call down 20 swim 0 0 0 -0.5 0 0 0 0 -7 -38
+call down 20 shape -17 -30 254 38.9 0 1.00
+call down 20 px 156 117
+call down 21 swim 0 0 0 -0.5 0 0 0 0 -7 -38
+call down 21 shape -16 -28 249 38.9 0 1.00
+call down 21 px 151 117
+call down 22 swim 0 0 0 0.5 0 0 0 0 -6 -36
+call down 22 shape -15 -25 233 38.9 0 1.00
+call down 22 px 135 109
+call down 23 swim 0 0 0 3 0 0 0 0 -6 -32
+call down 23 shape -14 -19 206 38.9 0 1.00
+call down 23 px 142 115
+call down 24 swim 0 0 0 0 0 0 0 0 -6 -35
+call down 24 shape -13 -14 195 38.9 0 1.00
+call down 24 px 135 105
+call down 25 swim 0 0 0 0 0 0 0 0 -6 -35
+call down 25 shape -13 -12 197 38.9 0 1.00
+call down 25 px 145 112
+call down 26 swim 0 0 0 0 0 0 0 0 -6 -35
+call down 26 shape -15 -13 216 38.9 0 1.00
+call down 26 px 141 111
+call down 27 swim 0 0 0 0 0 0 0 0 -6 -35
+call down 27 shape -17 -15 248 38.9 0 1.00
+call down 27 px 132 106
+call up 0 swim 0 0 0 0 0 0 14 -18 -6 -37
+call up 0 shape 14 -18 293 38.9 0 1.00
+call up 0 px 289 204
+call up 1 swim 0 0 -0.04 0 0 0 13 -22 -6 -37
+call up 1 shape 13 -22 297 38.9 0 1.00
+call up 1 px 300 211
+call up 2 swim 0 0 -0.08 0 0 0 14 -26 -6 -36
+call up 2 shape 14 -26 298 38.9 0 1.00
+call up 2 px 247 181
+call up 3 swim 0 0 -0.12 0 0 0 16 -29 -6 -37
+call up 3 shape 16 -29 291 38.9 0 1.00
+call up 3 px 252 187
+call up 4 swim 0 0 -0.12 0 0 0 17 -30 -6 -36
+call up 4 shape 17 -30 286 38.9 0 1.00
+call up 4 px 236 183
+call up 5 swim 0 0 -0.16 0 0 0 17 -30 -6 -36
+call up 5 shape 17 -30 286 38.9 0 1.00
+call up 5 px 219 164
+call up 6 swim 0 0 -0.16 0 0 0 17 -30 -6 -36
+call up 6 shape 17 -30 286 38.9 0 1.00
+call up 6 px 212 159
+call up 7 swim 0 0 -0.16 0 0 0 17 -30 -6 -36
+call up 7 shape 17 -30 286 38.9 0 1.00
+call up 7 px 217 160
+call up 8 swim 0 0 -0.16 0 0 0 17 -30 -6 -36
+call up 8 shape 17 -30 286 38.9 0 1.00
+call up 8 px 228 168
+call up 9 swim 0 0 -0.16 0 0 0 17 -30 -6 -36
+call up 9 shape 17 -30 286 38.9 0 1.00
+call up 9 px 244 183
+call up 10 swim 0 0 -0.16 0 0 0 17 -30 -6 -36
+call up 10 shape 17 -30 286 38.9 0 1.00
+call up 10 px 242 185
+call up 11 swim 0 0 -0.16 0.5 0 0 17 -30 -6 -35
+call up 11 shape 17 -30 286 38.9 0 1.00
+call up 11 px 205 153
+call up 12 swim 0 0 -0.16 0.5 0 0 17 -30 -6 -34
+call up 12 shape 17 -30 286 38.9 0 1.00
+call up 12 px 208 155
+call up 13 swim 0 0 -0.16 0.5 0 0 17 -30 -6 -34
+call up 13 shape 17 -30 286 38.9 0 1.00
+call up 13 px 207 150
+call up 14 swim 0 0 -0.16 0.5 0 0 17 -30 -6 -35
+call up 14 shape 17 -30 286 38.9 0 1.00
+call up 14 px 210 156
+call up 15 swim 0 0 -0.16 0.5 0 0 17 -30 -6 -35
+call up 15 shape 17 -30 286 38.9 0 1.00
+call up 15 px 211 156
+call up 16 swim 0 0 -0.16 0 0 0 17 -30 -6 -36
+call up 16 shape 17 -30 286 38.9 0 1.00
+call up 16 px 223 164
+call up 17 swim 0 0 -0.16 0 0 0 17 -30 -6 -37
+call up 17 shape 17 -30 286 38.9 0 1.00
+call up 17 px 216 159
+call up 18 swim 0 0 -0.16 0 0 0 17 -30 -6 -37
+call up 18 shape 17 -30 286 38.9 0 1.00
+call up 18 px 203 142
+call up 19 swim 0 0 -0.16 0 0 0 17 -30 -6 -37
+call up 19 shape 17 -30 286 38.9 0 1.00
+call up 19 px 205 148
+call up 20 swim 0 0 -0.16 0 0 0 17 -30 -6 -37
+call up 20 shape 17 -30 286 38.9 0 1.00
+call up 20 px 212 154
+call up 21 swim 0 0 -0.16 0.5 0 0 17 -30 -6 -35
+call up 21 shape 17 -30 286 38.9 0 1.00
+call up 21 px 194 144
+call up 22 swim 0 0 -0.12 0 0 0 16 -29 -6 -36
+call up 22 shape 16 -29 290 38.9 0 1.00
+call up 22 px 198 143
+call up 23 swim 0 0 -0.08 1 0 0 15 -28 -6 -36
+call up 23 shape 15 -28 297 38.9 0 1.00
+call up 23 px 196 142
+call up 24 swim 0 0 0 3 0 0 14 -24 -6 -33
+call up 24 shape 14 -24 300 38.9 0 1.00
+call up 24 px 187 142
+call up 25 swim 0 0 0 0 0 0 13 -21 -6 -36
+call up 25 shape 13 -21 302 38.9 0 1.00
+call up 25 px 219 164
+call up 26 swim 0 0 0 0 0 0 13 -18 -6 -36
+call up 26 shape 13 -18 297 38.9 0 1.00
+call up 26 px 197 139
+call up 27 swim 0 0 0 0 0 0 14 -17 -6 -36
+call up 27 shape 14 -17 293 38.9 0 1.00
+call up 27 px 216 153
+call up 28 swim 0 0 0 0 0 0 16 -16 -6 -36
+call up 28 shape 16 -16 292 38.9 0 1.00
+call up 28 px 213 158
+call right 0 swim 0 0 0 0 0 0 13.9 -13.4 -3 -36
+call right 0 shape 14 -13 334 38.9 0 1.00
+call right 0 px 231 169
+call right 1 swim 0 0 -0.04 0 0 0 13.7 -14.6 -5 -36
+call right 1 shape 14 -15 324 38.9 0 1.00
+call right 1 px 225 173
+call right 2 swim 0 0 -0.08 0 0 0 13.5 -16 -5 -36
+call right 2 shape 14 -16 311 38.9 0 1.00
+call right 2 px 222 176
+call right 3 swim 0 0 -0.12 0 0 0 13.3 -17.4 -6 -37
+call right 3 shape 13 -17 298 38.9 0 1.00
+call right 3 px 216 165
+call right 4 swim 0 0 -0.12 0 0 0 13.1 -18.6 -7 -37
+call right 4 shape 13 -19 288 38.9 0 1.00
+call right 4 px 212 165
+call right 5 swim 0 0 -0.16 0 0 0 13 -19 -7 -37
+call right 5 shape 13 -19 284 38.9 0 1.00
+call right 5 px 210 167
+call right 6 swim 0 0 -0.16 0 0 0 13 -19 -7 -37
+call right 6 shape 13 -19 284 38.9 0 1.00
+call right 6 px 196 152
+call right 7 swim 0 0 -0.16 0 0 0 13 -19 -7 -37
+call right 7 shape 13 -19 284 38.9 0 1.00
+call right 7 px 201 153
+call right 8 swim 0 0 -0.16 0 0 0 13 -19 -7 -37
+call right 8 shape 13 -19 284 38.9 0 1.00
+call right 8 px 202 154
+call right 9 swim 0 0 -0.16 0 0 0 13 -19 -7 -37
+call right 9 shape 13 -19 284 38.9 0 1.00
+call right 9 px 196 151
+call right 10 swim 0 0 -0.16 0 0 0 13 -19 -7 -37
+call right 10 shape 13 -19 284 38.9 0 1.00
+call right 10 px 192 151
+call right 11 swim 0 0 -0.16 0.5 0 0 13 -19 -7 -36
+call right 11 shape 13 -19 284 38.9 0 1.00
+call right 11 px 178 137
+call right 12 swim 0 0 -0.16 0.5 0 0 13 -19 -7 -36
+call right 12 shape 13 -19 284 38.9 0 1.00
+call right 12 px 180 141
+call right 13 swim 0 0 -0.16 0.5 0 0 13 -19 -7 -36
+call right 13 shape 13 -19 284 38.9 0 1.00
+call right 13 px 187 148
+call right 14 swim 0 0 -0.16 0.5 0 0 13 -19 -7 -36
+call right 14 shape 13 -19 284 38.9 0 1.00
+call right 14 px 192 146
+call right 15 swim 0 0 -0.16 0.5 0 0 13 -19 -7 -36
+call right 15 shape 13 -19 284 38.9 0 1.00
+call right 15 px 192 146
+call right 16 swim 0 0 -0.16 0 0 0 13 -19 -7 -37
+call right 16 shape 13 -19 284 38.9 0 1.00
+call right 16 px 184 140
+call right 17 swim 0 0 -0.16 0 0 0 13 -19 -7 -38
+call right 17 shape 13 -19 284 38.9 0 1.00
+call right 17 px 191 144
+call right 18 swim 0 0 -0.16 0 0 0 13 -19 -7 -38
+call right 18 shape 13 -19 284 38.9 0 1.00
+call right 18 px 195 150
+call right 19 swim 0 0 -0.16 0 0 0 13 -19 -7 -38
+call right 19 shape 13 -19 284 38.9 0 1.00
+call right 19 px 185 144
+call right 20 swim 0 0 -0.16 0 0 0 13 -19 -7 -38
+call right 20 shape 13 -19 284 38.9 0 1.00
+call right 20 px 193 149
+call right 21 swim 0 0 -0.16 0.5 0 0 13 -19 -7 -36
+call right 21 shape 13 -19 284 38.9 0 1.00
+call right 21 px 182 134
+call right 22 swim 0 0 -0.12 0 0 0 13 -18.8 -7 -37
+call right 22 shape 13 -19 285 38.9 0 1.00
+call right 22 px 189 142
+call right 23 swim 0 0 -0.08 1 0 0 12.7 -17.5 -5 -36
+call right 23 shape 13 -18 292 38.9 0 1.00
+call right 23 px 181 135
+call right 24 swim 0 0 0 3 0 0 12 -14 -3 -32
+call right 24 shape 12 -14 310 38.9 0 1.00
+call right 24 px 173 135
+call right 25 swim 0 0 0 0 0 0 14 -13 -3 -35
+call right 25 shape 14 -13 314 38.9 0 1.00
+call right 25 px 174 132
+call right 26 swim 0 0 0 0 0 0 14 -13 -3 -35
+call right 26 shape 14 -13 324 38.9 0 1.00
+call right 26 px 169 130
+call right 27 swim 0 0 0 0 0 0 14 -13 -3 -35
+call right 27 shape 14 -13 334 38.9 0 1.00
+call right 27 px 173 133
+call right 28 swim 0 0 0 0 0 0 14 -13 -3 -35
+call right 28 shape 14 -13 338 38.9 0 1.00
+call right 28 px 173 136

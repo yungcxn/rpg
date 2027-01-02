@@ -470,22 +470,18 @@ test "sprint and roll attacks carry the speed through the wind up into their ste
     }
 }
 
-test "Dreck's rip held on goes into the flurry with an opened mob in reach; a press ripostes" {
+test "Dreck's light held on goes on stabbing with an opened mob in reach; a press ripostes" {
     const testing = std.testing;
     for ([_]bool{ true, false }) |held| {
         var player = Player.init(spawn_at);
         player.weapon = .dreck;
-        player.update(.{ .press = .light }, solid);
-        while (player.move != .light3) _ = chain_press(&player, .light);
-        while (player.mode_ticks < player.spec().chain_from) player.update(.{}, solid);
         player.update(.{ .press = .light, .attack_held = held }, solid);
-        try testing.expectEqual(combat.Move.light4, player.move);
         const open: Player.Input = .{ .attack_held = held, .riposte_ok = true };
         while (player.mode_ticks < player.spec().chain_from) player.update(open, solid);
         if (!held) player.update(.{ .press = .light, .riposte_ok = true }, solid);
         player.update(open, solid);
         try testing.expectEqual(
-            if (held) combat.Move.flurry else combat.Move.riposte,
+            if (held) combat.Move.arm_light2 else combat.Move.riposte,
             player.move,
         );
     }
@@ -678,7 +674,7 @@ test "back, side and forward sticks with a press at the chain window start a bra
     }
 }
 
-test "a light held into the chain with the stick back flurries on, no branch without a press" {
+test "a light held into the chain with the stick back stabs on, no branch without a press" {
     const t = std.testing;
     var player = Player.init(spawn_at);
     player.weapon = .dreck;
@@ -691,7 +687,7 @@ test "a light held into the chain with the stick back flurries on, no branch wit
     };
     try t.expectEqual(branch.Stick.back, player.stick(held));
     while (player.move == .light1) player.update(held, solid);
-    try t.expectEqual(combat.Move.flurry, player.move);
+    try t.expectEqual(combat.Move.arm_light2, player.move);
 }
 
 test "a side cut turns the body to the stick, a back cut steps away from the facing" {

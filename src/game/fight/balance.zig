@@ -77,7 +77,7 @@ fn pays_for_reach(class_row: Row) bool {
 }
 
 // the classes still off the rules: retuning takes one out, nothing new comes in (a ratchet)
-const off_band = [_]combat.Weapon{ .glowy, .dreck, .shears };
+const off_band = [_]combat.Weapon{ .glowy, .shears };
 const off_reach = [_]combat.Weapon{ .bridgebreaker, .glowy, .moon };
 
 fn off(comptime rule: fn (Row) bool) []const combat.Weapon {

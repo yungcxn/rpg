@@ -608,6 +608,8 @@ const worded = .{
     @import("recipe/weapon/bridgebreaker/swipe.zig"),
     @import("recipe/weapon/bridgebreaker/fall.zig"),
     @import("recipe/weapon/bridgebreaker/heave.zig"),
+    @import("recipe/weapon/ebur/spire.zig"),
+    @import("recipe/weapon/reach/flock.zig"),
     @import("recipe/weapon/moon/swash.zig"),
     @import("recipe/weapon/moon/comber.zig"),
     @import("recipe/form/wolf/claws.zig"),

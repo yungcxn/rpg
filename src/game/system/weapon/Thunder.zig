@@ -87,10 +87,6 @@ held: u16 = 0,
 // also every arc drawn
 zaps: Zaps = .{},
 
-pub fn after_mobs(self: *Thunder, context: Context) void {
-    self.zaps.step(context.scene);
-}
-
 /// to the nearest mob ahead in reach (or the dummy), then on to charged mobs near it; with
 /// nobody ahead into the nearest thing, else it crackles into the ground
 pub fn fork(scene: Scene, zaps: *Zaps, jumps: u2) void {

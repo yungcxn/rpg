@@ -13,6 +13,8 @@ const Context = @import("Context.zig");
 const aim = @import("aim.zig");
 const recipe = @import("recipe");
 
+const Lofted = @import("Ebur/Lofted.zig");
+
 const Ebur = @This();
 
 // kb/design/weapons.txt Ebur: a single arrow bends onto prey this near the facing; a level adds a
@@ -32,6 +34,8 @@ pub const perfect_damage = 2;
 drawn: u32 = 0,
 // the mob the riposte's arrow went at: it stays down past the riposte's end, as a blade's does
 riposted: ?u8 = null,
+// what the second light shot into the sky and what it left in the ground
+lofted: Lofted = .{},
 
 /// the arrows leave on the move's first active tick; no move strikes a blade
 pub fn blade(self: *Ebur, context: Context, box: ?[4]i32) ?[4]i32 {
@@ -61,6 +65,11 @@ fn loose(self: *Ebur, scene: Scene, spec: combat.Spec) void {
         fight_hit.deepen(scene, .big, 0);
         scene.sounds.insert(strings.perfect);
     }
+    if (fight_weapon_ebur.lofts(move)) {
+        self.lofted.loose(scene, gain, damage, move == .arm_light1);
+        scene.play_at(Shots.specs.getPtrConst(kind).launch.?, player.feet_middle()[0]);
+    }
+    if (move == .light2) return;
 
     const ahead = player.dir.way() * @as(@Vector(2, i32), @splat(bow_ahead));
     const ground = player.feet_middle() + fixed.from_px(ahead);
@@ -129,6 +138,11 @@ fn skipped(kind: Shots.Kind, reach: i32) u16 {
     // a float temporary: a divide by the kind's speed
     const left: f32 = @floatFromInt(@max(0, Shots.flight(kind) - reach));
     return @intFromFloat(left / @as(f32, @floatFromInt(speed)));
+}
+
+/// after the mobs moved: what comes down strikes them where they stand
+pub fn after_mobs(self: *Ebur, context: Context) void {
+    self.lofted.step(context.scene);
 }
 
 /// the draw counted while the charge holds; the second heavy steps back a tile as it looses; the

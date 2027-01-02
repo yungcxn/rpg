@@ -2,6 +2,7 @@
 
 const std = @import("std");
 const fixed = @import("engine:fixed.zig");
+const hurt = @import("fight/hurt.zig");
 const layout = @import("engine:shader/layout.zig");
 const entity_object = @import("../entity/object.zig");
 const interactable = @import("../entity/interactable.zig");
@@ -31,6 +32,12 @@ pub fn context(game: *Game) Context {
 /// a blow from `from` (subpixels)
 pub fn blow(mob: u8, from: @Vector(2, i32)) Blow {
     return .{ .mob = mob, .from = from, .back = false, .went_in = true, .breaks = false };
+}
+
+/// a small blow from his right goes in, as any foe's does
+pub fn strike_him(game: *Game) void {
+    const from = game.player.feet_middle() + fixed.from_px(.{ 20, 0 });
+    hurt.take(game.make_scene(), 1, from);
 }
 
 pub fn press(action: input_control.Action) input_control.Actions {

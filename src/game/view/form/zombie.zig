@@ -14,7 +14,7 @@ const Wet = @import("../../overworld/Wet.zig");
 const Lurch = @import("../../system/form/zombie/Lurch.zig");
 const Crows = @import("../../system/form/zombie/Crows.zig");
 const dug = @import("zombie/dug.zig");
-const streak = @import("zombie/streak.zig");
+const zombie_streak = @import("zombie/streak.zig");
 const sword_drawn = @import("zombie/sword_drawn.zig");
 const sword_smear = @import("zombie/sword_smear.zig");
 const driven = @import("../../fight/form/zombie/driven.zig");
@@ -47,7 +47,7 @@ const Steel = player_form_zombie.Steel;
 const Birds = Tables.Of(.crows);
 
 /// two crows dive at once at most
-const streaks_most = 2 * streak.most;
+const streaks_most = 2 * zombie_streak.most;
 pub const max_sprites = 2 * crow_ways.most_birds + 5 + streaks_most + Lurch.marks_most +
     sword_drawn.max_sprites + door_drawn.max_sprites + shovel_drawn.max_sprites +
     telly_drawn.max_sprites + telly_out.max_sprites + arm_drawn.max_sprites +
@@ -357,7 +357,7 @@ fn add_streak(sorted: *Sorted, bird: *const Crows.Bird, half: bool, level: u2, k
         const head = bird.drawn(half);
         way[0] = .{ head[0], head[1] - head[2] - breast };
     }
-    streak.draw(.{ .sorted = sorted, .key = key }, way[0..known.len], bird.pos[1], level);
+    zombie_streak.draw(.{ .sorted = sorted, .key = key }, way[0..known.len], bird.pos[1], level);
 }
 
 test {

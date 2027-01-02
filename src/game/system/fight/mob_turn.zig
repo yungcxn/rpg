@@ -15,6 +15,7 @@ const card_worn = @import("../card/worn.zig");
 const entity_mob_special = @import("../../entity/mob/special.zig");
 const fight_hit = @import("hit.zig");
 const Annoy = @import("Annoy.zig");
+const afloat = @import("afloat.zig");
 const Crewman = @import("../../entity/Crewman.zig");
 const Hood = @import("../../entity/Hood.zig");
 const Blinds = @import("../../entity/Blinds.zig");
@@ -114,9 +115,12 @@ pub fn step(
             continue;
         }
         if (tide.drown_mob(scene, i)) continue;
+        const stood_at = scene.mobs.pos[i];
+        afloat.holds(scene, i);
         for (0..scene.statuses.turns(.mob(i), scene.mobs.flung(i))) |_| {
             turn(scene, i, &annoy, men, player_at, closed);
         }
+        afloat.slides(scene, i, stood_at);
     }
     step_loose(scene);
     fight_mob_lumberjack.trees(scene);
@@ -185,6 +189,7 @@ fn turn(
         scene.mobs.stall(i);
         return;
     }
+    if (attacks) afloat.recoils(scene, i);
     voice(scene, i, event, player_at);
     steam(scene, i);
     huff(scene, i);

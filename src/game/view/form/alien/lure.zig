@@ -340,7 +340,7 @@ fn add_deep(sorted: *Sorted, frame: *const Tables.Frame, spot: [2]f32, flip: boo
         const part: Lure.Beast.Fx.Layer = @fromBackingInt(@intCast(piece.layer));
         const nudge: f32 = switch (part) {
             .uground, .ugroundx, .uflat, .uflatx => {
-                sorted.add_ground(cell.flat(drawn));
+                sorted.add_ground(cell.of_earth(cell.flat(drawn)));
                 continue;
             },
             .uveins, .uveinsx, .uveinsy, .uveinsxy => {
@@ -349,17 +349,24 @@ fn add_deep(sorted: *Sorted, frame: *const Tables.Frame, spot: [2]f32, flip: boo
             },
             .uback, .ubackx => key_throat,
             .body, .bodyx, .bodyy, .bodyxy => key_jaw,
-            .lip, .lipx => key_jaw + 1,
+            .lip, .lipx => {
+                sorted.add_keyed(cell.of_earth(drawn), at[1] + key_jaw + 1 + nth_key(nth));
+                continue;
+            },
         };
         // the parts of one picture in their order
-        sorted.add_keyed(drawn, at[1] + nudge + 0.01 * @as(f32, @floatFromInt(nth)));
+        sorted.add_keyed(drawn, at[1] + nudge + nth_key(nth));
     }
+}
+fn nth_key(nth: usize) f32 {
+    return 0.01 * @as(f32, @floatFromInt(nth));
 }
 
 fn add_waves(sorted: *Sorted, layer: *Layer, waves: *const Lure.Waves, cam: [2]f32) void {
     for (&waves.all) |*ring| {
         const share = ring.gone() orelse continue;
         layer.begin(cam);
+        layer.is_earth = true;
         const at = [2]f64{ @round(ring.at[0]), @round(ring.at[1]) };
         ring.wave.draw(share, Rolling{ .pen = bare_ground.on(layer.lit_pen(), at), .at = at });
         layer.put(sorted, cam[1] - under_all + 1);
@@ -405,7 +412,7 @@ const OnGrass = struct {
     pen: Layer.Pen,
 
     pub fn put(self: OnGrass, x: f64, y: f64, color: palette.Color) void {
-        if (!bare_ground.is_bare(.{ x, y })) self.pen.put(x, y, color);
+        if (bare_ground.grows(.{ x, y })) self.pen.put(x, y, color);
     }
 };
 

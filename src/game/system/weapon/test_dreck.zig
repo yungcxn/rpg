@@ -2,6 +2,7 @@
 
 const Status = @import("../../entity/Status.zig");
 const Game = @import("../../Game.zig");
+const BladeBeat = @import("../../art/weapon/BladeBeat.zig");
 const entity_mob = @import("../../entity/mob.zig");
 const class = @import("../../fight/class.zig");
 const std = @import("std");
@@ -12,6 +13,7 @@ const fight_weapon_dreck = @import("../../fight/weapon/dreck.zig");
 const combat = @import("../../fight/combat.zig");
 const input_control = @import("../../input/control.zig");
 const Dreck = @import("Dreck.zig");
+const wield = @import("../../player/wield.zig");
 
 const t = std.testing;
 
@@ -35,73 +37,107 @@ test "dreck: a stab gunks by chance, never past the level; many stabs gunk at le
     try t.expect(cuts >= 3 and cuts <= 16);
 }
 
-test "dreck: the rip out of the twist fills the gunk to the max, none on the immune kite" {
-    var game = Game.init_plain();
-    _ = test_util.mob_target(&game, 12);
-    game.player.weapon = .dreck;
-    game.player.move = .rip;
-    game.runs.dreck.cut(test_util.context(&game), test_util.blow(0, .{ 0, 0 }));
-    try t.expectEqual(1, gunked(&game));
-    game.mobs.kind[0] = .kite;
-    _ = game.statuses.spend(Status.Carrier.mob(0), .gunk);
-    game.runs.dreck.cut(test_util.context(&game), test_util.blow(0, .{ 0, 0 }));
-    try t.expectEqual(0, gunked(&game));
+// plays the chain's wipe from its start to the end of its strike
+fn wipe(game: *Game) void {
+    game.player.mode = .attack;
+    game.player.follow(.light3);
+    const spec = game.player.spec();
+    while (game.player.move == .light3 and
+        game.player.mode_ticks <= spec.windup + spec.active) game.step(.empty);
 }
 
-test "dreck: a fill to the max flashes the mob and throws grime, a stab to the max never" {
+test "dreck: the wipe leaves its streak on the foe and the knife bright, filth creeps back" {
     var game = Game.init_plain();
-    _ = test_util.mob_target(&game, 12);
-    game.player.weapon = .dreck;
-    game.player.move = .light1;
-    for (0..40) |k| {
+    dreck_at(&game, 18);
+    try t.expectEqual(null, game.runs.dreck.streak_on(0));
+    wipe(&game);
+    const streak = game.runs.dreck.streak_on(0) orelse return error.NoStreak;
+    try t.expect(streak.rightward);
+    try t.expect(game.runs.dreck.blade.shines > 0 and game.runs.dreck.blade.dirt == 0);
+    for (0..400) |_| game.step(.empty);
+    try t.expectEqual(0, game.runs.dreck.blade.shines);
+    try t.expect(game.runs.dreck.blade.dirt > 0.5);
+    try t.expectEqual(null, game.runs.dreck.streak_on(0));
+}
+
+test "dreck: a wipe over a shield or a shell leaves its streak, but no gunk" {
+    var game = Game.init_plain();
+    dreck_at(&game, 18);
+    game.player.move = .light3;
+    var blow = test_util.blow(0, .{ 0, 0 });
+    blow.went_in = false;
+    for (0..20) |k| {
         game.tick = @intCast(k * 13);
-        game.runs.dreck.cut(test_util.context(&game), test_util.blow(0, .{ 0, 0 }));
-        try t.expect(!game.runs.dreck.flashes(0));
+        game.runs.dreck.cut(test_util.context(&game), blow);
     }
-    try t.expectEqual(0, game.parts.count(.grime));
-    _ = game.statuses.spend(Status.Carrier.mob(0), .gunk);
-    game.player.move = .rip;
-    game.runs.dreck.cut(test_util.context(&game), test_util.blow(0, .{ 0, 0 }));
+    try t.expect(game.runs.dreck.streak_on(0) != null);
+    try t.expectEqual(0, gunked(&game));
+    game.runs.dreck.streaks = .{};
+    game.mobs.state[0] = .roll;
+    game.runs.dreck.cut(test_util.context(&game), blow);
+    try t.expectEqual(null, game.runs.dreck.streak_on(0));
+}
+
+test "dreck: level 3 wipes on over the ground, who treads there sticks once" {
+    for (1..4) |blade| {
+        var game = Game.init_plain();
+        dreck_at(&game, 18);
+        game.skilltree.set_blade_level(.dreck, @intCast(blade));
+        game.mobs.hp[0] = 9000;
+        game.step(.empty);
+        wipe(&game);
+        const tar = &game.runs.dreck.tar;
+        try t.expectEqual(blade == 3, tar.left > 0);
+        try t.expect(!game.runs.dreck.splash.clean());
+        if (blade < 3) continue;
+        const carrier = Status.Carrier.mob(0);
+        const feet = fixed.px_float(.{ game.mobs.middle(0)[0], game.mobs.foot_y(0) });
+        tar.from = .{ feet[0] - 20, feet[1] };
+        tar.to = .{ feet[0] + 20, feet[1] };
+        tar.stuck = .empty;
+        game.runs.dreck.step(test_util.context(&game), null);
+        try t.expectEqual(1, game.statuses.stacks(carrier, .slow));
+        for (0..10) |_| game.runs.dreck.step(test_util.context(&game), null);
+        try t.expectEqual(1, game.statuses.stacks(carrier, .slow));
+    }
+}
+
+test "dreck: a stab into the streak goes deep once, gunks him full, flashes him, throws grime" {
+    var game = Game.init_plain();
+    dreck_at(&game, 18);
+    game.skilltree.set_blade_level(.dreck, 2);
+    game.step(.empty);
+    game.runs.dreck.streaks.take().* = .{ .life = Dreck.Streak.lasts, .age = 40 };
+    game.player.move = .light1;
+    const hooks = test_util.context(&game);
+    try t.expectEqual(20, game.runs.dreck.bite(hooks, 10, 0, .{ 0, 0 }).damage);
+    game.runs.dreck.cut(hooks, test_util.blow(0, .{ 0, 0 }));
+    try t.expectEqual(2, gunked(&game));
     try t.expect(game.runs.dreck.flashes(0) and !game.runs.dreck.flashes(1));
     try t.expect(game.parts.count(.grime) > 0);
-    for (0..Dreck.full_flash_ticks) |_| {
-        game.runs.dreck.step(test_util.context(&game), null);
-    }
+    try t.expectEqual(10, game.runs.dreck.bite(hooks, 10, 0, .{ 0, 0 }).damage);
+    for (0..Dreck.full_flash_ticks) |_| game.runs.dreck.step(test_util.context(&game), null);
     try t.expect(!game.runs.dreck.flashes(0));
 }
 
-test "dreck: the twist sticks in a struck mob, a heavy press rips it out for +2 damage" {
+test "dreck: the light held goes stab, stab, wipe and on without a pause" {
     var game = Game.init_plain();
-    _ = test_util.mob_target(&game, 12);
+    game.mobs.n = 0;
     game.player.weapon = .dreck;
-    game.mobs.hp[0] = 2000;
-    game.step(test_util.press(.heavy));
-    const twist = class.spec(.dreck, .heavy);
-    for (0..twist.windup + twist.active + 10) |_| game.step(.empty);
-    try t.expectEqual(.heavy, game.player.move);
-    try t.expect(game.player.stuck_in(twist));
-    const at = fixed.to_float(game.mobs.middle(0));
-    for (0..10) |_| game.step(.empty);
-    try t.expectEqual(at, fixed.to_float(game.mobs.middle(0)));
-    game.step(test_util.press(.heavy));
-    try t.expectEqual(.rip, game.player.move);
-    for (0..30) |_| game.step(.empty);
-    const rip = class.spec(.dreck, .rip);
-    try t.expectEqual(2000 - twist.damage - rip.damage, game.mobs.hp[0]);
-}
-
-test "dreck: a twist left alone slips out after its window" {
-    var game = Game.init_plain();
-    _ = test_util.mob_target(&game, 12);
-    game.player.weapon = .dreck;
-    game.mobs.hp[0] = 2000;
-    game.step(test_util.press(.heavy));
-    const twist = class.spec(.dreck, .heavy);
-    var ticks: u32 = 0;
-    while (game.player.mode == .attack and ticks < 200) : (ticks += 1) game.step(.empty);
-    try t.expect(game.player.mode != .attack);
-    try t.expect(ticks > twist.total() + fight_weapon_dreck.rip_window);
-    try t.expectEqual(2000 - twist.damage, game.mobs.hp[0]);
+    const want = [_]combat.Move{
+        .light1,     .arm_light2, .arm_light3, .arm_light1,
+        .arm_light2, .arm_light3, .arm_light1,
+    };
+    var n: usize = 0;
+    for (0..240) |_| {
+        game.step(test_util.press(.attack));
+        try t.expectEqual(.attack, game.player.mode);
+        if (n > 0 and game.player.move == want[n - 1]) continue;
+        try t.expectEqual(want[n], game.player.move);
+        n += 1;
+        if (n == want.len) return;
+    }
+    return error.StoppedEarly;
 }
 
 test "gunk: a gunked mob's lunge misfires, stalls and hurts itself by the stacks it held" {
@@ -140,7 +176,9 @@ fn dreck_at(game: *Game, dx: i32) void {
 fn plunge(game: *Game) !test_util.Heard {
     for (0..combat.charge_full + 4) |_| game.step(test_util.press(.heavy));
     const heard = test_util.heard_over(game, .empty, class.spec(.dreck, .charged).total());
-    try t.expectEqual(.charged, game.player.move);
+    // what it went into is hauled out after it
+    const after = fight_weapon_dreck.hauls(game.player.move);
+    try t.expect(game.player.move == .charged or after.?.deep);
     return heard;
 }
 
@@ -284,4 +322,136 @@ test "hamstrung: the next wind up runs twice as long and spends a stack, it keep
         1,
     );
     try t.expectEqual(1, limping.left);
+}
+
+// one heavy at a foe of `kind`, `away` px ahead: the haul it goes on into, null: a plain stab
+fn hauls_at(game: *Game, kind: entity_mob.Kind, away: i32, blade: u2) ?combat.Move {
+    dreck_at(game, away);
+    test_util.become(game, 0, kind);
+    test_util.still(game, 0);
+    game.mobs.hp[0] = 9000;
+    game.skilltree.set_blade_level(.dreck, blade);
+    game.step(.empty);
+    game.step(test_util.press(.heavy));
+    for (0..60) |_| {
+        game.step(.empty);
+        if (game.player.mode != .attack) return null;
+        if (fight_weapon_dreck.hauls(game.player.move) != null) return game.player.move;
+    }
+    return null;
+}
+
+test "dreck: whoever the heavy turns to it reaches, and hauls at him; nobody near: a plain stab" {
+    for ([_]entity_mob.Kind{ .crab, .ogre }) |kind| for (1..4) |blade| {
+        errdefer std.debug.print("{t} level {d}\n", .{ kind, blade });
+        for ([_]i32{ 20, 28, 32 }) |away| {
+            var game = Game.init_plain();
+            const big = kind == .ogre;
+            const expected: combat.Move = if (big) .arm_heavy2 else .arm_heavy1;
+            try t.expectEqual(expected, hauls_at(&game, kind, away, @intCast(blade)));
+        }
+        var game = Game.init_plain();
+        try t.expectEqual(null, hauls_at(&game, kind, 70, @intCast(blade)));
+        try t.expect(game.runs.dreck.gutting.clean());
+    };
+}
+
+test "dreck: looking away he turns to the nearest before the stab" {
+    var game = Game.init_plain();
+    dreck_at(&game, 20);
+    game.player.dir = .left;
+    game.step(.empty);
+    game.step(test_util.press(.heavy));
+    game.step(.empty);
+    try t.expectEqual(.right, game.player.dir);
+}
+
+fn plays(game: *Game, ticks: usize) void {
+    for (0..ticks) |_| game.step(.empty);
+}
+
+test "dreck: the haul tears once, the rope comes to lie and goes, a small one is dragged along" {
+    for (1..4) |blade| for ([_]entity_mob.Kind{ .crab, .ogre }) |kind| {
+        errdefer std.debug.print("{t} level {d}\n", .{ kind, blade });
+        var game = Game.init_plain();
+        _ = hauls_at(&game, kind, 20, @intCast(blade)) orelse return error.NoHaul;
+        const before = game.mobs.hp[0];
+        const from = game.mobs.middle(0);
+        const gutting = &game.runs.dreck.gutting;
+        try t.expect(!gutting.clean());
+        try t.expectEqual(.right, game.player.dir);
+        const film = wield.hauling(&game.player).?;
+        plays(&game, film.turns * 2 + 2);
+        try t.expectEqual(.left, game.player.dir);
+        try t.expectEqual(before, game.mobs.hp[0]);
+        plays(&game, (film.gives - film.turns) * 2);
+        const torn = before - game.mobs.hp[0];
+        try t.expect(torn >= 10);
+        if (kind == .crab) {
+            try t.expect(game.mobs.middle(0)[0] < from[0]);
+        }
+        plays(&game, 140);
+        try t.expectEqual(before - torn, game.mobs.hp[0]);
+        try t.expect(game.player.mode != .attack);
+        try t.expect(gutting.clean());
+    };
+}
+
+test "dreck: at level 3 the torn end comes down on the next one, on that side alone" {
+    for (1..4) |blade| {
+        errdefer std.debug.print("level {d}\n", .{blade});
+        var game = Game.init_plain();
+        _ = hauls_at(&game, .crab, 20, @intCast(blade)) orelse return error.NoHaul;
+        game.mobs.n = 2;
+        test_util.become(&game, 1, .skeleton);
+        const film = wield.hauling(&game.player).?;
+        plays(&game, film.gives * 2);
+        const feet = game.player.feet_middle();
+        game.mobs.pos[1] = game.mobs.pos[0];
+        game.mobs.pos[1] += feet - fixed.from_px(.{ 40, 0 }) - game.mobs.feet(1);
+        game.mobs.hp[1] = 9000;
+        test_util.still(&game, 1);
+        plays(&game, 60);
+        try t.expectEqual(blade == 3, game.mobs.hp[1] < 9000);
+    }
+}
+
+test "dreck: struck, rolled out, swapped or the foe dead in the middle: no rope and no grip stays" {
+    const Ends = enum { struck, rolled, swapped, dead };
+    for (std.enums.values(Ends)) |how| for ([_]entity_mob.Kind{ .crab, .ogre }) |kind| {
+        errdefer std.debug.print("{t} {t}\n", .{ how, kind });
+        var game = Game.init_plain();
+        _ = hauls_at(&game, kind, 20, 2) orelse return error.NoHaul;
+        plays(&game, 22);
+        switch (how) {
+            .struck => game.player.set_mode(.idle),
+            .rolled => game.step(test_util.press(.roll)),
+            .swapped => {
+                game.player.set_mode(.idle);
+                game.player.weapon = .moon;
+            },
+            .dead => game.mobs.fall(0),
+        }
+        plays(&game, 4);
+        try t.expect(fight_weapon_dreck.hauls(game.player.move) == null or
+            game.player.mode != .attack);
+        try t.expect(!game.runs.dreck.gutting.holds(0) and !game.runs.dreck.gutting.holds(1));
+        plays(&game, 120);
+        try t.expect(game.runs.dreck.gutting.clean());
+        if (how != .dead) try t.expect(!game.mobs.reeling(0));
+    };
+}
+
+test "dreck: the foe dead in the tick it would tear: nothing is torn out of it" {
+    for ([_]entity_mob.Kind{ .crab, .ogre }) |kind| {
+        errdefer std.debug.print("{t}\n", .{kind});
+        var game = Game.init_plain();
+        _ = hauls_at(&game, kind, 20, 2) orelse return error.NoHaul;
+        const gives = wield.hauling(&game.player).?.gives * BladeBeat.film_ticks;
+        while (game.player.mode_ticks + 1 < gives) game.step(.{});
+        game.mobs.fall(0);
+        game.step(.{});
+        try t.expect(wield.hauling(&game.player) == null);
+        try t.expect(!game.runs.dreck.gutting.holds(0) and !game.runs.dreck.gutting.holds(1));
+    }
 }

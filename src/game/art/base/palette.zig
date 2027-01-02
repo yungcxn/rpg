@@ -156,6 +156,14 @@ pub const bare_ground = blk: {
     break :blk map;
 };
 
+// torn or combed grass in the lawn's own green would not be seen on it: its light tone, indexed
+// by `Color`
+pub const on_lawn = blk: {
+    var map = map_of(.none);
+    map[@backingInt(Color.green)] = .lime;
+    break :blk map;
+};
+
 // how each color looks in warm (lantern) light: its warm neighbour, reddish to yellowish
 // indexed by `Color`; lit pixels dither toward it by the warm light's share
 pub const warm = [16]Color{

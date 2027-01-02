@@ -92,6 +92,9 @@ test "every sound has samples, all short but thunder and what is named here" {
             .cyborg_saber_load2_hold, .cyborg_saber_load3_hold => true,
             // a bridge let fall from upright rings out
             .bridge_fells_2, .bridge_crashes_1, .bridge_crashes_2, .bridge_crashes_3 => true,
+            // hooves are heard as long as the flock runs
+            .reach_comes_3, .reach_flock_1, .reach_flock_2, .reach_flock_3 => true,
+            .reach_thunder_2, .reach_thunder_3 => true,
             // all the stones a high wave took up roll out
             .moon_breaks2_3, .moon_breaks3_3, .moon_breaks4_3 => true,
             // a whole tower strikes the grass and rings out

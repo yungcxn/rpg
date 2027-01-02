@@ -167,7 +167,7 @@ test "ebur: the held light keeps the draw, walking slowly facing ahead; let go i
     const most = 60 * class.spec(.ebur, .flurry).niche.walk + fixed.one;
     try t.expect(walked > fixed.sub(10) and walked <= most);
     game.step(.empty);
-    try t.expectEqual(combat.Move.light2, game.player.move);
+    try t.expectEqual(combat.Move.arm_light1, game.player.move);
     game.shots.n = 0;
     try until_shot(&game);
 }
@@ -346,4 +346,119 @@ test "ebur sounds: the lantern in hand goes down with a sound at a shot, up with
     _ = game.inventory.add(.lantern, 1);
     try t.expect(heard(&game, .lantern_set, 2, test_util.press(.attack)));
     try t.expect(heard(&game, .lantern_lift, 90, .empty));
+}
+
+const game_fx_particle = @import("../../fx/particle.zig");
+const fight_ebur_high = @import("../../view/fight/ebur/high.zig");
+const fight = @import("../../view/fight.zig");
+const Sorted = @import("engine:Sorted.zig");
+const SheetStrip = @import("engine:sheet/Strip.zig");
+
+// the second light pressed in the chain, up to the tick its arrows leave; the mob stands at `dx`
+fn lofted_game(dx: i32, level: u2) !Game {
+    var game = bow_game(dx, level);
+    try loft(&game);
+    return game;
+}
+
+fn loft(game: *Game) !void {
+    for (0..80) |_| {
+        if (game.runs.ebur.lofted.volleys.items[0].live()) return;
+        const first = game.player.mode != .attack;
+        const next = game.player.move == .light1 and game.player.mode_ticks > 8;
+        game.step(if (first or next) test_util.press(.attack) else .empty);
+    }
+    return error.NothingWentUp;
+}
+
+test "ebur: the second light goes up, one arrow more a level, and comes down on a fixed spot" {
+    for ([_]u2{ 1, 2, 3 }) |level| {
+        var game = try lofted_game(-8 * tile, level);
+        const volley = &game.runs.ebur.lofted.volleys.items[0];
+        try t.expectEqual(@as(usize, level), volley.arrows());
+        try t.expectEqual(volley.from[0] + 62, volley.to[0]);
+        try t.expectEqual(volley.from[1], volley.to[1]);
+        // the first light's arrow alone flies low
+        try t.expect(game.shots.n <= 1);
+    }
+}
+
+test "ebur: what comes down strikes who stands there once, in the tick it is down, and nails it" {
+    for ([_]u2{ 1, 2, 3 }) |level| {
+        var game = try lofted_game(-8 * tile, level);
+        run(&game, 3);
+        game.shots.n = 0;
+        const volley = &game.runs.ebur.lofted.volleys.items[0];
+        game.mobs.hp[0] = 1000;
+        while (volley.age < volley.lands(level - 1)) {
+            const on_spot = fixed.from_floats(volley.spot(level - 1));
+            game.mobs.pos[0] += on_spot - game.mobs.feet(0);
+            try t.expectEqual(0, taken(&game));
+            const last = volley.age + 1 == volley.lands(level - 1);
+            if (level > 1 and last) volley.struck = .empty;
+            game.step(.empty);
+            if (!last) game.mobs.hp[0] = 1000;
+        }
+        try t.expect(taken(&game) > 0);
+        try t.expectEqual(level == 3, slowed(&game) > 0);
+        const once = taken(&game);
+        const at = game.mobs.pos[0];
+        try t.expect(game.mobs.reeling(0));
+        run(&game, 20);
+        try t.expectEqual(once, taken(&game));
+        try t.expectEqual(at, game.mobs.pos[0]);
+    }
+}
+
+test "ebur: let go of the held draw, one arrow flies low and the high ones land where it nails" {
+    var game = bow_game(4 * tile, 3);
+    game.step(test_util.press(.attack));
+    for (0..60) |_| game.step(test_util.press(.attack));
+    const flown_first = taken(&game);
+    try t.expect(flown_first > 0);
+    for (0..10) |_| game.step(.empty);
+    const volley = &game.runs.ebur.lofted.volleys.items[0];
+    try t.expect(volley.live() and volley.held);
+    try t.expect(volley.lands(0) < 44);
+    try t.expectEqual(Shots.Kind.light_arrow, game.shots.kind[0]);
+}
+
+test "ebur: a volley in the sky comes down though he swaps the bow for another weapon" {
+    var game = try lofted_game(-8 * tile, 2);
+    game.player.weapon = .hedgecutter;
+    const volley = &game.runs.ebur.lofted.volleys.items[0];
+    run(&game, 400);
+    try t.expect(!volley.live());
+}
+
+test "ebur: every volley at once, each way, each level, each tick, fits the room it is given" {
+    var buffers: Sorted.Buffers(fight_ebur_high.max_sprites, 0) = .{};
+    var worst: usize = 0;
+    for (std.enums.values(SheetStrip.Dir)) |dir| for ([_]u2{ 0, 1, 2 }) |level| {
+        var game = bow_game(-8 * tile, level + 1);
+        game.player.dir = dir;
+        for (0..200) |tick| {
+            const lofted = &game.runs.ebur.lofted;
+            if (tick % 20 == 0) lofted.loose(game.make_scene(), level, 8, tick % 40 == 0);
+            lofted.step(game.make_scene());
+            const at = fixed.px_float(game.player.feet_middle());
+            const seen = fight.seen(&game, .{ at[0] - 160, at[1] - 90 }, .{ 320, 180 });
+            var sorted = buffers.sorted();
+            fight_ebur_high.add(&sorted, seen);
+            worst = @max(worst, sorted.n);
+        }
+    };
+    try t.expect(worst < fight_ebur_high.max_sprites and worst > fight_ebur_high.max_sprites / 2);
+}
+
+test "ebur: what comes down on a rock rings off it and leaves no blade's cell" {
+    var game = try lofted_game(-8 * tile, 1);
+    const volley = &game.runs.ebur.lofted.volleys.items[0];
+    const rock = for (game_overworld.built.obj_kind, 0..) |kind, i| {
+        if (kind == .rock) break i;
+    } else return error.NoRock;
+    const spot = fixed.px_float(fixed.from_px(game_overworld.built.obj_pos[rock]));
+    volley.to = .{ spot[0] + 8, spot[1] + 8 };
+    while (volley.age <= volley.lands(0)) game.step(.empty);
+    for (0..game.parts.n) |i| _ = game_fx_particle.sprite(&game.parts, i);
 }

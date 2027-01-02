@@ -1348,3 +1348,107 @@ tap attack
 step 20
 golden colony_lights_night
 step 60
+# the alien's Plumb (view/form/alien/plumb.zig): who was touched hangs over its shadow, the grass
+# leans to the stone, all in the ring round it, one falls into it by night
+clock 12
+level plumb 2
+weapon plumb
+tp 516 590
+step 60
+spawn crab 518 590 0
+spawn grazer 519 591 1
+tap right
+step 20
+tap attack
+step 70
+tap attack
+step 40
+golden plumb_afloat
+step 20
+level plumb 3
+hold heavy
+step 76
+golden plumb_ring
+release heavy
+step 200
+mob 0 down 1
+mob 1 down 1
+level plumb 2
+clock 0
+tp 516 590
+tap right
+step 60
+spawn crab 518 590 0
+spawn grazer 519 591 1
+tap attack
+step 70
+tap heavy
+step 44
+golden plumb_falls_night
+step 60
+mob 0 down 1
+clock 12
+level shard 3
+weapon shard
+tp 516 590
+shapes ogre crab grazer
+tap right
+step 60
+spawn crab 519 590 0
+step 2
+tap heavy
+step 20
+golden shard_mows
+step 90
+mob 0 down 1
+clock 0
+tp 516 590
+shapes crab
+tap right
+step 60
+tap heavy
+step 44
+golden shard_shell_night
+
+# the alien's Nerve: a light runs through three and stands at the third; fed by night, the lumps in
+# the dark nerve, the first lit; the burst's fire from the first to the next
+level nerve 2
+weapon nerve
+clock 12
+tp 516 590
+tap right
+step 60
+spawn skeleton 518 590 0
+spawn skeleton 520 591 1
+spawn skeleton 522 590 2
+mob 0 recover 60000
+mob 1 recover 60000
+mob 2 recover 60000
+step 4
+tap attack
+step 40
+tap attack
+step 40
+tap attack
+step 60
+tap attack
+step 18
+golden nerve_light
+mob 0 recover 60000
+mob 1 recover 60000
+mob 2 recover 60000
+level nerve 3
+clock 0
+step 30
+hold heavy
+step 58
+golden nerve_fed_night
+clock 12
+mob 0 recover 60000
+mob 1 recover 60000
+mob 2 recover 60000
+step 50
+release heavy
+step 32
+golden nerve_burst
+step 120

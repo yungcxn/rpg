@@ -16,6 +16,9 @@ const form_pack = @import("form_pack");
 const player_form_alien_mantis = @import("alien/mantis.zig");
 const player_form_alien_lure = @import("alien/lure.zig");
 const player_form_alien_colony = @import("alien/colony.zig");
+const player_form_alien_plumb = @import("alien/plumb.zig");
+const player_form_alien_shard = @import("alien/shard.zig");
+const player_form_alien_nerve = @import("alien/nerve.zig");
 const stored = @import("../../art/base/stored.zig");
 const SheetStrip = @import("engine:sheet/Strip.zig");
 const cell = @import("engine:sheet/cell.zig");
@@ -61,6 +64,8 @@ pub const Shown = struct {
     facing: form_pack.Facing,
     strip: form_pack.Strip,
     at: u8,
+    /// the layer that is him in a sheet of the Shard's, each has its own
+    body: u8 = 0,
 
     pub fn frame(self: Shown) *const Tables.Frame {
         return &Tables.frames[self.strip.first + self.at];
@@ -85,6 +90,9 @@ pub fn shown(player: *const Player) Shown {
         .mantis => player_form_alien_mantis.shown(player),
         .lure => player_form_alien_lure.shown(player),
         .colony => player_form_alien_colony.shown(player),
+        .plumb => player_form_alien_plumb.shown(player),
+        .shard => player_form_alien_shard.shown(player),
+        .nerve => player_form_alien_nerve.shown(player),
     };
 }
 
@@ -94,7 +102,13 @@ pub fn ahead(player: *const Player) ?i32 {
         .arms => return null,
         .mantis => {},
         // their gaits are drawn at the even pace
-        .lure, .colony => if (player.mode == .walk or player.mode == .run) return null,
+        .lure, .colony, .plumb => if (player.mode == .walk or player.mode == .run) return null,
+        .shard => {
+            if (player.mode == .walk or player.mode == .run) return null;
+            if (player.alien.shard.drives) |far| return far;
+        },
+        // but for his dash he goes at an even pace
+        .nerve => if (player.mode != .roll) return null,
     }
     const now = shown(player).frame();
     const go: f32 = @floatFromInt(@as(i32, now.go) * fixed.one);
@@ -160,11 +174,16 @@ pub fn posed(player: *const Player, comptime Strips: type, move: Strips.Move, ti
 }
 
 pub fn looped(player: *const Player, comptime Strips: type, move: Strips.Move) Shown {
+    const whole = Strips.ticks(move, level(player), facing(player));
+    return posed(player, Strips, move, round_of(player.mode_ticks, whole));
+}
+
+/// `tick` round and round through `whole`
+pub fn round_of(tick: u32, whole: u16) u32 {
     // floats: the release lib takes no runtime integer divide, exact for every u32 of ticks
-    const round: f64 = @floatFromInt(Strips.ticks(move, level(player), facing(player)));
-    const ticks: f64 = @floatFromInt(player.mode_ticks);
-    const tick: u32 = @intFromFloat(ticks - @floor(ticks / round) * round);
-    return posed(player, Strips, move, tick);
+    const round: f64 = @floatFromInt(whole);
+    const ticks: f64 = @floatFromInt(tick);
+    return @intFromFloat(ticks - @floor(ticks / round) * round);
 }
 
 fn dashed(player: *const Player) u32 {
@@ -177,14 +196,19 @@ fn dashed(player: *const Player) u32 {
 pub fn body_of(now: Shown) ?form_pack.Piece {
     for (Tables.pieces(now.frame())) |piece| {
         const own = switch (now.set) {
-            .arms, .lure, .colony => true,
+            .arms, .lure, .colony, .nerve => true,
             .mantis => piece.layer == mantis_body,
+            .plumb => piece.layer == plumb_body or piece.layer == plumb_trunk,
+            .shard => piece.layer == now.body,
         };
         if (own) return piece;
     }
     return null;
 }
 const mantis_body = Tables.layer_named(.mantis, "body").?;
+// in pieces his trunk is the figure, the others hang round it
+const plumb_body = Tables.layer_named(.plumb, "body").?;
+const plumb_trunk = Tables.layer_named(.plumb, "trunk").?;
 
 /// his body with his feet where the figure `placed` stands
 pub fn sprite(player: *const Player, placed: layout.Sprite) layout.Sprite {
@@ -198,12 +222,13 @@ pub fn sprite(player: *const Player, placed: layout.Sprite) layout.Sprite {
         none.cell = cell.empty;
         return none;
     }
-    const drawn = stored.standing(
+    var drawn = stored.standing(
         stored.stand(placed),
         @intCast(body.?.body),
         body.?.foot,
         player.dir == .left,
     );
+    if (now.set == .nerve) drawn.x += player_form_alien_nerve.trembles(player);
     return stored.aloft(drawn, frame.lift);
 }
 
@@ -253,10 +278,19 @@ test {
     _ = player_form_alien_mantis;
     _ = player_form_alien_lure;
     _ = player_form_alien_colony;
+    _ = player_form_alien_shard;
     _ = @import("../../art/form/alien/test_limb.zig");
     _ = @import("../../art/form/alien/test_rig.zig");
     _ = @import("../../art/form/alien/lure/test_pen.zig");
+    _ = player_form_alien_nerve;
+    _ = @import("../../art/form/alien/test_nerve_pen.zig");
+    _ = @import("../../art/form/alien/NerveCanvas.zig");
+    _ = @import("../../art/form/alien/Filament.zig");
     _ = @import("../../art/form/alien/Unseen.zig");
+    _ = @import("../../art/form/alien/test_plumb_pen.zig");
+    _ = @import("../../art/form/alien/plumb_frames.zig");
+    _ = @import("../../art/form/alien/scales.zig");
+    _ = @import("../../art/form/alien/shard_numbers.zig");
 }
 
 test "a run ends in his halt, then he stands" {

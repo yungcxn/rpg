@@ -13,6 +13,7 @@ const Ebur = @import("Ebur.zig");
 const Flick = @import("Bats/Flick.zig");
 const Glove = @import("Glove.zig");
 const Kittygun = @import("Kittygun.zig");
+const Nerve = @import("Nerve.zig");
 const Shadow = @import("Shadow.zig");
 const Thunder = @import("Thunder.zig");
 const system_weapon = @import("../weapon.zig");
@@ -71,12 +72,14 @@ pub fn reach_of(player: *const Player, skilltree: *const Skilltree) ?Reach {
             .cone = @cos(std.math.degreesToRadians(@as(f32, Ebur.pull_degrees))),
         }),
         .shadow => round(Shadow.reach, .{ .lane = Shadow.pool_lane }),
+        // once somebody hangs on it, it leaps from the last of them, no more from him
+        .nerve => if (player.alien.nerve.holds) null else round(Nerve.Sewn.first_leap, .around),
         .hedgecutter, .bridgebreaker, .glowy, .moon, .fallow, .dreck, .reach, .shears => null,
         .boulderhead, .wellchain, .fire, .claws, .night, .jaw, .tree, .bone, .howl, .ring => null,
         .talons, .vein, .bloodslash, .saber, .buster, .punch, .staff, .fangs, .iron, .wheel => null,
         .umbrella, .thrower, .pipe, .drill, .fork, .flag, .gun, .anchor, .cutlass => null,
-        .captain, .redarms, .mantis, .lure, .colony, .driven, .door, .shovel => null,
-        .telly, .arm, .irons => null,
+        .captain, .redarms, .mantis, .lure, .colony, .plumb, .shard, .driven, .door => null,
+        .shovel, .telly, .arm, .irons => null,
         .gallows, .candelabra, .plough, .casket => null,
     };
 }
@@ -132,12 +135,13 @@ pub fn taken_by(
                 taken.mobs.set(i);
             }
         },
+        .nerve => if (runs.nerve.next_foe(player, mobs)) |i| taken.mobs.set(i),
         .hedgecutter, .bridgebreaker, .glowy, .moon, .fallow, .dreck, .reach, .shears => {},
         .boulderhead, .wellchain, .fire, .claws, .night, .jaw, .tree, .bone, .howl, .ring => {},
         .talons, .vein, .bloodslash, .saber, .buster, .punch, .staff, .fangs, .iron, .wheel => {},
         .umbrella, .thrower, .pipe, .drill, .fork, .flag, .gun, .anchor, .cutlass => {},
-        .captain, .redarms, .mantis, .lure, .colony, .driven, .door, .shovel => {},
-        .telly, .arm, .irons => {},
+        .captain, .redarms, .mantis, .lure, .colony, .plumb, .shard, .driven, .door => {},
+        .shovel, .telly, .arm, .irons => {},
         .gallows, .candelabra, .plough, .casket => {},
     }
     return taken;

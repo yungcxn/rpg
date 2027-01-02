@@ -88,6 +88,8 @@ def homing(i, way, hand, seed=3, n=14, many=26):      # what lay out there swims
 def clod_at(n, i):                                   # cowboy: one clod on each second frame of the spin, the nth of them, i frames after it flew: px behind the wheel's foot (36 ahead of him), px aside, px off the ground, None: it is down. a foe behind him is hit by it, the fourth throws a small one down
     R = random.Random(n * 7 + 1); k = min(1, n / 13); side = R.choice((-1, 1)) * R.uniform(.5, 1.1); u = 1.9 + .5 * R.random(); v = 3.4 + 1.8 * k; up = 3 + sum(u - .27 * j for j in range(i)); far = v * i
     return (9 + far, (1 if side > 0 else -1) + side * (.15 * min(i, 27 / v) + .9 * max(0, i - 27 / v)), up) if up > 0 or not i else None
+FOOT = dict(right=0, down=-6, up=25)                 # where the wheel stands, px to the side of his line: from behind it is held past his shoulder, or he hides it
+def clod_aside(f, back): return FOOT[f] * max(0, 1 - back / 34)      # what a clod is to the side of the line besides, back: its px behind the wheel's foot: it leaves the wheel and is on the line as it passes him
 def ball_at(i, n, far, near=46): v = BALL[1][n]; a0 = 54 if n == 0 else 50; d = far - 10 - a0; q = v * (i + 1); return (a0 + q, 1) if q < d else (max(12, far - 10 - (q - d)), -1)      # px ahead of him, its way; far: where the stone stands, or a wall. back at near px he has 3 frames to strike, at 12 it has him; the third goes out and bursts there
 def ball_aside(i, end): return lerp(end, 0, min(1, i / 5))      # seen from the front or behind the gun's mouth is beside the line: px to the side the ball is on frame i after it was shot or struck, end: x of the mark end on that frame (shot), of the mark hand (struck)
 WOLF = 46, 14, 15                                    # wolf: px behind the foe it stands, frames it runs home, px to each side it tears along
@@ -137,6 +139,8 @@ def cases():
         for i in (0, 4, 9): yield 'clod_at', dict(n=n, i=i), num((clod_at(n, i),))
     for n in (0, 1, 2):
         for i in (0, 3, 8, 12): yield 'ball_at', dict(i=i, n=n, far=120), num(ball_at(i, n, 120))
+    for f in ('right', 'down', 'up'):
+        for b in (9, 20, 40): yield 'clod_aside', dict(f=f, back=b), num(clod_aside(f, b))
     for i in (0, 2, 5): yield 'ball_aside', dict(i=i, end=-19), num(ball_aside(i, -19))
     for i in (0, 5, 13): yield 'wolf_at', dict(i=i, far=110), num(wolf_at(i, 110))
     for i in (0, 2, 4, 8, 13, 19): yield 'wolf_bites', dict(i=i), num(wolf_bites(i, None))
@@ -145,7 +149,7 @@ def cases():
     for n in range(4): yield 'streak', dict(n=n), streak(n)
 def main():
     flat = lambda v: v if not isinstance(v, (list, tuple)) else ';'.join(','.join(f'{q:g}' for q in p) if isinstance(p, tuple) else f'{p:g}' for p in v); import shardpen_moves as pen, collections
-    N = collections.Counter(); most = {}; L = [f'const {k} {v}' for k, v in dict(hook=HOOK, saw=SAW, ball=BALL, wolf=WOLF, hunt=HUNT, shade=SHADE, cut=CUT, fall=FALL).items()]
+    N = collections.Counter(); most = {}; L = [f'const {k} {v}' for k, v in dict(hook=HOOK, saw=SAW, ball=BALL, wolf=WOLF, hunt=HUNT, shade=SHADE, cut=CUT, fall=FALL, foot=tuple(FOOT.values())).items()]
     for rule, a, v in cases(): N[rule] += 1; px = isinstance(v, dict); px and most.update({rule: max(most.get(rule, 0), len(v))}); L.append(f'{rule} ' + ' '.join(f'{k}={flat(q)}' for k, q in a.items()) + (' px ' + (pen.rows(v) if v else 'none') if px else ' is ' + v))
     open(OUT, 'w').write('\n'.join(L) + '\n'); print('cases', dict(N)); print('most px', most, os.path.getsize(OUT) // 1024, 'KB')
 if __name__ == '__main__': main()

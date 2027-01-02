@@ -333,28 +333,3 @@ test "a scroll is read aloud: no blade overlay through any phase of a cast" {
         }
     }
 }
-
-test "Reach's rake: its blade turns with the body, the left one's trail its own frame" {
-    var game = Game.init();
-    game.player.weapon = .reach;
-    game.player.mode = .attack;
-    game.player.move = .charged;
-    game.player.dir = .right;
-    const spec = game.player.spec();
-    const rake = player_look.blade_block(&game.player);
-    var turned: usize = 0;
-    for (spec.windup..spec.windup + spec.active) |tick| {
-        game.player.mode_ticks = @intCast(tick);
-        const dir = player_look.shown_dir(&game.player);
-        const frame: u32 = if (dir == .left) 2 else 1;
-        const want: layout.Cell = @bitCast(
-            art_player.sword.frame(rake, null, 0, dir, frame).?.cell,
-        );
-        const blade = held(&game.player, 0, player_look.sprite_at(&game.player, 0)).?;
-        const got: layout.Cell = @bitCast(blade.cell);
-        try std.testing.expectEqual([2]u32{ want.tx, want.ty }, [2]u32{ got.tx, got.ty });
-        try std.testing.expectEqual(dir == .left, got.flip);
-        if (dir == .left) turned += 1;
-    }
-    try std.testing.expect(turned > 0);
-}

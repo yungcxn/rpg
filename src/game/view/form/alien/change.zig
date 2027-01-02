@@ -137,7 +137,7 @@ const Drawn = struct {
         const feet = feet_of(self.run);
         const gone = self.way(him);
         self.layer.begin(self.cam);
-        const pen = bare_ground.on(self.turned(self.layer.lit_pen()), feet);
+        const pen = self.turned(self.layer.pen());
         var y: f64 = -2;
         while (y < 4) : (y += 1) {
             const down = (y - 0.5) / 2.6;
@@ -145,7 +145,7 @@ const Drawn = struct {
             while (x <= him.shade) : (x += 1) {
                 const out = x / him.shade;
                 if (out * out + down * down > 1) continue;
-                pen.put(feet[0] + number.half_even(gone[0]) + x, feet[1] + gone[1] + y, .green);
+                pen.shade(feet[0] + number.half_even(gone[0]) + x, feet[1] + gone[1] + y);
             }
         }
         self.layer.put(self.sorted, row_of(self.run) - under_all);

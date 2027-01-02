@@ -40,8 +40,8 @@ pub const Turn = struct {
     }
 };
 
-// halves to the even side, as the clips' canvas rounds
-fn half_even(v: f64) i32 {
+/// halves to the even side, as the clips' canvas rounds
+pub fn half_even(v: f64) i32 {
     const even = if (@abs(v - @trunc(v)) == 0.5) 2 * @round(v / 2) else @round(v);
     return @intFromFloat(even);
 }

@@ -30,6 +30,24 @@ pub const Sheet = enum {
     colonybead,
     /// what they leave: blows, shorn and burnt grass, wind, fire, smoke, the oldest as it falls
     colonyfx,
+    /// Plumb: him in the pieces he is in, the stone and all that holds him together is the pen's
+    plumb,
+    /// what a blow of the stone looks like, a death by it, the scar of who skids
+    plumbfx,
+    /// Shard: him with his own blade, all that no shape changes
+    shard,
+    /// what he has learnt, a move a mob, him in it: the first eleven, the next eight, the last
+    shardshape,
+    shardshape2,
+    shardshape3,
+    /// what of theirs flies, lies and lives by itself
+    shardfx,
+    shardfx2,
+    shardfx3,
+    /// Nerve: him without it, where it leaves him as marks; the nerve itself is drawn px by px
+    nerve,
+    /// where it goes in, tears, cracks, knits and burns, the forks over who is fed, combed grass
+    nervefx,
 
     /// the px of a picture's cell the feet stand on
     pub fn feet(_: Sheet) [2]i32 {
@@ -39,8 +57,10 @@ pub const Sheet = enum {
     /// drawn on the lawn, whose green shows in it
     pub fn on_ground(sheet: Sheet) bool {
         return switch (sheet) {
-            .armsfx, .mantisfx, .lurefx, .lurebeast, .colonyfx => true,
-            .arms, .mantis, .lure, .colony, .colonybead => false,
+            .armsfx, .mantisfx, .lurefx, .lurebeast, .colonyfx, .plumbfx, .nervefx => true,
+            .shardfx, .shardfx2, .shardfx3 => true,
+            .arms, .mantis, .lure, .colony, .colonybead, .plumb, .nerve => false,
+            .shard, .shardshape, .shardshape2, .shardshape3 => false,
         };
     }
 

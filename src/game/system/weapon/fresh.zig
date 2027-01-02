@@ -7,6 +7,20 @@ pub fn put(system: anytype) void {
     write(system, .{});
 }
 
+/// all but the fields `own`, which the caller sets back in a cheaper way
+pub fn put_but(system: anytype, comptime own: []const []const u8) void {
+    const value: @TypeOf(system.*) = comptime .{};
+    inline for (comptime std.meta.fieldNames(@TypeOf(value))) |name| {
+        if (comptime is_one(own, name)) continue;
+        write(&@field(system, name), comptime @field(value, name));
+    }
+}
+
+fn is_one(comptime names: []const []const u8, comptime name: []const u8) bool {
+    for (names) |one| if (std.mem.eql(u8, one, name)) return true;
+    return false;
+}
+
 fn write(at: anytype, comptime value: @TypeOf(at.*)) void {
     const Value = @TypeOf(value);
     if (comptime std.meta.activeTag(@typeInfo(Value)) == .@"struct") {
@@ -35,4 +49,7 @@ test "every field is back, those in lists and in structs in them too" {
     for (&system.sparks) |*spark| spark.* = .{ .at = .{ 9, 9 }, .mob = 4, .age = 0 };
     put(&system);
     try std.testing.expectEqual(System{}, system);
+    system = .{ .awake = true, .next = 9 };
+    put_but(&system, &.{"next"});
+    try std.testing.expectEqual(System{ .next = 9 }, system);
 }

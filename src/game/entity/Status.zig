@@ -16,6 +16,7 @@ const Stun = @import("Status/Stun.zig");
 const Breath = @import("Status/Breath.zig");
 const Fearshock = @import("Status/Fearshock.zig");
 const Spin = @import("Status/Spin.zig");
+pub const Lift = @import("Status/Lift.zig");
 const entity_mob = @import("mob.zig");
 const mob_kind = @import("mob/kind.zig");
 
@@ -101,6 +102,7 @@ stuns: Stun = .{},
 breath: Breath = .{},
 fears: Fearshock = .{},
 spin: Spin = .{},
+lift: Lift = .{},
 
 fn affinity(kind_of_mob: entity_mob.Kind, kind: game_fight_status.Kind) game_fight_status.Affinity {
     return mob_kind.table.get(kind_of_mob).resist.get(kind);
@@ -212,6 +214,7 @@ pub fn clear(self: *Status, holder: Carrier) void {
     self.breath.left[slot] = 0;
     self.fears.still[slot] = 0;
     self.spin.clear(holder);
+    self.lift.clear(holder);
 }
 
 /// the hp poison drains as the carrier moves to `at` (every px alike: its own steps, knocks,
@@ -284,6 +287,7 @@ pub fn tick(self: *Status, out: *[capacity]Drop) []Drop {
     self.stuns.tick();
     self.breath.tick();
     self.spin.tick();
+    self.lift.tick();
     var count: usize = 0;
     for (&self.entries) |*entry| {
         if (entry.stacks == 0) continue;
